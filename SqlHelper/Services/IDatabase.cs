@@ -1,0 +1,65 @@
+﻿using SqlHelper.Models;
+using System.Collections.Generic;
+
+namespace SqlHelper.Services
+{
+    /// <summary>
+    /// 数据库接口
+    /// </summary>
+    public interface IDatabase
+    {
+        /// <summary>
+        /// 数据库连接校验
+        /// </summary>
+        /// <param name="connString">连接字符串</param>
+        /// <param name="result">校验结果</param>
+        /// <returns></returns>
+        bool SqlConnectCheck(string connString, out string result);
+
+        /// <summary>
+        /// 判断是否为关键变量
+        /// </summary>
+        /// <param name="tableName">数据表名</param>
+        /// <param name="path">部件路径</param>
+        /// <param name="variableName">变量名称</param>
+        /// <returns></returns>
+        bool CheckIsKeyVariable(string tableName, string path, string variableName);
+
+        /// <summary>
+        /// 创建总表
+        /// </summary>
+        /// <param name="root">部件根节点对象</param>
+        /// <param name="assemblyType">总装类型</param>
+        /// <param name="assemblySpecification">总装规格</param>
+        /// <param name="specificationRule">总装规则</param>
+        /// <param name="resultInfo">创建结果信息</param>
+        /// <returns></returns>
+        int CreateAssemblyTable(OccurrenceSqlModel root, string assemblyType, string assemblySpecification, string specificationRule,out string resultInfo);
+
+        /// <summary>
+        /// 获取总表信息
+        /// </summary>
+        /// <param name="assemblyPath">总装模型路径</param>
+        /// <param name="type">模型类型</param>
+        /// <param name="spec">规格</param>
+        /// <param name="rule">规则</param>
+        bool GetStandardAssemblyInfo(string assemblyPath, out string type, out string spec, out string rule);
+
+        /// <summary>
+        /// 获取总装类型和规格集合
+        /// </summary>
+        /// <param name="results">类型和规格集合</param>
+        /// <param name="resultStr">结果</param>
+        /// <returns></returns>
+        int GetAssemblyTypesAndSpecifications(out List<(string Type, string Spec)> results, out string resultStr);
+
+        /// <summary>
+        /// 加载总装表和规格表
+        /// </summary>
+        /// <param name="tableName">表名</param>
+        /// <param name="occurrenceSqlModels">部件对象信息集合</param>
+        /// <param name="resultInfo">加载结果</param>
+        /// <returns></returns>
+         int LoadAssemblyTableAndSpecificationTable(string tableName, out List<OccurrenceSqlModel> occurrenceSqlModels, out string resultInfo);
+    }
+}

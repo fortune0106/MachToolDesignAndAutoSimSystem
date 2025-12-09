@@ -1,0 +1,40 @@
+﻿<Window x:Class="VariableEditor.Views.FunctionWizardSecondStepWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:VariableEditor.Views"
+        mc:Ignorable="d"
+        Title="函数向导 - 第2步 共2步"  Width="360" SizeToContent="Height" WindowStyle="ToolWindow" ResizeMode="NoResize">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="20" ></RowDefinition>
+            <RowDefinition Height="20"></RowDefinition>
+            <RowDefinition Height="20"></RowDefinition>
+            <RowDefinition Height="20"></RowDefinition>
+            <RowDefinition Height=" *"></RowDefinition>
+            <RowDefinition Height="35"></RowDefinition>
+        </Grid.RowDefinitions>
+        <TextBlock Grid.Row="0" Text="{Binding FunctionName}" Margin="5,0,0,0"></TextBlock>
+        <TextBlock Grid.Row="1" Text="{Binding ReturnString}" Margin="5,0,0,0"></TextBlock>
+        <TextBlock Grid.Row="2" Text="{Binding InputString}" Margin="5,0,0,0"></TextBlock>
+        <TextBlock Grid.Row="3" Text="{Binding InputDescription}" Margin="5,0,0,0"></TextBlock>
+        <ItemsControl Grid.Row="4"  ItemsSource="{Binding Parameters}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding Name}" Margin=" 0,5,5,0"></TextBlock>
+                        <TextBox  Text="{Binding Value}" Width="150" Margin=" 0,5,5,0"></TextBox>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Orientation="Horizontal" Grid.Row="5" HorizontalAlignment="Right">
+            <Button Content="取消" Height="25" Width="50" Margin="5"
+                    Command="{Binding CancelCommand}" ></Button>
+            <Button Content="&lt;上一步(B)" Height="25" Width="70" Margin="5" Command="{Binding LastStepCommand}" ></Button>
+            <Button Content="下一步>" Height="25" Width="50" Margin="5" IsEnabled="False"></Button>
+            <Button Content="完成(F)" Height="25" Width="50" Margin="5" Command="{Binding FinishCommand}" ></Button>
+        </StackPanel>
+    </Grid>
+</Window>

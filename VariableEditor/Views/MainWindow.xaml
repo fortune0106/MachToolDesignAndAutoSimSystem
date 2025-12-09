@@ -1,0 +1,365 @@
+﻿<Window x:Class="VariableEditor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:VariableEditor"
+        xmlns:c="clr-namespace:VariableEditor.Converters"
+        xmlns:t="clr-namespace:AdvancedWpfTreeGrid;assembly=AdvancedWpfTreeGrid"
+        xmlns:m="clr-namespace:VariableEditor.Models"
+        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:h="clr-namespace:VariableEditor.ControlHelper"
+        xmlns:s="clr-namespace:SqlHelper.Models;assembly=SqlHelper"
+        mc:Ignorable="d"
+        Title="变量表编辑器" Height="800" Width="1500">
+    <Window.Resources>
+        <GridLength x:Key="TreeToggleWidth">20</GridLength>
+        <c:LevelConverter x:Key="LevelSpaceConverter" LevelWidth="{StaticResource TreeToggleWidth}" />
+        <c:VisibilityConverter x:Key="TreeToggleConverter" />
+        <c:TypeToVisibilityConverter x:Key="TypeToVisibilityConverter"/>
+        <c:ExtensionToImagePathConverter x:Key="ExtensionToImagePathConverter"/>
+        <c:ImageVisibilityVonverter x:Key="ImageVisibilityVonverter"/>
+        <c:LevelToCountConverter x:Key="LevelToCountConverter"/>
+        <c:LevelToLineMarginConverter x:Key="LevelToLineMarginConverter"/>
+        <c:BoolToBorderColorConverter x:Key="BoolToBorderColorConverter"/>
+        <c:TreeviewVisibilityConverter x:Key="TreeviewVisibilityConverter"/>
+        <c:TypeToReadOnlyConverter x:Key="TypeToReadOnlyConverter"/>
+        <Style x:Key="ExpandCollapseToggleStyle"
+           TargetType="{x:Type ToggleButton}">
+            <Setter Property="Focusable"
+              Value="False"/>
+            <Setter Property="Width"
+              Value="19"/>
+            <Setter Property="Height"
+              Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                        <Border Width="19"
+                    Height="13"
+                    Background="Transparent">
+                            <Border Width="9"
+                      Height="9"
+                      BorderThickness="1"
+                      BorderBrush="#FF7898B5"
+                      CornerRadius="1"
+                      SnapsToDevicePixels="true">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0"
+                                       EndPoint="1,1">
+                                        <LinearGradientBrush.GradientStops>
+                                            <GradientStop Color="White"
+                                    Offset=".2"/>
+                                            <GradientStop Color="#FFC0B7A6"
+                                    Offset="1"/>
+                                        </LinearGradientBrush.GradientStops>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Path x:Name="ExpandPath"
+                      Margin="1,1,1,1"
+                      Fill="Black"
+                      Data="M 0 2 L 0 3 L 2 3 L 2 5 L 3 5 L 3 3 
+                            L 5 3 L 5 2 L 3 2 L 3 0 L 2 0 L 2 2 Z"/>
+                            </Border>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked"
+                       Value="True">
+                                <Setter Property="Data"
+                        TargetName="ExpandPath"
+                        Value="M 0 2 L 0 3 L 5 3 L 5 2 Z"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ReadOnlyGrayCell" TargetType="DataGridCell">
+            <Style.Triggers>
+                <Trigger Property="IsReadOnly" Value="True">
+                    <Setter Property="Background" Value="LightGray"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="contentRightStyle" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="800*"></ColumnDefinition>
+            <ColumnDefinition Width="360*"></ColumnDefinition>
+        </Grid.ColumnDefinitions>
+        <GridSplitter Grid.Column="0" Width="5"  Background="LightGray"></GridSplitter>
+        <DockPanel Grid.Column="0">
+            <StackPanel Orientation="Horizontal" Margin="5" DockPanel.Dock="Top">
+                <Button Content="加载" Width="60"  Command="{Binding LoadVariableTableCommand}"></Button>
+                <Button Content="写入3D设计平台" Margin="10,0,0,0" Command="{Binding WriteToVariableListCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}"></Button>
+                <Button Content="范围设置" Margin=" 10,0,0,0" Command="{Binding VariableRangeSettingCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}"></Button>
+                <Button Content="函数向导" Margin=" 10,0,0,0" Command="{Binding FunctionWizardCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}"></Button>
+                <Button Content="新增规格" Margin=" 10,0,0,0" Command="{Binding CreateSpecificationCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}"></Button>
+                <CheckBox Content="选择尺寸变量时模型中高亮尺寸对象" IsChecked="{Binding IsHighLightVariable}" VerticalAlignment="Center" Margin=" 10,0,0,0"></CheckBox>
+            </StackPanel>
+            <DataGrid
+                ItemsSource="{Binding FlatModel}"
+            Name="grid"
+            Grid.Row="1"
+            HorizontalGridLinesBrush="Gray"
+            VerticalGridLinesBrush="Gray"
+            AutoGenerateColumns="False" 
+            CanUserSortColumns="False"
+            CanUserReorderColumns="False"
+            DockPanel.Dock="Bottom"
+            SelectedItem="{Binding SelectedModel}"
+            CanUserAddRows="False"
+            FrozenColumnCount="1"
+                >
+                <DataGrid.Resources>
+                    <Style x:Key="ReadOnlyCellStyle" TargetType="TextBox">
+                        <Setter Property="Background" Value="LightGray"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsReadOnly}" Value="True">
+                                <Setter Property="IsReadOnly" Value="True"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                    <!-- 定义只读状态下的TextBlock样式 -->
+                    <Style x:Key="ReadOnlyTextBlockStyle" TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsReadOnly}" Value="True">
+                                <Setter Property="Background" Value="LightGray"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                    <Style x:Key="ReadOnlyTextBlockStyle2" TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding FormalAndRangeReadOnly}" Value="True">
+                                <Setter Property="Background" Value="LightGray"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.Resources>
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="模型名称"  >
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="{Binding NodeLevel, Converter={StaticResource LevelSpaceConverter}}" />
+                                        <ColumnDefinition Width="20"></ColumnDefinition>
+                                        <ColumnDefinition Width="{StaticResource TreeToggleWidth}" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleButton
+                                    Style="{StaticResource ExpandCollapseToggleStyle}"
+                                    Grid.Column="2"
+                                    IsChecked="{Binding IsNodeExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Visibility="{Binding HasChildNodes, Converter={StaticResource TreeToggleConverter}}" 
+                                     ClickMode="Press"/>
+                                    <ItemsControl Grid.Column="0" ItemsSource="{Binding Level, Converter={StaticResource LevelToCountConverter}}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" Margin="10,-11,0,7"   />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Grid.Column="1" BorderBrush="Gray"  BorderThickness="1 0 0 0"  HorizontalAlignment="Left" Margin="{Binding Converter={StaticResource LevelToLineMarginConverter}}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1 0 0 0"  HorizontalAlignment="Left" Margin="10,-10 0 8"/>
+                                    <Border Grid.Column="1"  BorderBrush="Gray" BorderThickness="0 1 0 0" Margin="10, 0, 0 ,0" VerticalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" Grid.Column="3">
+                                        <Image Width="15"  Visibility="{Binding Converter={StaticResource ImageVisibilityVonverter}}" 
+                                           Source="{Binding ImageExtension, Converter={StaticResource ExtensionToImagePathConverter}}" >
+                                        </Image>
+                                        <TextBlock  Text="{Binding Name,UpdateSourceTrigger=PropertyChanged}"  VerticalAlignment="Center"/>
+                                    </StackPanel>
+
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="类型" Width="auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock  Text="{Binding Type }" Background="LightGray" Visibility="{Binding  Converter={StaticResource TypeToVisibilityConverter}}"></TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="名称" Width="auto" >
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{Binding VariableDisplayNameValid, Converter={StaticResource BoolToBorderColorConverter}}" BorderThickness="1">
+                                    <TextBlock   Text="{Binding DisplayName,UpdateSourceTrigger=PropertyChanged}"  >
+                                    </TextBlock>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding DisplayName,UpdateSourceTrigger=LostFocus}" IsReadOnly="{Binding Converter={StaticResource TypeToReadOnlyConverter}}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="变量表名称" Width="auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock  Text="{Binding VariableName  }" Background="LightGray" Visibility="{Binding  Converter={StaticResource TypeToVisibilityConverter}}"></TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="值" Width="100" >
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock TextAlignment="Right"  Text="{Binding Value}" Style="{StaticResource ReadOnlyTextBlockStyle}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding Value,UpdateSourceTrigger=LostFocus}" TextAlignment="Right" 
+                                         IsReadOnly="{Binding IsReadOnly}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="单位" Width="auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock  Text="{Binding Unit}" Background="LightGray" Visibility="{Binding  Converter={StaticResource TypeToVisibilityConverter}}"></TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="公式"  MinWidth="150" Width="auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Formula}" Style="{StaticResource ReadOnlyTextBlockStyle2}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding Formula,UpdateSourceTrigger=LostFocus}" 
+                                         IsReadOnly="{Binding FormalAndRangeReadOnly}"
+                             />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="范围" Width="auto" MinWidth="150">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Range}" Style="{StaticResource ReadOnlyTextBlockStyle2}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding Range ,UpdateSourceTrigger=LostFocus}" 
+                                         IsReadOnly="{Binding FormalAndRangeReadOnly}"
+                            />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="变量公式校验" Width="auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Height="17" Content="校验" Command="{Binding DataContext.VariableCheckCommand, 
+                RelativeSource={RelativeSource AncestorType=DataGrid} }" Visibility="{Binding  Converter={StaticResource TypeToVisibilityConverter}}">
+                                </Button>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="是否定义为关键尺寸" Width="auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsKeyVariable ,UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" Visibility="{Binding  Converter={StaticResource TypeToVisibilityConverter}}"></CheckBox>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="注释" Width="auto" MinWidth="80" >
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock   Text="{Binding Comment}"  ></TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding Comment,UpdateSourceTrigger=LostFocus}" IsReadOnly="{Binding Converter={StaticResource TypeToReadOnlyConverter}}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="写入结果"  Width="auto" MinWidth="150" >
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Width="15" Source="{Binding ResultImage ,UpdateSourceTrigger=PropertyChanged}"></Image>
+                                    <TextBlock Text="{Binding Result}" ></TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+        <DockPanel Grid.Column="1">
+            <StackPanel DockPanel.Dock="Top" Orientation="Vertical">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="机床型号：" Margin="5"></TextBlock>
+                    <TextBox Width="90" Text="{Binding AssemblyType,UpdateSourceTrigger=LostFocus}" Margin="0,5,5,5"></TextBox>
+                    <TextBlock Text="规格：" Margin="5"></TextBlock>
+                    <TextBox Width="90" Text="{Binding AssemblySpecification,UpdateSourceTrigger=LostFocus}" Margin="0,5,5,5"></TextBox>
+                </StackPanel>
+                <StackPanel  Orientation="Horizontal">
+                    <TextBlock Text ="规则" Margin="5"></TextBlock>
+                    <TextBox Width="101" Margin="5" Text="{Binding LeftSpecificationRule,UpdateSourceTrigger=LostFocus}" ></TextBox>
+                    <ComboBox Height=" 20" Width="50"  ItemsSource="{Binding Operations}" SelectedItem="{Binding SelectedOperation ,UpdateSourceTrigger=PropertyChanged}"></ComboBox>
+                    <TextBox Width="101" Margin="5" Text="{Binding RightSpecificationRule,UpdateSourceTrigger=LostFocus}" ></TextBox>
+                    <Button Content="保存到数据库" Margin="5" Command="{Binding SaveToSqlCommand}"></Button>
+                    <Button Content="设置" Width="60" Command="{Binding SqlSettingCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}" Margin="5"></Button>
+                </StackPanel>
+            </StackPanel>
+
+            <TreeView x:Name="tvTable" DockPanel.Dock="Top" Height="240" Margin="5" ItemsSource="{Binding TreeViewModel}" h:TreeViewHelper.SelectedItem="{Binding SelectedNode }" 
+                      h:TreeViewHelper.IsHooked="True">
+                <TreeView.Resources>
+                    <HierarchicalDataTemplate DataType="{x:Type s:OccurrenceSqlModel}"
+                                  ItemsSource="{Binding Children}" >
+                        <StackPanel Orientation="Horizontal">
+                            <Image Width="16" Source="{Binding ImageExtension, Converter={StaticResource ExtensionToImagePathConverter}}" >
+                            </Image>
+                            <TextBlock  Text="{Binding OccurrenceName, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </HierarchicalDataTemplate>
+                </TreeView.Resources>
+            </TreeView>
+            <TextBlock Text="当前选中数据表" DockPanel.Dock="Top" Margin="5"></TextBlock>
+            <DataGrid Margin="5" ItemsSource="{Binding  KeyVariables}"
+                      HorizontalGridLinesBrush="Gray"
+            VerticalGridLinesBrush="Gray"
+            AutoGenerateColumns="False" 
+            CanUserSortColumns="False"
+            CanUserReorderColumns="False"
+            CanUserAddRows="False"
+                      >
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Width="*" Header="变量名">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DisplayName}"></TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Width="*" Header="值">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Value}"></TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+
+            </DataGrid>
+        </DockPanel>
+    </Grid>
+
+</Window>
