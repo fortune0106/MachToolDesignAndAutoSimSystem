@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace mainpage.Properties
+namespace MainPage.Properties
 {
 
 
