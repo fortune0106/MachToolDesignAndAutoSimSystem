@@ -58,13 +58,17 @@
     <Compile Include="Core\RelayCommand.cs" />
     <Compile Include="Core\ViewModelBase.cs" />
     <Compile Include="Models\MainWindowModel.cs" />
+    <Compile Include="ViewModels\DataBasePageViewModel.cs" />
     <Compile Include="ViewModels\MainWindowViewModel.cs" />
-    <Compile Include="Views\MainWindow.xaml.cs" />
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="Views\MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </Compile>
     <Page Include="Views\MainWindow.xaml">
+      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>
@@ -94,6 +98,26 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Resource Include="Res\icons\about.png" />
+    <Resource Include="Res\icons\app.png" />
+    <Resource Include="Res\icons\database.png" />
+    <Resource Include="Res\icons\export.png" />
+    <Resource Include="Res\icons\help.png" />
+    <Resource Include="Res\icons\import.png" />
+    <Resource Include="Res\icons\knowledge.png" />
+    <Resource Include="Res\icons\machine.png" />
+    <Resource Include="Res\icons\model.png" />
+    <Resource Include="Res\icons\modeling.png" />
+    <Resource Include="Res\icons\new.png" />
+    <Resource Include="Res\icons\simulation.png" />
+    <Resource Include="Res\images\BG.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VariableEditor\VariableEditor.csproj">
+      <Project>{85e2d2a8-f3d7-4471-91d0-ab9c4eb78f3c}</Project>
+      <Name>VariableEditor</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

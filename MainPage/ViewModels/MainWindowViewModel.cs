@@ -75,6 +75,7 @@ namespace MainPage.ViewModels
         public ICommand MBSSimulationCommand { get; }
         public ICommand StiffnessSimulationCommand { get; }
         public ICommand PrecisionSimulationCommand { get; }
+        public ICommand ConnectDatabaseCommand { get; }
 
         private string _projectRoot;
         private string _resourcesDir;
@@ -98,6 +99,7 @@ namespace MainPage.ViewModels
             MBSSimulationCommand = new RelayCommand(_ => OnMBSSimulation());
             StiffnessSimulationCommand = new RelayCommand(_ => OnStiffnessSimulation());
             PrecisionSimulationCommand = new RelayCommand(_ => OnPrecisionSimulation());
+            ConnectDatabaseCommand = new RelayCommand(_ => OnConnectDatabase());
         }
 
         private void InitializePaths()
@@ -220,6 +222,12 @@ namespace MainPage.ViewModels
             OnPrecisionSimulationRequested?.Invoke(this, EventArgs.Empty);
         }
 
+        private void OnConnectDatabase()
+        {
+            StatusBarMessage = "连接数据库...";
+            OnConnectDatabaseRequested?.Invoke(this, EventArgs.Empty);
+        }
+
         // === Events ===
         public event EventHandler OnNewProjectRequested;
         public event EventHandler OnManualRequested;
@@ -228,6 +236,7 @@ namespace MainPage.ViewModels
         public event EventHandler OnMBSSimulationRequested;
         public event EventHandler OnStiffnessSimulationRequested;
         public event EventHandler OnPrecisionSimulationRequested;
+        public event EventHandler OnConnectDatabaseRequested;
         public event EventHandler OnViewRequested;
     }
 }

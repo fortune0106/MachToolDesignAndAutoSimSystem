@@ -11,14 +11,19 @@
 
             <!-- 全局样式 -->
             <Style TargetType="{x:Type Window}">
+                <!-- 背景颜色 -->
                 <Setter Property="Background" Value="#FFFFFF" />
+                <!-- 字体颜色 -->
                 <Setter Property="Foreground" Value="#333" />
+                <!-- 字体 -->
                 <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+                <!-- 字体大小 -->
                 <Setter Property="FontSize" Value="12" />
             </Style>
 
             <!-- 菜单项样式 -->
             <Style TargetType="{x:Type MenuItem}">
+                <!-- 边距 -->
                 <Setter Property="Padding" Value="8,4" />
                 <Setter Property="FontSize" Value="12" />
             </Style>
@@ -47,7 +52,7 @@
                                     <Setter Property="Background" Value="#1976D2" />
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter Property="Background" Value="#1565C0" />
+                                    <Setter Property="Background" Value="black" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
