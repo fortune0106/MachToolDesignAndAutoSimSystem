@@ -14,13 +14,5 @@ namespace MainPage
     /// </summary>
     public partial class App : Application
     {
-        protected override void OnStartup(StartupEventArgs e)
-        {
-            base.OnStartup(e);
-
-            // 设置主窗口
-            MainWindow = new MainWindow();
-            MainWindow.Show();
-        }
     }
 }
