@@ -4,6 +4,7 @@
     xmlns:local="clr-namespace:MainPage.Views"
     xmlns:av="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="av" x:Class="MainPage.Views.MainWindow"
     Title="{Binding Model.WindowTitle}"
+    Icon="/Res/icons/model.png"
     Width="{Binding Model.WindowWidth}"
     Height="{Binding Model.WindowHeight}"
     WindowStartupLocation="CenterScreen" av:DesignHeight="720" av:DesignWidth="1080">
@@ -113,7 +114,7 @@
                                         Command="{Binding NewCommand}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="📄" FontSize="16" Margin="0,0,10,0"/>
-                                        <TextBlock Text="文件新建" VerticalAlignment="Center"/>
+                                        <TextBlock Text="新建机床设计项目" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                                 
@@ -121,7 +122,7 @@
                                         Command="{Binding NewPartCommand}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="📐" FontSize="16" Margin="0,0,10,0"/>
-                                        <TextBlock Text="新建零件" VerticalAlignment="Center"/>
+                                        <TextBlock Text="新建知识推理项目" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                                 
@@ -129,34 +130,17 @@
                                         Command="{Binding NewSheetMetalCommand}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="📋" FontSize="16" Margin="0,0,10,0"/>
-                                        <TextBlock Text="新建钣金" VerticalAlignment="Center"/>
+                                        <TextBlock Text="新建结构建模项目" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                
+
                                 <Button Style="{StaticResource SidebarButtonStyle}"
                                         Command="{Binding NewAssemblyCommand}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="🔧" FontSize="16" Margin="0,0,10,0"/>
-                                        <TextBlock Text="新建装配" VerticalAlignment="Center"/>
+                                        <TextBlock Text="新建静动热仿真项目" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                
-                                <Button Style="{StaticResource SidebarButtonStyle}"
-                                        Command="{Binding NewWeldmentCommand}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="⚙️" FontSize="16" Margin="0,0,10,0"/>
-                                        <TextBlock Text="新建焊接" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-                                
-                                <Button Style="{StaticResource SidebarButtonStyle}"
-                                        Command="{Binding NewDrawingCommand}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="📝" FontSize="16" Margin="0,0,10,0"/>
-                                        <TextBlock Text="新建工程图" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-
                             </StackPanel>
                         </ScrollViewer>
                     </Grid>
@@ -172,6 +156,19 @@
                             <!-- 内容区 -->
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
+                        
+                        <!-- 背景图片（从左到右渐变透明） -->
+                        <Image Grid.RowSpan="2" Source="/Res/images/BG.png" Stretch="UniformToFill" 
+                               HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                            <Image.OpacityMask>
+                                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                    <GradientStop Color="Transparent" Offset="0"/>
+                                    <GradientStop Color="#40000000" Offset="0.3"/>
+                                    <GradientStop Color="#80000000" Offset="0.6"/>
+                                    <GradientStop Color="#FF000000" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Image.OpacityMask>
+                        </Image>
 
                         <!-- 文件/文件夹切换标签 -->
                         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="20,15,20,10">
