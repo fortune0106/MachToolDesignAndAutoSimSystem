@@ -2,6 +2,7 @@
 using MainPage.Models;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -21,6 +22,7 @@ namespace MainPage.ViewModels
         private int _sidebarWidth = 270;
         private bool _isSimulationPanelExpanded = false;
         private bool _isControlPanelVisible = false;
+        private ObservableCollection<RecentProjectItem> _recentProjects;
 
         public MainWindowModel Model
         {
@@ -51,6 +53,15 @@ namespace MainPage.ViewModels
             set => SetProperty(ref _isControlPanelVisible, value);
         }
 
+        /// <summary>
+        /// 最近打开的项目列表
+        /// </summary>
+        public ObservableCollection<RecentProjectItem> RecentProjects
+        {
+            get => _recentProjects;
+            set => SetProperty(ref _recentProjects, value);
+        }
+
         // === Commands ===
         public ICommand NewCommand { get; }
         public ICommand OpenCommand { get; }
@@ -66,6 +77,15 @@ namespace MainPage.ViewModels
         public ICommand ConnectKnowledgebaseCommand { get; }
         public ICommand ConnectModelbaseCommand { get; }
 
+        // === 侧边栏命令 ===
+        public ICommand BrowseCommand { get; }
+        public ICommand NewPartCommand { get; }
+        public ICommand NewSheetMetalCommand { get; }
+        public ICommand NewAssemblyCommand { get; }
+        public ICommand NewWeldmentCommand { get; }
+        public ICommand NewDrawingCommand { get; }
+        public ICommand OpenRecentProjectCommand { get; }
+
 
 
         private string _projectRoot;
@@ -77,6 +97,7 @@ namespace MainPage.ViewModels
         {
             _model = new MainWindowModel();
             InitializePaths();
+            InitializeRecentProjects();
 
             // 初始化命令
             NewCommand = new RelayCommand(_ => OnNewAction());
@@ -94,6 +115,27 @@ namespace MainPage.ViewModels
             ConnectKnowledgebaseCommand = new RelayCommand(_ => OnConnectKnowledgebase());
             ConnectModelbaseCommand = new RelayCommand(_ => OnConnectModelbase());
 
+            // 侧边栏命令
+            BrowseCommand = new RelayCommand(_ => OnBrowse());
+            NewPartCommand = new RelayCommand(_ => OnNewPart());
+            NewSheetMetalCommand = new RelayCommand(_ => OnNewSheetMetal());
+            NewAssemblyCommand = new RelayCommand(_ => OnNewAssembly());
+            NewWeldmentCommand = new RelayCommand(_ => OnNewWeldment());
+            NewDrawingCommand = new RelayCommand(_ => OnNewDrawing());
+            OpenRecentProjectCommand = new RelayCommand(param => OnOpenRecentProject(param as RecentProjectItem));
+        }
+
+        private void InitializeRecentProjects()
+        {
+            // 初始化最近项目列表（示例数据，实际应从配置文件加载）
+            RecentProjects = new ObservableCollection<RecentProjectItem>
+            {
+                new RecentProjectItem("主轴箱设计.mtd", @"C:\Projects\主轴箱设计.mtd", "📐"),
+                new RecentProjectItem("床身结构.mtd", @"C:\Projects\床身结构.mtd", "📐"),
+                new RecentProjectItem("导轨系统.mtd", @"C:\Projects\导轨系统.mtd", "📐"),
+                new RecentProjectItem("刀架装配.asm", @"C:\Projects\刀架装配.asm", "📋"),
+                new RecentProjectItem("电机座.par", @"C:\Projects\电机座.par", "📄")
+            };
         }
 
         private void InitializePaths()
@@ -185,6 +227,51 @@ namespace MainPage.ViewModels
             StatusBarMessage = "连接模型库...";
             OnConnectModelbaseRequested?.Invoke(this, EventArgs.Empty);
         }
+
+        // === 侧边栏命令实现 ===
+        private void OnBrowse()
+        {
+            StatusBarMessage = "浏览文件...";
+            OnOpenAction();
+        }
+
+        private void OnNewPart()
+        {
+            StatusBarMessage = "新建零件...";
+            OnNewPartRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void OnNewSheetMetal()
+        {
+            StatusBarMessage = "新建钣金...";
+            OnNewSheetMetalRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void OnNewAssembly()
+        {
+            StatusBarMessage = "新建装配...";
+            OnNewAssemblyRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void OnNewWeldment()
+        {
+            StatusBarMessage = "新建焊接...";
+            OnNewWeldmentRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void OnNewDrawing()
+        {
+            StatusBarMessage = "新建工程图...";
+            OnNewDrawingRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void OnOpenRecentProject(RecentProjectItem project)
+        {
+            if (project == null) return;
+            StatusBarMessage = $"打开项目: {project.FileName}";
+            OnOpenRecentProjectRequested?.Invoke(this, project);
+        }
+
         // === Events ===
         public event EventHandler OnNewProjectRequested;
         public event EventHandler OnManualRequested;
@@ -196,6 +283,14 @@ namespace MainPage.ViewModels
         public event EventHandler OnConnectDatabaseRequested;
         public event EventHandler OnConnectKnowledgebaseRequested;
         public event EventHandler OnConnectModelbaseRequested;
+
+        // 侧边栏相关事件
+        public event EventHandler OnNewPartRequested;
+        public event EventHandler OnNewSheetMetalRequested;
+        public event EventHandler OnNewAssemblyRequested;
+        public event EventHandler OnNewWeldmentRequested;
+        public event EventHandler OnNewDrawingRequested;
+        public event EventHandler<RecentProjectItem> OnOpenRecentProjectRequested;
 
         public event EventHandler OnViewRequested;
     }

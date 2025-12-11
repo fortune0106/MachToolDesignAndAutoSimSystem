@@ -68,24 +68,172 @@
         <TabControl x:Name="MainTabControl" Background="White">
             <!-- 首页标签（始终存在） -->
             <TabItem Header="首页">
-                <Grid x:Name="MainGrid">
-                    <Grid.Background>
-                        <ImageBrush ImageSource="{Binding Model.BackgroundImagePath}"
-                                    Stretch="UniformToFill"
-                                    AlignmentX="Center"
-                                    AlignmentY="Center"
-                                    Opacity="1"/>
-                    </Grid.Background>
-                    <StackPanel Orientation="Horizontal" 
-                                HorizontalAlignment="Center" 
-                                VerticalAlignment="Center">
-                        <Button x:Name="newproject" Content="新建项目" Width="120" Height="40" 
-                                Margin="10,0"
-                                Command="{Binding Model.StartDesignCommand}"/>
-                        <Button x:Name="oldproject" Content="历史项目" Width="120" Height="40" 
-                                Margin="10,0"
-                                Command="{Binding Model.StartDesignCommand}"/>
-                    </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <!-- 左侧边栏 -->
+                        <ColumnDefinition Width="220"/>
+                        <!-- 分隔线 -->
+                        <ColumnDefinition Width="1"/>
+                        <!-- 右侧主内容区 -->
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 左侧边栏 -->
+                    <Grid Grid.Column="0" Background="#F8F8F8">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0">
+                                
+                                <!-- 打开区域 -->
+                                <TextBlock Text="打开" FontSize="16" FontWeight="Bold" 
+                                           Foreground="#1565C0" Margin="15,20,15,10"/>
+                                
+                                <Button Style="{StaticResource SidebarButtonStyle}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="🕐" FontSize="16" Margin="0,0,10,0"/>
+                                        <TextBlock Text="最近的" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                
+                                <Button Style="{StaticResource SidebarButtonStyle}"
+                                        Command="{Binding BrowseCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="📁" FontSize="16" Margin="0,0,10,0"/>
+                                        <TextBlock Text="浏览" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <!-- 分隔线 -->
+                                <Separator Margin="15,15,15,5" Background="#E0E0E0"/>
+
+                                <!-- 新建区域 -->
+                                <TextBlock Text="新建" FontSize="16" FontWeight="Bold" 
+                                           Foreground="#C62828" Margin="15,10,15,10"/>
+                                
+                                <Button Style="{StaticResource SidebarButtonStyle}"
+                                        Command="{Binding NewCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="📄" FontSize="16" Margin="0,0,10,0"/>
+                                        <TextBlock Text="文件新建" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                
+                                <Button Style="{StaticResource SidebarButtonStyle}"
+                                        Command="{Binding NewPartCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="📐" FontSize="16" Margin="0,0,10,0"/>
+                                        <TextBlock Text="新建零件" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                
+                                <Button Style="{StaticResource SidebarButtonStyle}"
+                                        Command="{Binding NewSheetMetalCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="📋" FontSize="16" Margin="0,0,10,0"/>
+                                        <TextBlock Text="新建钣金" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                
+                                <Button Style="{StaticResource SidebarButtonStyle}"
+                                        Command="{Binding NewAssemblyCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="🔧" FontSize="16" Margin="0,0,10,0"/>
+                                        <TextBlock Text="新建装配" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                
+                                <Button Style="{StaticResource SidebarButtonStyle}"
+                                        Command="{Binding NewWeldmentCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="⚙️" FontSize="16" Margin="0,0,10,0"/>
+                                        <TextBlock Text="新建焊接" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                
+                                <Button Style="{StaticResource SidebarButtonStyle}"
+                                        Command="{Binding NewDrawingCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="📝" FontSize="16" Margin="0,0,10,0"/>
+                                        <TextBlock Text="新建工程图" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- 分隔线 -->
+                    <Border Grid.Column="1" Background="#E0E0E0"/>
+
+                    <!-- 右侧主内容区 -->
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <!-- 标签切换区 -->
+                            <RowDefinition Height="Auto"/>
+                            <!-- 内容区 -->
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- 文件/文件夹切换标签 -->
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="20,15,20,10">
+                            <TextBlock Text="文件" FontSize="18" FontWeight="Bold" 
+                                       Foreground="#1565C0" Margin="0,0,30,0" Cursor="Hand"/>
+                            <TextBlock Text="文件夹" FontSize="18" FontWeight="Bold" 
+                                       Foreground="#1565C0" Cursor="Hand"/>
+                        </StackPanel>
+
+                        <!-- 历史项目列表 -->
+                        <ListBox Grid.Row="1" x:Name="RecentProjectsList"
+                                 ItemsSource="{Binding RecentProjects}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Margin="10,0,10,10"
+                                 MouseDoubleClick="RecentProjectsList_MouseDoubleClick">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="10,8" Cursor="Hand">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="50"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        
+                                        <!-- 文件图标 -->
+                                        <Border Grid.Column="0" Width="40" Height="40" 
+                                                Background="#F0F0F0" CornerRadius="4"
+                                                HorizontalAlignment="Center">
+                                            <TextBlock Text="{Binding Icon}" FontSize="20" 
+                                                       HorizontalAlignment="Center" 
+                                                       VerticalAlignment="Center"/>
+                                        </Border>
+                                        
+                                        <!-- 文件信息 -->
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                            <TextBlock Text="{Binding FileName}" 
+                                                       FontSize="13" FontWeight="Medium"
+                                                       Foreground="#333"/>
+                                            <TextBlock Text="{Binding FilePath}" 
+                                                       FontSize="11" Foreground="#888"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#E3F2FD"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="#BBDEFB"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+                    </Grid>
                 </Grid>
             </TabItem>
         </TabControl>

@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using MainPage.ViewModels;
+using MainPage.Models;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
@@ -205,6 +206,20 @@ namespace MainPage.Views
 
             // 切换到新标签页
             MainTabControl.SelectedItem = tabItem;
+        }
+
+        /// <summary>
+        /// 双击打开最近项目
+        /// </summary>
+        private void RecentProjectsList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (RecentProjectsList.SelectedItem is RecentProjectItem selectedProject)
+            {
+                MessageBox.Show($"打开项目: {selectedProject.FileName}\n路径: {selectedProject.FilePath}", 
+                    "打开项目", MessageBoxButton.OK, MessageBoxImage.Information);
+                
+                // TODO: 实际打开项目文件的逻辑
+            }
         }
     }
 }

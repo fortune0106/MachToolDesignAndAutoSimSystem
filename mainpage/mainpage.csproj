@@ -55,6 +55,7 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Models\RecentProjectItem.cs" />
     <Compile Include="Services\RelayCommand.cs" />
     <Compile Include="Services\ViewModelBase.cs" />
     <Compile Include="Models\MainWindowModel.cs" />
