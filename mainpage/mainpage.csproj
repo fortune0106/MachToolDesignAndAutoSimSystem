@@ -125,14 +125,12 @@
     <Resource Include="Res\icons\about.png" />
     <Resource Include="Res\icons\app.png" />
     <Resource Include="Res\icons\database.png" />
+    <Resource Include="Res\icons\exit.png" />
     <Resource Include="Res\icons\export.png" />
     <Resource Include="Res\icons\help.png" />
     <Resource Include="Res\icons\import.png" />
     <Resource Include="Res\icons\knowledge.png" />
-    <Resource Include="Res\icons\machine.png" />
     <Resource Include="Res\icons\model.png" />
-    <Resource Include="Res\icons\modeling.png" />
-    <Resource Include="Res\icons\new.png" />
     <Resource Include="Res\icons\simulation.png" />
     <Resource Include="Res\images\BG.png" />
   </ItemGroup>
@@ -141,6 +139,25 @@
       <Project>{85e2d2a8-f3d7-4471-91d0-ab9c4eb78f3c}</Project>
       <Name>VariableEditor</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\icons\newfile.png" />
+    <Resource Include="Res\icons\OpenFile.png" />
+    <Resource Include="Res\icons\virtual.png" />
+    <Resource Include="Res\icons\动力.png" />
+    <Resource Include="Res\icons\数控机床.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\icons\newmodel.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\icons\model1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\icons\Assignment.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\icons\gear.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

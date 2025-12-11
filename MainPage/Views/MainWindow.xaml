@@ -38,14 +38,14 @@
                                 <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="新建" 
                                         Command="{Binding NewCommand}">
                                     <StackPanel>
-                                        <Image Source="/Res/icons/new.png" Width="32" Height="32"/>
+                                        <Image Source="/Res/icons/newfile.png" Width="32" Height="32"/>
                                         <TextBlock Text="新建" FontSize="11" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                                 <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="打开" 
                                         Command="{Binding OpenCommand}">
                                     <StackPanel>
-                                        <Image Source="/Res/icons/import.png" Width="32" Height="32"/>
+                                        <Image Source="/Res/icons/OpenFile.png" Width="32" Height="32"/>
                                         <TextBlock Text="打开" FontSize="11" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -74,7 +74,7 @@
                                 <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="退出" 
                                         Click="ExitButton_Click">
                                     <StackPanel>
-                                        <Image Source="/Res/icons/app.png" Width="32" Height="32"/>
+                                        <Image Source="/Res/icons/exit.png" Width="32" Height="32"/>
                                         <TextBlock Text="退出" FontSize="11" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -94,7 +94,7 @@
                                 </Button>
                                 <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="预定义">
                                     <StackPanel>
-                                        <Image Source="/Res/icons/modeling.png" Width="32" Height="32"/>
+                                        <!-- <Image Source="/Res/icons/modeling.png" Width="32" Height="32"/> -->
                                         <TextBlock Text="预定义" FontSize="11" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -109,7 +109,7 @@
                                 <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="结构建模" 
                                         Command="{Binding ConnectDatabaseCommand}">
                                     <StackPanel>
-                                        <Image Source="/Res/icons/modeling.png" Width="32" Height="32"/>
+                                        <Image Source="/Res/icons/model1.png" Width="32" Height="32"/>
                                         <TextBlock Text="结构建模" FontSize="11" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -122,19 +122,19 @@
                                 </Button>
                                 <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="多体动力学仿真">
                                     <StackPanel>
-                                        <Image Source="/Res/icons/simulation.png" Width="32" Height="32"/>
+                                        <Image Source="/Res/icons/动力.png" Width="32" Height="32"/>
                                         <TextBlock Text="多体仿真" FontSize="11" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                                 <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="精度分配">
                                     <StackPanel>
-                                        <Image Source="/Res/icons/machine.png" Width="32" Height="32"/>
+                                        <Image Source="/Res/icons/Assignment.png" Width="32" Height="32"/>
                                         <TextBlock Text="精度分配" FontSize="11" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                                 <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="虚拟装调">
                                     <StackPanel>
-                                        <Image Source="/Res/icons/machine.png" Width="32" Height="32"/>
+                                        <Image Source="/Res/icons/virtual.png" Width="32" Height="32"/>
                                         <TextBlock Text="虚拟装调" FontSize="11" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -163,7 +163,7 @@
                                 <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="打开模型库" 
                                         Command="{Binding ConnectModelbaseCommand}">
                                     <StackPanel>
-                                        <Image Source="/Res/icons/model.png" Width="32" Height="32"/>
+                                        <Image Source="/Res/icons/gear.png" Width="32" Height="32"/>
                                         <TextBlock Text="模型库" FontSize="11" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
