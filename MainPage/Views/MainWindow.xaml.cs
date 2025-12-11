@@ -45,6 +45,14 @@ namespace MainPage.Views
             }
         }
 
+        /// <summary>
+        /// 退出按钮点击事件
+        /// </summary>
+        private void ExitButton_Click(object sender, RoutedEventArgs e)
+        {
+            Application.Current.Shutdown();
+        }
+
         private void ViewModel_OnNewProjectRequested(object sender, System.EventArgs e)
         {
             MessageBox.Show("新建项目 - 待实现建模模式激活", "建模", MessageBoxButton.OK, MessageBoxImage.Information);
