@@ -23,12 +23,6 @@
         </ToolBar>
         
         <!-- 主内容区（占位） -->
-        <Grid Grid.Row="1" Margin="10">
-            <TextBlock Text="数据库页面 - 待实现具体内容" 
-                       HorizontalAlignment="Center" 
-                       VerticalAlignment="Center"
-                       FontSize="18"
-                       Foreground="#999"/>
-        </Grid>
+        <Grid Grid.Row="1" Margin="10"/>
     </Grid>
 </Page>

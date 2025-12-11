@@ -7,6 +7,7 @@
     Width="{Binding Model.WindowWidth}"
     Height="{Binding Model.WindowHeight}"
     WindowStartupLocation="CenterScreen" av:DesignHeight="720" av:DesignWidth="1080">
+    
     <DockPanel LastChildFill="True">
         <Menu DockPanel.Dock="Top" Background="#F5F5F5" Foreground="#333">
             <MenuItem Header="文件(_F)">
@@ -32,10 +33,10 @@
                     <MenuItem Header="新建数据库" Command="{Binding }" />
                 </MenuItem>
                 <MenuItem Header="知识库">
-                    <MenuItem Header="连接知识库" Command="{Binding }" />
+                    <MenuItem Header="连接知识库" Command="{Binding ConnectKnowledgebaseCommand}" />
                     <MenuItem Header="新建知识库" Command="{Binding }" />
                 </MenuItem>
-                <MenuItem Header="打开模型库" Command="{Binding }" />
+                <MenuItem Header="打开模型库" Command="{Binding ConnectModelbaseCommand}" />
             </MenuItem>
             <MenuItem Header="工具">
                 <MenuItem Header="结构建模" Command="{Binding ConnectDatabaseCommand}" />

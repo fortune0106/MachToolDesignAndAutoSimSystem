@@ -27,19 +27,6 @@ namespace MainPage.ViewModels
             get => _model;
             set => SetProperty(ref _model, value);
         }
-
-        public SidebarItem SelectedSidebarItem
-        {
-            get => _selectedSidebarItem;
-            set
-            {
-                if (SetProperty(ref _selectedSidebarItem, value))
-                {
-                    OnSidebarItemSelected(value);
-                }
-            }
-        }
-
         public string StatusBarMessage
         {
             get => _statusBarMessage;
@@ -76,6 +63,10 @@ namespace MainPage.ViewModels
         public ICommand StiffnessSimulationCommand { get; }
         public ICommand PrecisionSimulationCommand { get; }
         public ICommand ConnectDatabaseCommand { get; }
+        public ICommand ConnectKnowledgebaseCommand { get; }
+        public ICommand ConnectModelbaseCommand { get; }
+
+
 
         private string _projectRoot;
         private string _resourcesDir;
@@ -100,6 +91,9 @@ namespace MainPage.ViewModels
             StiffnessSimulationCommand = new RelayCommand(_ => OnStiffnessSimulation());
             PrecisionSimulationCommand = new RelayCommand(_ => OnPrecisionSimulation());
             ConnectDatabaseCommand = new RelayCommand(_ => OnConnectDatabase());
+            ConnectKnowledgebaseCommand = new RelayCommand(_ => OnConnectKnowledgebase());
+            ConnectModelbaseCommand = new RelayCommand(_ => OnConnectModelbase());
+
         }
 
         private void InitializePaths()
@@ -109,52 +103,6 @@ namespace MainPage.ViewModels
             _iconsDir = Path.Combine(_resourcesDir, "Icons");
             _jsonOutputDir = Path.Combine(_projectRoot, "Data", "Json");
         }
-
-        private void OnSidebarItemSelected(SidebarItem item)
-        {
-            if (item == null)
-                return;
-
-            // 隐藏控制面板（除非选择了"结构建模"）
-            if (item.Name != "结构建模")
-            {
-                IsControlPanelVisible = false;
-            }
-
-            switch (item.Name)
-            {
-                case "结构仿真":
-                    ToggleSimulationPanel();
-                    StatusBarMessage = "切换到: 结构仿真";
-                    break;
-
-                case "结构建模":
-                    IsControlPanelVisible = true;
-                    StatusBarMessage = "切换到: 结构建模";
-                    break;
-
-                case "数据库":
-                    StatusBarMessage = "切换到: 数据库";
-                    // 触发视图切换事件
-                    OnViewRequested?.Invoke("Database", EventArgs.Empty);
-                    break;
-
-                case "知识库":
-                    StatusBarMessage = "切换到: 知识库";
-                    OnViewRequested?.Invoke("KnowledgeBase", EventArgs.Empty);
-                    break;
-
-                case "模型库":
-                    StatusBarMessage = "切换到: 模型库";
-                    OnViewRequested?.Invoke("ModelViewer", EventArgs.Empty);
-                    break;
-
-                default:
-                    StatusBarMessage = $"切换到: {item.Name}";
-                    break;
-            }
-        }
-
         private void ToggleSimulationPanel()
         {
             IsSimulationPanelExpanded = !IsSimulationPanelExpanded;
@@ -227,7 +175,16 @@ namespace MainPage.ViewModels
             StatusBarMessage = "连接数据库...";
             OnConnectDatabaseRequested?.Invoke(this, EventArgs.Empty);
         }
-
+        private void OnConnectKnowledgebase()
+        {
+            StatusBarMessage = "连接知识库...";
+            OnConnectKnowledgebaseRequested?.Invoke(this, EventArgs.Empty);
+        }
+        private void OnConnectModelbase()
+        {
+            StatusBarMessage = "连接模型库...";
+            OnConnectModelbaseRequested?.Invoke(this, EventArgs.Empty);
+        }
         // === Events ===
         public event EventHandler OnNewProjectRequested;
         public event EventHandler OnManualRequested;
@@ -237,6 +194,9 @@ namespace MainPage.ViewModels
         public event EventHandler OnStiffnessSimulationRequested;
         public event EventHandler OnPrecisionSimulationRequested;
         public event EventHandler OnConnectDatabaseRequested;
+        public event EventHandler OnConnectKnowledgebaseRequested;
+        public event EventHandler OnConnectModelbaseRequested;
+
         public event EventHandler OnViewRequested;
     }
 }

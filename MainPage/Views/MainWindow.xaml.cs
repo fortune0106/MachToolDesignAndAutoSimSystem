@@ -38,6 +38,8 @@ namespace MainPage.Views
                 viewModel.OnStiffnessSimulationRequested += ViewModel_OnStiffnessSimulationRequested;
                 viewModel.OnPrecisionSimulationRequested += ViewModel_OnPrecisionSimulationRequested;
                 viewModel.OnConnectDatabaseRequested += ViewModel_OnConnectDatabaseRequested;
+                viewModel.OnConnectKnowledgebaseRequested += ViewModel_OnConnectKnowledgebaseRequested;
+                viewModel.OnConnectModelbaseRequested += ViewModel_OnConnectModelbaseRequested;
                 viewModel.OnViewRequested += ViewModel_OnViewRequested;
             }
         }
@@ -98,10 +100,11 @@ namespace MainPage.Views
                 }
             }
 
-            // 创建新标签页
+            // 创建新标签页（使用可关闭样式）
             var tabItem = new TabItem
             {
-                Header = "数据库"
+                Header = "数据库",
+                Style = (Style)FindResource("CloseableTabItemStyle")
             };
 
             // 创建 DataBasePage 实例作为内容
@@ -111,6 +114,88 @@ namespace MainPage.Views
             var frame = new Frame
             {
                 Content = databasePage,
+                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
+            };
+            tabItem.Content = frame;
+
+            // 添加到 TabControl
+            MainTabControl.Items.Add(tabItem);
+
+            // 切换到新标签页
+            MainTabControl.SelectedItem = tabItem;
+        }
+
+        /// <summary>
+        /// 连接知识库时添加新标签页
+        /// </summary>
+        private void ViewModel_OnConnectKnowledgebaseRequested(object sender, System.EventArgs e)
+        {
+            // 检查是否已存在知识库标签页
+            foreach (TabItem existingTab in MainTabControl.Items)
+            {
+                if (existingTab.Header?.ToString() == "知识库")
+                {
+                    // 已存在，切换到该标签页
+                    MainTabControl.SelectedItem = existingTab;
+                    return;
+                }
+            }
+
+            // 创建新标签页（使用可关闭样式）
+            var tabItem = new TabItem
+            {
+                Header = "知识库",
+                Style = (Style)FindResource("CloseableTabItemStyle")
+            };
+
+            // 创建 KnowledgeBasePage 实例作为内容
+            var knowledgeBasePage = new KnowledgeBasePage();
+            
+            // 用 Frame 承载 Page
+            var frame = new Frame
+            {
+                Content = knowledgeBasePage,
+                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
+            };
+            tabItem.Content = frame;
+
+            // 添加到 TabControl
+            MainTabControl.Items.Add(tabItem);
+
+            // 切换到新标签页
+            MainTabControl.SelectedItem = tabItem;
+        }
+
+        /// <summary>
+        /// 连接模型库时添加新标签页
+        /// </summary>
+        private void ViewModel_OnConnectModelbaseRequested(object sender, System.EventArgs e)
+        {
+            // 检查是否已存在模型库标签页
+            foreach (TabItem existingTab in MainTabControl.Items)
+            {
+                if (existingTab.Header?.ToString() == "模型库")
+                {
+                    // 已存在，切换到该标签页
+                    MainTabControl.SelectedItem = existingTab;
+                    return;
+                }
+            }
+
+            // 创建新标签页（使用可关闭样式）
+            var tabItem = new TabItem
+            {
+                Header = "模型库",
+                Style = (Style)FindResource("CloseableTabItemStyle")
+            };
+
+            // 创建 ModelPage 实例作为内容
+            var modelPage = new ModelPage();
+            
+            // 用 Frame 承载 Page
+            var frame = new Frame
+            {
+                Content = modelPage,
                 NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
             };
             tabItem.Content = frame;

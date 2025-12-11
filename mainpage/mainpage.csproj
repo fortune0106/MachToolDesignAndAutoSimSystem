@@ -55,10 +55,11 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
-    <Compile Include="Core\RelayCommand.cs" />
-    <Compile Include="Core\ViewModelBase.cs" />
+    <Compile Include="Services\RelayCommand.cs" />
+    <Compile Include="Services\ViewModelBase.cs" />
     <Compile Include="Models\MainWindowModel.cs" />
     <Compile Include="ViewModels\DataBasePageViewModel.cs" />
+    <Compile Include="ViewModels\KnowledgeBasePageViewModel.cs" />
     <Compile Include="ViewModels\MainWindowViewModel.cs" />
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
