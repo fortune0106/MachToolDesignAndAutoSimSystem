@@ -16,15 +16,14 @@
 
         <!-- 工具栏 -->
         <ToolBar Grid.Row="0" Background="#EEEEEE">
-            <Button Content="连接" ToolTip="连接到数据库" Margin="2"/>
-            <Button Content="断开" ToolTip="断开数据库连接" Margin="2"/>
+            <Button Content="连接" ToolTip="连接到数据库" Style="{StaticResource ToolBarButtonStyle}"/>
+            <Button Content="断开" ToolTip="断开数据库连接" Style="{StaticResource ToolBarButtonStyle}"/>
             <Separator/>
-            <Button Content="刷新" ToolTip="刷新数据" Margin="2"/>
+            <Button Content="刷新" ToolTip="刷新数据" Style="{StaticResource ToolBarButtonStyle}"/>
             <Separator/>
-            <Button Content="开始AI推理" ToolTip="开始使用AI推理" Margin="2"/>
-            <Button Content="开始CLIPS规则推理" ToolTip="开始使用AI推理" Margin="2"/>
-            <Button Content="开始AI+CLIPS推理" ToolTip="开始使用AI推理" Margin="2"/>
-
+            <Button Content="开始AI推理" ToolTip="开始使用AI推理" Style="{StaticResource ToolBarButtonStyle}" Command="{Binding OpenInferencePage}"/>
+            <Button Content="开始CLIPS规则推理" ToolTip="开始使用AI推理" Style="{StaticResource ToolBarButtonStyle}"/>
+            <Button Content="开始AI+CLIPS推理" ToolTip="开始使用AI推理" Style="{StaticResource ToolBarButtonStyle}"/>
         </ToolBar>
 
         <!-- 主内容区（占位） -->

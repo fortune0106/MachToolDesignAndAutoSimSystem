@@ -107,7 +107,7 @@
                         <Border BorderBrush="#C0C0C0" BorderThickness="0,0,1,0" Padding="5,0,15,0">
                             <StackPanel Orientation="Horizontal">
                                 <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="结构建模" 
-                                        Command="{Binding ConnectDatabaseCommand}">
+                                        Command="{Binding}">
                                     <StackPanel>
                                         <Image Source="/Res/icons/model1.png" Width="32" Height="32"/>
                                         <TextBlock Text="结构建模" FontSize="11" HorizontalAlignment="Center"/>

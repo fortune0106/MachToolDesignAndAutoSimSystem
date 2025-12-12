@@ -1,0 +1,175 @@
+﻿<Page x:Class="MainPage.Views.InferencePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:MainPage.Views"
+      mc:Ignorable="d" 
+      d:DesignHeight="700" d:DesignWidth="900"
+      Title="齿轮机床专家系统"
+      Background="White">
+
+    <Page.Resources>
+        <!-- 定义页面内样式 -->
+        <Style x:Key="TitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,10,0,20"/>
+            <Setter Property="Foreground" Value="#333"/>
+        </Style>
+
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="10,8"/>
+            <Setter Property="Foreground" Value="#333"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="MinWidth" Value="100"/>
+            <Setter Property="Height" Value="28"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="MinWidth" Value="100"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="GroupBox">
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="BorderBrush" Value="#CCC"/>
+        </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="10,5"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="MinWidth" Value="100"/>
+        </Style>
+    </Page.Resources>
+
+    <Grid Background="White">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20">
+
+                <!-- 标题 -->
+                <TextBlock Text="齿轮机床参数推荐" Style="{StaticResource TitleStyle}"/>
+
+                <!-- 零件参数设置 -->
+                <GroupBox Header="零件参数设置">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 第一行 -->
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="零件类型：" Style="{StaticResource LabelStyle}"/>
+                        <ComboBox Grid.Row="0" Grid.Column="1" 
+                                  ItemsSource="{Binding PartTypes}"
+                                  SelectedItem="{Binding SelectedPartType}"/>
+
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="零件材质：" Style="{StaticResource LabelStyle}"/>
+                        <ComboBox Grid.Row="0" Grid.Column="3"
+                                  ItemsSource="{Binding PartMaterials}"
+                                  SelectedItem="{Binding SelectedPartMaterial}"/>
+
+                        <TextBlock Grid.Row="0" Grid.Column="4" Text="加工方式：" Style="{StaticResource LabelStyle}"/>
+                        <ComboBox Grid.Row="0" Grid.Column="5"
+                                  ItemsSource="{Binding ProcessMethods}"
+                                  SelectedItem="{Binding SelectedProcessMethod}"/>
+
+                        <!-- 第二行 -->
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="模数：" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Grid.Row="1" Grid.Column="1" 
+                                 Text="{Binding Modulus, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="齿数：" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Grid.Row="1" Grid.Column="3"
+                                 Text="{Binding TeethCount, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="4" Text="压力角：" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Grid.Row="1" Grid.Column="5"
+                                 Text="{Binding PressureAngle, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <!-- 第三行 -->
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="切削深度(mm)：" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Grid.Row="2" Grid.Column="1"
+                                 Text="{Binding CuttingDepth, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="进给量(mm/r)：" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Grid.Row="2" Grid.Column="3"
+                                 Text="{Binding FeedRate, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="4" Text="精度等级：" Style="{StaticResource LabelStyle}"/>
+                        <ComboBox Grid.Row="2" Grid.Column="5"
+                                  ItemsSource="{Binding PrecisionGrades}"
+                                  SelectedItem="{Binding SelectedPrecisionGrade}"/>
+                    </Grid>
+                </GroupBox>
+
+                <!-- 实现接口选择 -->
+                <GroupBox Header="实现接口选择">
+                    <ItemsControl ItemsSource="{Binding InterfaceOptions}" Margin="10">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Name}" 
+                                          IsChecked="{Binding IsSelected}"
+                                          Margin="10,5"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </GroupBox>
+
+                <!-- 工艺推理结果 -->
+                <GroupBox Header="工艺推理结果（CLIPS 专家系统输出）">
+                    <TextBox Text="{Binding InferenceResult, Mode=TwoWay}"
+                             IsReadOnly="True"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto"
+                             Height="200"
+                             Margin="10"
+                             Padding="5"
+                             Background="#F9F9F9"/>
+                </GroupBox>
+
+                <!-- 按钮区域 -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="10,20">
+                    <Button Content="{Binding InferButtonText}" 
+                            Command="{Binding StartInferenceCommand}"
+                            IsEnabled="{Binding IsInferenceEnabled}"
+                            Background="#1976D2" Foreground="White"/>
+                    <Button Content="保存推理报告" 
+                            Command="{Binding SaveReportCommand}"/>
+                    <Button Content="重置输入" 
+                            Command="{Binding ResetInputCommand}"/>
+                    <Button Content="退出" 
+                            Command="{Binding ExitCommand}"/>
+                    <CheckBox Content="使用 DeepSeek API" 
+                              IsChecked="{Binding UseDeepSeekApi}"
+                              VerticalAlignment="Center"
+                              Margin="20,0,0,0"/>
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

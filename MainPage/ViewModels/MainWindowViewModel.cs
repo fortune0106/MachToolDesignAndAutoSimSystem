@@ -1,5 +1,4 @@
-﻿using MainPage.Core;
-using MainPage.Models;
+﻿using MainPage.Models;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
