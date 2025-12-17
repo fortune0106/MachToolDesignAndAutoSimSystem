@@ -21,21 +21,22 @@ namespace MainPage.Views
 
         private void ViewModel_OnOpenInferencePageRequested(object sender, EventArgs e)
         {
+
             // 创建一个新窗口来承载 InferencePage
             var inferenceWindow = new Window
             {
                 Title = "齿轮机床专家系统 - AI推理",
-                Width = 950,
-                Height = 750,
+                Width = 1050,
+                Height = 950,
                 WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                Content = new InferencePage()
+                Content = new InferencePage(new InferenceViewModel())
             };
-            
+
             // 以模态对话框形式显示（阻塞父窗口）
-            // inferenceWindow.ShowDialog();
-            
+             inferenceWindow.ShowDialog();
+
             // 或以非模态形式显示（不阻塞父窗口）
-            inferenceWindow.Show();
+            //inferenceWindow.Show();
         }
     }
 }

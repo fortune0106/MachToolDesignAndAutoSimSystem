@@ -1,9 +1,12 @@
-﻿using System;
+﻿using MainPage.ViewModels;
+using MainPage.Views;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using System.Windows.Navigation;
 
 namespace MainPage.ViewModels
 {

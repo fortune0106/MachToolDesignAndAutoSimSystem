@@ -6,10 +6,6 @@ using Newtonsoft.Json;
 
 namespace MainPage.Services
 {
-    /// <summary>
-    /// DeepSeek API 服务
-    /// 对应原始 Python: ui/knowledge_base/clips_engine/deepseek_api.py
-    /// </summary>
     public class DeepSeekApiService : IDisposable
     {
         private readonly HttpClient _httpClient;
@@ -25,15 +21,10 @@ namespace MainPage.Services
             };
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
         }
-
-        /// <summary>
-        /// 发送聊天完成请求
-        /// </summary>
         /// <param name="systemPrompt">系统提示词</param>
         /// <param name="userMessage">用户消息</param>
         /// <param name="model">模型名称</param>
         /// <param name="temperature">温度参数</param>
-        /// <returns>AI 响应文本</returns>
         public async Task<string> ChatCompletionAsync(
             string systemPrompt,
             string userMessage,

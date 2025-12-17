@@ -60,86 +60,118 @@
 
                 <!-- 零件参数设置 -->
                 <GroupBox Header="零件参数设置">
-                    <Grid Margin="10">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <Grid Margin="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                        <!-- 第一行 -->
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="零件类型：" Style="{StaticResource LabelStyle}"/>
-                        <ComboBox Grid.Row="0" Grid.Column="1" 
-                                  ItemsSource="{Binding PartTypes}"
-                                  SelectedItem="{Binding SelectedPartType}"/>
+                            <!-- 第一行 -->
+                            <!-- 绑定选择内容和当前选中项在viewmodel中 -->
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="零件类型：" Style="{StaticResource LabelStyle}"/>
+                            <ComboBox Grid.Row="0" Grid.Column="1" 
+                                      ItemsSource="{Binding PartTypes}"
+                                      SelectedItem="{Binding SelectedPartType, Mode=TwoWay}"/>
 
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="零件材质：" Style="{StaticResource LabelStyle}"/>
-                        <ComboBox Grid.Row="0" Grid.Column="3"
-                                  ItemsSource="{Binding PartMaterials}"
-                                  SelectedItem="{Binding SelectedPartMaterial}"/>
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="零件材质：" Style="{StaticResource LabelStyle}"/>
+                            <ComboBox Grid.Row="0" Grid.Column="3"
+                                      ItemsSource="{Binding PartMaterials}"
+                                      SelectedItem="{Binding SelectedPartMaterial}"/>
 
-                        <TextBlock Grid.Row="0" Grid.Column="4" Text="加工方式：" Style="{StaticResource LabelStyle}"/>
-                        <ComboBox Grid.Row="0" Grid.Column="5"
-                                  ItemsSource="{Binding ProcessMethods}"
-                                  SelectedItem="{Binding SelectedProcessMethod}"/>
+                            <TextBlock Grid.Row="0" Grid.Column="4" Text="加工方式：" Style="{StaticResource LabelStyle}"/>
+                            <ComboBox Grid.Row="0" Grid.Column="5"
+                                      ItemsSource="{Binding ProcessMethods}"
+                                      SelectedItem="{Binding SelectedProcessMethod}"/>
 
-                        <!-- 第二行 -->
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="模数：" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Grid.Row="1" Grid.Column="1" 
-                                 Text="{Binding Modulus, UpdateSourceTrigger=PropertyChanged}"/>
+                            <!-- 第二行 -->
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="模数：" Style="{StaticResource LabelStyle}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" 
+                                     Text="{Binding Modulus, UpdateSourceTrigger=PropertyChanged}"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="齿数：" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Grid.Row="1" Grid.Column="3"
-                                 Text="{Binding TeethCount, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="齿数：" Style="{StaticResource LabelStyle}"/>
+                            <TextBox Grid.Row="1" Grid.Column="3"
+                                     Text="{Binding TeethCount, UpdateSourceTrigger=PropertyChanged}"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="4" Text="压力角：" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Grid.Row="1" Grid.Column="5"
-                                 Text="{Binding PressureAngle, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="4" Text="压力角：" Style="{StaticResource LabelStyle}"/>
+                            <TextBox Grid.Row="1" Grid.Column="5"
+                                     Text="{Binding PressureAngle, UpdateSourceTrigger=PropertyChanged}"/>
 
-                        <!-- 第三行 -->
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="切削深度(mm)：" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Grid.Row="2" Grid.Column="1"
-                                 Text="{Binding CuttingDepth, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}"/>
+                            <!-- 第三行 -->
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="切削深度(mm)：" Style="{StaticResource LabelStyle}"/>
+                            <TextBox Grid.Row="2" Grid.Column="1"
+                                     Text="{Binding CuttingDepth, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}"/>
 
-                        <TextBlock Grid.Row="2" Grid.Column="2" Text="进给量(mm/r)：" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Grid.Row="2" Grid.Column="3"
-                                 Text="{Binding FeedRate, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="进给量(mm/r)：" Style="{StaticResource LabelStyle}"/>
+                            <TextBox Grid.Row="2" Grid.Column="3"
+                                     Text="{Binding FeedRate, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}"/>
 
-                        <TextBlock Grid.Row="2" Grid.Column="4" Text="精度等级：" Style="{StaticResource LabelStyle}"/>
-                        <ComboBox Grid.Row="2" Grid.Column="5"
-                                  ItemsSource="{Binding PrecisionGrades}"
-                                  SelectedItem="{Binding SelectedPrecisionGrade}"/>
-                    </Grid>
-                </GroupBox>
-
-                <!-- 实现接口选择 -->
-                <GroupBox Header="实现接口选择">
-                    <ItemsControl ItemsSource="{Binding InterfaceOptions}" Margin="10">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="3"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <CheckBox Content="{Binding Name}" 
-                                          IsChecked="{Binding IsSelected}"
-                                          Margin="10,5"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                            <!--
+                            <TextBlock Grid.Row="2" Grid.Column="4" Text="精度等级：" Style="{StaticResource LabelStyle}"/>
+                            <ComboBox Grid.Row="2" Grid.Column="5"
+                                      ItemsSource="{Binding PrecisionGrades}"
+                                      SelectedItem="{Binding SelectedPrecisionGrade}"/>
+                            -->
+                        </Grid>
+                        <GroupBox Header="精度等级">
+                            <Grid Margin="10">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource LabelStyle}">
+                                    尺寸公差精度等级
+                                    <LineBreak/>
+                                    （GB/T 1800.2，IT等级）：
+                                </TextBlock>
+                                <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding DimensionToleranceGrades}" SelectedItem="{Binding SelectedDimensionToleranceGrade}"/>
+                                <TextBlock Grid.Row="0" Grid.Column="2" Style="{StaticResource LabelStyle}">
+                                    形状和位置公差精度等级
+                                    <LineBreak/>
+                                    （GB/T 1184，0-12级）：
+                                </TextBlock>
+                                <ComboBox Grid.Row="0" Grid.Column="3" ItemsSource="{Binding ShapePositionToleranceGrades}" SelectedItem="{Binding SelectedShapePositionToleranceGrade}"/>
+                                <TextBlock Grid.Row="1"  Grid.Column="0" Style="{StaticResource LabelStyle}">
+                                    表面粗糙度等级
+                                    <LineBreak/>
+                                    （GB/T 1031，Ra值）:
+                                </TextBlock>
+                                <ComboBox Grid.Row="1"  Grid.Column="1" ItemsSource="{Binding SurfaceRoughnessGrades}" SelectedItem="{Binding SelectedSurfaceRoughnessGrade}"/>
+                                <TextBlock Grid.Row="1" Grid.Column="2" Style="{StaticResource LabelStyle}">
+                                    加工工艺精度等级
+                                    <LineBreak/>
+                                    （按工艺能力划分）：
+                                </TextBlock>
+                                <ComboBox Grid.Row="1" Grid.Column="3" ItemsSource="{Binding ProcessAccuracyGrades}" SelectedItem="{Binding SelectedProcessAccuracyGrade}"/>
+                                <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource LabelStyle}">
+                                    齿轮专用精度等级
+                                    <LineBreak/>
+                                   （GB/T 10095.1-2008，0-12级）："
+                                </TextBlock>
+                                <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding GearSpecialGrades}" SelectedItem="{Binding SelectedGearSpecialGrade}"/>
+                            </Grid>
+                        </GroupBox>
+                    </StackPanel>
                 </GroupBox>
 
                 <!-- 工艺推理结果 -->
-                <GroupBox Header="工艺推理结果（CLIPS 专家系统输出）">
+                <GroupBox Header="推理结果">
                     <TextBox Text="{Binding InferenceResult, Mode=TwoWay}"
                              IsReadOnly="True"
                              TextWrapping="Wrap"
@@ -153,7 +185,7 @@
 
                 <!-- 按钮区域 -->
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="10,20">
-                    <Button Content="{Binding InferButtonText}" 
+                    <Button Content="开始推理" 
                             Command="{Binding StartInferenceCommand}"
                             IsEnabled="{Binding IsInferenceEnabled}"
                             Background="#1976D2" Foreground="White"/>

@@ -9,8 +9,8 @@ namespace MainPage.ViewModels
 {
     public class RelayCommand : ICommand
     {
-        private readonly Action<object> _execute;
-        private readonly Predicate<object> _canExecute;
+        private readonly Action<object> _execute;// 怎么执行
+        private readonly Predicate<object> _canExecute;// 是否能执行
 
         public event EventHandler CanExecuteChanged
         {

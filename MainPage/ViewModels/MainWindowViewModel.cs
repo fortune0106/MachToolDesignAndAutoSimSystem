@@ -114,7 +114,6 @@ namespace MainPage.ViewModels
             ConnectKnowledgebaseCommand = new RelayCommand(_ => OnConnectKnowledgebase());
             ConnectModelbaseCommand = new RelayCommand(_ => OnConnectModelbase());
 
-            // 侧边栏命令
             BrowseCommand = new RelayCommand(_ => OnBrowse());
             NewPartCommand = new RelayCommand(_ => OnNewPart());
             NewSheetMetalCommand = new RelayCommand(_ => OnNewSheetMetal());
@@ -144,12 +143,6 @@ namespace MainPage.ViewModels
             _iconsDir = Path.Combine(_resourcesDir, "Icons");
             _jsonOutputDir = Path.Combine(_projectRoot, "Data", "Json");
         }
-        private void ToggleSimulationPanel()
-        {
-            IsSimulationPanelExpanded = !IsSimulationPanelExpanded;
-            StatusBarMessage = IsSimulationPanelExpanded ? "结构仿真面板: 已展开" : "结构仿真面板: 已收起";
-        }
-
         // === File Menu Commands ===
         private void OnNewAction()
         {

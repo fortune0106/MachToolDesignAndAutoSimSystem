@@ -15,9 +15,7 @@ using System.Windows.Shapes;
 using MainPage.ViewModels;
 namespace MainPage.Views
 {
-    /// <summary>
     /// Page1.xaml 的交互逻辑
-    /// </summary>
     public partial class InferencePage : Page
     {
         public InferencePage()

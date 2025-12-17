@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36623.8 d17.14
+VisualStudioVersion = 17.14.36623.8
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VariableEditor", "VariableEditor\VariableEditor.csproj", "{85E2D2A8-F3D7-4471-91D0-AB9C4EB78F3C}"
 EndProject
@@ -65,12 +65,12 @@ Global
 		{9896709D-4885-47E1-AD43-82E571D7A3AE}.Release|x64.Build.0 = Release|x64
 		{CF5051BB-C6BC-4DB2-A2E6-013C5DF04BAF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{CF5051BB-C6BC-4DB2-A2E6-013C5DF04BAF}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{CF5051BB-C6BC-4DB2-A2E6-013C5DF04BAF}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{CF5051BB-C6BC-4DB2-A2E6-013C5DF04BAF}.Debug|x64.Build.0 = Debug|Any CPU
+		{CF5051BB-C6BC-4DB2-A2E6-013C5DF04BAF}.Debug|x64.ActiveCfg = Debug|x64
+		{CF5051BB-C6BC-4DB2-A2E6-013C5DF04BAF}.Debug|x64.Build.0 = Debug|x64
 		{CF5051BB-C6BC-4DB2-A2E6-013C5DF04BAF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CF5051BB-C6BC-4DB2-A2E6-013C5DF04BAF}.Release|Any CPU.Build.0 = Release|Any CPU
-		{CF5051BB-C6BC-4DB2-A2E6-013C5DF04BAF}.Release|x64.ActiveCfg = Release|Any CPU
-		{CF5051BB-C6BC-4DB2-A2E6-013C5DF04BAF}.Release|x64.Build.0 = Release|Any CPU
+		{CF5051BB-C6BC-4DB2-A2E6-013C5DF04BAF}.Release|x64.ActiveCfg = Release|x64
+		{CF5051BB-C6BC-4DB2-A2E6-013C5DF04BAF}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

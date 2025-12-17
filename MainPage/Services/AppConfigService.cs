@@ -1,206 +1,100 @@
-﻿using System;
+﻿using Microsoft.Extensions.Configuration;
+using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-
+using System.Windows;
 namespace MainPage.Services
 {
-    /// <summary>
-    /// 应用程序配置服务
-    /// 读取 INI 配置文件
-    /// 对应原始 Python: configparser 的使用
-    /// </summary>
     public class AppConfigService
     {
-        private readonly Dictionary<string, Dictionary<string, string>> _config;
+        private readonly IConfigurationRoot _configuration;
         private readonly string _configPath;
 
-        /// <summary>
         /// API Key
-        /// </summary>
         public string ApiKey { get; private set; } = string.Empty;
 
+        // 构造函数
         public AppConfigService()
         {
-            _config = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
-
-            // 确定配置文件路径
-            _configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "configs", "app_config.ini");
-
-            // 备选路径
+            _configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "configs", "app_config.json");
             if (!File.Exists(_configPath))
             {
-                _configPath = Path.Combine(Directory.GetCurrentDirectory(), "configs", "app_config.ini");
+                MessageBox.Show($"配置文件不存在:{_configPath}", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
-
-            LoadConfig();
+            _configuration = BuildConfiguration(_configPath);
+            LoadApiKey();
         }
 
         public AppConfigService(string configPath)
         {
-            _config = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
             _configPath = configPath;
-            LoadConfig();
+            _configuration = BuildConfiguration(_configPath);
+            LoadApiKey();
         }
-
-        /// <summary>
-        /// 加载配置文件
-        /// </summary>
-        private void LoadConfig()
+        private IConfigurationRoot BuildConfiguration(string path)
         {
-            if (!File.Exists(_configPath))
-            {
-                Console.WriteLine($"配置文件不存在: {_configPath}");
-                SetDefaultValues();
-                return;
-            }
-
-            try
-            {
-                var lines = File.ReadAllLines(_configPath);
-                string currentSection = null;
-
-                foreach (var line in lines)
-                {
-                    var trimmedLine = line.Trim();
-
-                    // 跳过空行和注释
-                    if (string.IsNullOrEmpty(trimmedLine) || trimmedLine.StartsWith(";") || trimmedLine.StartsWith("#"))
-                        continue;
-
-                    // 节头 [Section]
-                    if (trimmedLine.StartsWith("[") && trimmedLine.EndsWith("]"))
-                    {
-                        currentSection = trimmedLine.Substring(1, trimmedLine.Length - 2).Trim();
-                        if (!_config.ContainsKey(currentSection))
-                        {
-                            _config[currentSection] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                        }
-                        continue;
-                    }
-
-                    // 键值对 key = value
-                    if (currentSection != null && trimmedLine.Contains('='))
-                    {
-                        var separatorIndex = trimmedLine.IndexOf('=');
-                        var key = trimmedLine.Substring(0, separatorIndex).Trim();
-                        var value = trimmedLine.Substring(separatorIndex + 1).Trim();
-                        _config[currentSection][key] = value;
-                    }
-                }
-
-                // 读取 API Key
-                ApiKey = GetValue("DEEPSEEK_CONFIG", "api_key", string.Empty);
-
-                Console.WriteLine($"成功加载配置文件: {_configPath}");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"读取配置文件出错: {ex.Message}");
-                SetDefaultValues();
-            }
+            var builder = new ConfigurationBuilder()
+                .AddJsonFile(path, optional: true, reloadOnChange: true);
+            return builder.Build();
         }
 
-        /// <summary>
-        /// 设置默认值
-        /// </summary>
-        private void SetDefaultValues()
+        private void LoadApiKey()
         {
-            ApiKey = string.Empty;
-
-            // 添加默认接口选项
-            _config["Interfaces"] = new Dictionary<string, string>
-            {
-                { "interface1", "平行接口" },
-                { "interface2", "交错接口" },
-                { "interface3", "相交接口" }
-            };
+            ApiKey = GetValue("DEEPSEEK_CONFIG", "api_key", string.Empty);
         }
 
-        /// <summary>
         /// 获取配置值
-        /// </summary>
         public string GetValue(string section, string key, string defaultValue = "")
         {
-            if (_config.TryGetValue(section, out var sectionDict))
-            {
-                if (sectionDict.TryGetValue(key, out var value))
-                {
-                    return value;
-                }
-            }
-            return defaultValue;
+            var value = _configuration[$"{section}:{key}"];
+            return string.IsNullOrEmpty(value) ? defaultValue : value;
         }
-
-        /// <summary>
-        /// 获取接口选项列表
-        /// </summary>
-        public List<string> GetInterfaceOptions()
-        {
-            try
-            {
-                if (_config.TryGetValue("Interfaces", out var interfaces))
-                {
-                    return interfaces.Values
-                        .OrderBy(v => v)
-                        .ToList();
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"读取接口配置出错: {ex.Message}");
-            }
-
-            // 返回默认值
-            return new List<string> { "平行接口", "交错接口", "相交接口" };
-        }
-
-        /// <summary>
-        /// 获取机床配置参数
-        /// </summary>
-        public Dictionary<string, string> GetMechToolConfig()
-        {
-            if (_config.TryGetValue("Mech_Tool_Config", out var mechConfig))
-            {
-                return new Dictionary<string, string>(mechConfig);
-            }
-
-            // 返回默认配置
-            return new Dictionary<string, string>
-            {
-                { "spindle_speed", "主轴转速" },
-                { "cutting_speed", "切削速度" },
-                { "tool_type", "刀具类型" },
-                { "cooling_method", "冷却方式" }
-            };
-        }
-
-        /// <summary>
         /// 获取整个配置节
-        /// </summary>
         public Dictionary<string, string> GetSection(string section)
         {
-            if (_config.TryGetValue(section, out var sectionDict))
+            var sec = _configuration.GetSection(section);
+            if (sec.Exists())
             {
-                return new Dictionary<string, string>(sectionDict);
+                return sec.GetChildren()
+                    .Where(x => !string.IsNullOrEmpty(x.Value))
+                    .ToDictionary(x => x.Key, x => x.Value);
             }
             return new Dictionary<string, string>();
         }
-
-        /// <summary>
         /// 检查配置节是否存在
-        /// </summary>
         public bool HasSection(string section)
         {
-            return _config.ContainsKey(section);
+            return _configuration.GetSection(section).Exists();
         }
 
-        /// <summary>
         /// 获取所有配置节名称
-        /// </summary>
         public IEnumerable<string> GetSections()
         {
-            return _config.Keys;
+            return _configuration.GetChildren().Select(x => x.Key);
+        }
+        public IEnumerable<IConfigurationSection> GetSectionChildren(string section)
+        {
+            return _configuration.GetSection(section).GetChildren();
+        }
+        // 
+        public void GetSectionValues(string section, ObservableCollection<string> collection)
+        {
+            collection.Clear();
+            var sec = _configuration.GetSection(section);
+            if (sec.Exists())
+            {
+                foreach (var item in sec.GetChildren())
+                {
+                    if (!string.IsNullOrEmpty(item.Value))
+                        collection.Add(item.Value);
+                }
+            }
+            else
+            {
+                collection.Add("未加载");
+            }
         }
     }
 }
