@@ -51,7 +51,7 @@ namespace ParametricGenerationServer.Services
                             _logger.LogInformation($"{topAssemblyPath}模型文件打开完成,获取所有部件原有位置信息");
                             List<OccurrenceEditInfoModel> allOccurrenceInfos = new List<OccurrenceEditInfoModel>();
                             bool existEdit;
-                            GetEditedOccurrenceInfos(topAssemblyDocument, topAssemblyDocument.Occurrences, allOccurrenceInfos, true, suppressModels, changeParts, out existEdit);
+                            GetEditedOccurrenceInfos(topAssemblyDocument, topAssemblyDocument.Occurrences, null, allOccurrenceInfos, true, suppressModels, changeParts, out existEdit);
                             _logger.LogInformation($"开始修改变量信息");
                             bool existEditVariable;
                             EditVariable(topAssemblyDocument, occurrenceModels, savePath, true, out existEditVariable);
@@ -61,7 +61,7 @@ namespace ParametricGenerationServer.Services
                             _logger.LogInformation($"修改变量信息完成");
                             topAssemblyDocument.UpdateAll();
                             _logger.LogInformation($"获取所有部件变量更新后位置信息");
-                            GetEditedOccurrenceInfos(topAssemblyDocument, topAssemblyDocument.Occurrences, allOccurrenceInfos, false, suppressModels, changeParts, out existEdit);
+                            GetEditedOccurrenceInfos(topAssemblyDocument, topAssemblyDocument.Occurrences, null, allOccurrenceInfos, false, suppressModels, changeParts, out existEdit);
                             topAssemblyDocument.Save();
                             _logger.LogInformation($"模型保存完成");
                             string saveInfo;
@@ -69,7 +69,7 @@ namespace ParametricGenerationServer.Services
                             _saveChangePartsService.SaveChangeParts(topAssemblyDocument, topAssemblyPath, suppressModels, out saveInfo);
                             if (!string.IsNullOrEmpty(saveInfo))
                                 resultInfo += saveInfo;
-                            _saveChangePartsService.SaveChangePartsJson(changeParts, savePath, out saveInfo);
+                            _saveChangePartsService.SaveChangePartsJson(changeParts, topAssemblyPath, out saveInfo);
                             if (!string.IsNullOrEmpty(saveInfo))
                             {
                                 if (!string.IsNullOrEmpty(resultInfo))
@@ -136,12 +136,13 @@ namespace ParametricGenerationServer.Services
         /// <param name="suppressModels">抑制部件集合</param>
         /// <param name="changeParts">存在部件修改的部件名称集合</param>
         /// <param name="isExistEdit">是否存在修改</param>
-        private void GetEditedOccurrenceInfos(dynamic parentDocument, SolidEdgeAssembly.Occurrences occurrences, List<OccurrenceEditInfoModel> occurrenceInfoModels, bool addOldMatrix, List<SuppressModel> suppressModels
+        private void GetEditedOccurrenceInfos(dynamic parentDocument, SolidEdgeAssembly.Occurrences occurrences, Array parentMatrix, List<OccurrenceEditInfoModel> occurrenceInfoModels, bool addOldMatrix, List<SuppressModel> suppressModels
             , List<string> changeParts, out bool isExistEdit)
         {
             isExistEdit = false;
             if (occurrences?.Count > 0)
             {
+
                 foreach (SolidEdgeAssembly.Occurrence occ in occurrences)
                 {
                     try
@@ -152,6 +153,8 @@ namespace ParametricGenerationServer.Services
                         {
                             Array transform = Array.CreateInstance(typeof(double), 0);
                             occ.GetMatrix(ref transform);
+                            if (parentMatrix != null)
+                                transform = MultiplyLeft(transform, parentMatrix);
                             sameOccurrence.NewMatrix = transform;
                             bool existPositionChange = !transform.Cast<double>().SequenceEqual(sameOccurrence.OldMatrix.Cast<double>());
                             bool currenceOccExistEdit = false;
@@ -163,8 +166,9 @@ namespace ParametricGenerationServer.Services
                             if (occ.Subassembly) //子装配
                             {
                                 SolidEdgeAssembly.Occurrences subOccurrences = occ.OccurrenceDocument.Occurrences;
+
                                 bool subExistEdit;
-                                GetEditedOccurrenceInfos(occ.OccurrenceDocument, subOccurrences, occurrenceInfoModels, addOldMatrix, suppressModels, changeParts, out subExistEdit);
+                                GetEditedOccurrenceInfos(occ.OccurrenceDocument, subOccurrences, transform, occurrenceInfoModels, addOldMatrix, suppressModels, changeParts, out subExistEdit);
                                 if (!currenceOccExistEdit && !subExistEdit)  //当前部件不存在修改，子部件集合也不存在修改
                                 {
                                     SuppressModel suppressModel = new SuppressModel() { ParentDocument = parentDocument };
@@ -194,25 +198,33 @@ namespace ParametricGenerationServer.Services
                         else if (addOldMatrix)//增加旧位置矩阵
                         {
                             OccurrenceEditInfoModel occurrenceInfoModel = new OccurrenceEditInfoModel() { Occurrence = occ };
+
                             Array transform = Array.CreateInstance(typeof(double), 0);
                             occ.GetMatrix(ref transform);
+                            if (parentMatrix != null)
+                                transform = MultiplyLeft(transform, parentMatrix);
                             occurrenceInfoModel.OldMatrix = transform;
                             occurrenceInfoModels.Add(occurrenceInfoModel);
                             if (occ.Subassembly)
                             {
                                 SolidEdgeAssembly.Occurrences subOccurrences = occ.OccurrenceDocument.Occurrences;
                                 bool subExistEdit;
-                                GetEditedOccurrenceInfos(occ.OccurrenceDocument, subOccurrences, occurrenceInfoModels, addOldMatrix, suppressModels, changeParts, out subExistEdit);
+                                GetEditedOccurrenceInfos(occ.OccurrenceDocument, subOccurrences, transform, occurrenceInfoModels, addOldMatrix, suppressModels, changeParts, out subExistEdit);
                             }
                         }
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogError($"{occ.Name}模型信息获取错误，{ex.Message}");
+                        if (addOldMatrix)
+                            _logger.LogError($"{occ.Name}第一次模型信息获取错误，{ex.Message}");
+                        else
+                            _logger.LogError($"{occ.Name}第二次模型信息获取错误，{ex.Message}");
+
                     }
                 }
             }
         }
+
 
         /// <summary>
         /// 打包出标准模型
@@ -436,6 +448,35 @@ namespace ParametricGenerationServer.Services
                     }
                 }
             }
+        }
+
+
+        /// <summary>
+        /// 4×4矩阵乘法（左乘：a × b）
+        /// </summary>
+        /// <param name="a">左矩阵（4×4，长度16的Array）</param>
+        /// <param name="b">右矩阵（4×4，长度16的Array）</param>
+        /// <returns>乘积矩阵（4×4，长度16的Array）</returns>
+        private Array MultiplyLeft(Array a, Array b)
+        {
+            if (a.Length != 16 || b.Length != 16)
+                throw new ArgumentException("矩阵必须是4×4（长度16）");
+
+            Array result = Array.CreateInstance(typeof(double), 16);
+            for (int row = 0; row < 4; row++)
+            {
+                for (int col = 0; col < 4; col++)
+                {
+                    double sum = 0;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        sum += (double)a.GetValue(row * 4 + k) * (double)b.GetValue(k * 4 + col);
+                    }
+                    result.SetValue(sum, row * 4 + col);
+                }
+            }
+
+            return result;
         }
     }
 }
