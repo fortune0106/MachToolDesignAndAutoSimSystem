@@ -81,9 +81,9 @@ namespace VariableEditor.ViewModels
                     if (selectedModel is OccurrenceModel)
                         KeyVariables = ((OccurrenceModel)selectedModel).SqlModel.Variables;
                     else if (selectedModel is VariableTypeModel)
-                        KeyVariables = ((OccurrenceModel)((dynamic)selectedModel).Parent).SqlModel.Variables;
+                        KeyVariables = ((OccurrenceModel)((dynamic)selectedModel).ParentNode).SqlModel.Variables;
                     else
-                        KeyVariables = ((OccurrenceModel)((dynamic)selectedModel).Parent.Parent).SqlModel.Variables;
+                        KeyVariables = ((OccurrenceModel)((dynamic)selectedModel).ParentNode.ParentNode).SqlModel.Variables;
                 }
                 if (isHighLightVariable)
                     HighLightDimensionVariable();

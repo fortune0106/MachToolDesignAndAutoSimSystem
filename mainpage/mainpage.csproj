@@ -185,21 +185,9 @@
     <Resource Include="Res\images\BG.png" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\ConfigSetting\ConfigSetting.csproj">
-      <Project>{9896709d-4885-47e1-ad43-82e571d7a3ae}</Project>
-      <Name>ConfigSetting</Name>
-    </ProjectReference>
     <ProjectReference Include="..\ParametricGenerator\ParametricGenerator.csproj">
       <Project>{e43b1181-8c28-41ab-a9f2-a1cd1cd0c821}</Project>
       <Name>ParametricGenerator</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\SqlHelper\SqlHelper.csproj">
-      <Project>{2a730ad2-8847-4a4a-bef2-3439836ab361}</Project>
-      <Name>SqlHelper</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\VariableEditor\VariableEditor.csproj">
-      <Project>{85e2d2a8-f3d7-4471-91d0-ab9c4eb78f3c}</Project>
-      <Name>VariableEditor</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
