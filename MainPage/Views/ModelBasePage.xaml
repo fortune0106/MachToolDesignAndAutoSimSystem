@@ -1,0 +1,28 @@
+﻿<Page x:Class="MainPage.Views.ModelBasePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:MainPage.Views"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="ModelBasePage">
+
+    <Grid Background="#F5F5F5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 工具栏 -->
+        <ToolBar Grid.Row="0" Background="#EEEEEE">
+            <Button Content="连接" ToolTip="连接到模型库" Margin="2"/>
+            <Button Content="断开" ToolTip="断开模型库连接" Margin="2"/>
+            <Separator/>
+            <Button Content="刷新" ToolTip="刷新数据" Margin="2"/>
+        </ToolBar>
+
+        <!-- 主内容区（占位） -->
+        <Grid Grid.Row="1" Margin="10"/>
+    </Grid>
+</Page>

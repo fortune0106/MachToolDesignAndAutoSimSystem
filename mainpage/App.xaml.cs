@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using MainPage.Views;
+using MainPage.ViewModels;
+using MainPage.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace MainPage
 {
@@ -15,6 +18,65 @@ namespace MainPage
     /// </summary>
     public partial class App : Application
     {
+        private IServiceProvider _serviceProvider;
+
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+
+            var services = new ServiceCollection();
+            ConfigureServices(services);
+            _serviceProvider = services.BuildServiceProvider();
+
+            // 通过容器解析主窗口并显示
+            var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
+            mainWindow.Show();
+        }
+
+        private void ConfigureServices(IServiceCollection services)
+        {
+            // 注册服务
+            services.AddSingleton<AppConfigService>();
+            services.AddTransient<DeepSeekApiService>(provider =>
+            {
+                var configService = provider.GetRequiredService<AppConfigService>();
+                return new DeepSeekApiService(configService.ApiKey);
+            });
+
+            // 注册 ViewModels
+            services.AddTransient<MainWindowViewModel>();
+            services.AddTransient<DataBasePageViewModel>();
+            services.AddTransient<InferenceViewModel>();
+            services.AddTransient<KnowledgeBasePageViewModel>();
+            services.AddTransient<ModelBasePageViewModel>();
+            services.AddTransient<ModelingPageViewModel>();
+            services.AddTransient<SimulationPageViewModel>();
+            services.AddTransient<MultibodySimulationPageViewModel>();
+            services.AddTransient<AccuracyAllocationPageViewModel>();
+
+            // 注册 Views
+            services.AddSingleton<MainWindow>(provider =>
+            {
+                var window = new MainWindow();
+                window.DataContext = provider.GetRequiredService<MainWindowViewModel>();
+                window.InitializeWindow(); // 在设置 DataContext 后初始化事件订阅
+                return window;
+            });
+            services.AddTransient<DataBasePage>();
+            services.AddTransient<InferencePage>();
+            services.AddTransient<KnowledgeBasePage>();
+            services.AddTransient<ModelBasePage>();
+            services.AddTransient<ModelingPage>();
+            services.AddTransient<SimulationPage>();
+            services.AddTransient<MultibodySimulationPage>();
+            services.AddTransient<AccuracyAllocationPage>();
+        }
+
+        public static T GetService<T>() where T : class
+        {
+            return ((App)Current)._serviceProvider?.GetService<T>();
+        }
+
         /// <summary>
         /// 标签页关闭按钮点击事件（全局处理）
         /// </summary>

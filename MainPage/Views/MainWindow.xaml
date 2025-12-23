@@ -107,7 +107,7 @@
                         <Border BorderBrush="#C0C0C0" BorderThickness="0,0,1,0" Padding="5,0,15,0">
                             <StackPanel Orientation="Horizontal">
                                 <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="结构建模" 
-                                        Command="{Binding}">
+                                        Command="{Binding StructuralModelingCommand}">
                                     <StackPanel>
                                         <Image Source="/Res/icons/model1.png" Width="32" Height="32"/>
                                         <TextBlock Text="结构建模" FontSize="11" HorizontalAlignment="Center"/>
@@ -120,13 +120,15 @@
                                         <TextBlock Text="静动热仿真" FontSize="11" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="多体动力学仿真">
+                                <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="多体动力学仿真"
+                                        Command="{Binding MultibodySimulationCommand}">
                                     <StackPanel>
                                         <Image Source="/Res/icons/动力.png" Width="32" Height="32"/>
                                         <TextBlock Text="多体仿真" FontSize="11" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="精度分配">
+                                <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="精度分配"
+                                        Command="{Binding AccuracyAllocationCommand}">
                                     <StackPanel>
                                         <Image Source="/Res/icons/Assignment.png" Width="32" Height="32"/>
                                         <TextBlock Text="精度分配" FontSize="11" HorizontalAlignment="Center"/>

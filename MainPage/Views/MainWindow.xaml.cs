@@ -24,11 +24,16 @@ namespace MainPage.Views
             // 自动加载和初始化 XAML 文件里的界面控件。
             InitializeComponent();
 
-            // 设置 ViewModel
-            // xaml 可以使用 DataContext="{Binding MainWindowViewModel, Source={StaticResource Locator}}"来访问属性和命令
-            this.DataContext = new MainWindowViewModel();
+            // DataContext 由 App.xaml.cs 中的容器设置
+            // 事件订阅也在 App.xaml.cs 中通过 InitializeWindow 方法完成
+        }
 
-            // 订阅 ViewModel 事件（可选）
+        /// <summary>
+        /// 初始化窗口（由 App.xaml.cs 调用，在 DataContext 设置后）
+        /// </summary>
+        public void InitializeWindow()
+        {
+            // 订阅 ViewModel 事件
             if (this.DataContext is MainWindowViewModel viewModel)
             {
                 viewModel.OnNewProjectRequested += ViewModel_OnNewProjectRequested;
@@ -41,6 +46,9 @@ namespace MainPage.Views
                 viewModel.OnConnectDatabaseRequested += ViewModel_OnConnectDatabaseRequested;
                 viewModel.OnConnectKnowledgebaseRequested += ViewModel_OnConnectKnowledgebaseRequested;
                 viewModel.OnConnectModelbaseRequested += ViewModel_OnConnectModelbaseRequested;
+                viewModel.OnStructuralModelingRequested += ViewModel_OnStructuralModelingRequested;
+                viewModel.OnMultibodySimulationRequested += ViewModel_OnMultibodySimulationRequested;
+                viewModel.OnAccuracyAllocationRequested += ViewModel_OnAccuracyAllocationRequested;
                 viewModel.OnViewRequested += ViewModel_OnViewRequested;
             }
         }
@@ -70,7 +78,40 @@ namespace MainPage.Views
 
         private void ViewModel_OnThermalSimulationRequested(object sender, System.EventArgs e)
         {
-            MessageBox.Show("启动热分析仿真模块...", "仿真", MessageBoxButton.OK, MessageBoxImage.Information);
+            // 检查是否已经打开了静动热仿真页面
+            foreach (TabItem tab in MainTabControl.Items)
+            {
+                if (tab.Header.ToString() == "静动热仿真")
+                {
+                    // 已存在，切换到该标签页
+                    MainTabControl.SelectedItem = tab;
+                    return;
+                }
+            }
+
+            // 创建新标签页
+            var tabItem = new TabItem
+            {
+                Header = "静动热仿真",
+                Style = (Style)FindResource("CloseableTabItemStyle")
+            };
+
+            // 创建 SimulationPage 实例作为内容
+            var simulationPage = App.GetService<SimulationPage>();
+            
+            // 用 Frame 承载 Page
+            var frame = new Frame
+            {
+                Content = simulationPage,
+                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
+            };
+            tabItem.Content = frame;
+
+            // 添加到 TabControl
+            MainTabControl.Items.Add(tabItem);
+
+            // 切换到新标签页
+            MainTabControl.SelectedItem = tabItem;
         }
 
         private void ViewModel_OnMBSSimulationRequested(object sender, System.EventArgs e)
@@ -117,12 +158,53 @@ namespace MainPage.Views
             };
 
             // 创建 DataBasePage 实例作为内容
-            var databasePage = new DataBasePage();
+            var databasePage = App.GetService<DataBasePage>();
             
             // 用 Frame 承载 Page，或直接使用 Page 的内容
             var frame = new Frame
             {
                 Content = databasePage,
+                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
+            };
+            tabItem.Content = frame;
+
+            // 添加到 TabControl
+            MainTabControl.Items.Add(tabItem);
+
+            // 切换到新标签页
+            MainTabControl.SelectedItem = tabItem;
+        }
+
+        /// <summary>
+        /// 打开结构建模时添加新标签页
+        /// </summary>
+        private void ViewModel_OnStructuralModelingRequested(object sender, System.EventArgs e)
+        {
+            // 检查是否已存在结构建模标签页
+            foreach (TabItem existingTab in MainTabControl.Items)
+            {
+                if (existingTab.Header?.ToString() == "结构建模")
+                {
+                    // 已存在，切换到该标签页
+                    MainTabControl.SelectedItem = existingTab;
+                    return;
+                }
+            }
+
+            // 创建新标签页（使用可关闭样式）
+            var tabItem = new TabItem
+            {
+                Header = "结构建模",
+                Style = (Style)FindResource("CloseableTabItemStyle")
+            };
+
+            // 创建 ModelingPage 实例作为内容
+            var modelingPage = App.GetService<ModelingPage>();
+            
+            // 用 Frame 承载 Page
+            var frame = new Frame
+            {
+                Content = modelingPage,
                 NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
             };
             tabItem.Content = frame;
@@ -158,7 +240,7 @@ namespace MainPage.Views
             };
 
             // 创建 KnowledgeBasePage 实例作为内容
-            var knowledgeBasePage = new KnowledgeBasePage();
+            var knowledgeBasePage = App.GetService<KnowledgeBasePage>();
             
             // 用 Frame 承载 Page
             var frame = new Frame
@@ -198,8 +280,8 @@ namespace MainPage.Views
                 Style = (Style)FindResource("CloseableTabItemStyle")
             };
 
-            // 创建 ModelPage 实例作为内容
-            var modelPage = new ModelPage();
+            // 创建 ModelBasePage 实例作为内容
+            var modelPage = App.GetService<ModelBasePage>();
             
             // 用 Frame 承载 Page
             var frame = new Frame
@@ -228,6 +310,82 @@ namespace MainPage.Views
                 
                 // TODO: 实际打开项目文件的逻辑
             }
+        }
+
+        private void ViewModel_OnMultibodySimulationRequested(object sender, EventArgs e)
+        {
+            // 检查是否已经打开了多体仿真页面
+            foreach (TabItem tab in MainTabControl.Items)
+            {
+                if (tab.Header.ToString() == "多体仿真")
+                {
+                    // 已存在，切换到该标签页
+                    MainTabControl.SelectedItem = tab;
+                    return;
+                }
+            }
+
+            // 创建新标签页
+            var tabItem = new TabItem
+            {
+                Header = "多体仿真",
+                Style = (Style)FindResource("CloseableTabItemStyle")
+            };
+
+            // 创建 MultibodySimulationPage 实例作为内容
+            var simulationPage = App.GetService<MultibodySimulationPage>();
+            
+            // 用 Frame 承载 Page
+            var frame = new Frame
+            {
+                Content = simulationPage,
+                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
+            };
+            tabItem.Content = frame;
+
+            // 添加到 TabControl
+            MainTabControl.Items.Add(tabItem);
+
+            // 切换到新标签页
+            MainTabControl.SelectedItem = tabItem;
+        }
+
+        private void ViewModel_OnAccuracyAllocationRequested(object sender, EventArgs e)
+        {
+            // 检查是否已经打开了精度分配页面
+            foreach (TabItem tab in MainTabControl.Items)
+            {
+                if (tab.Header.ToString() == "精度分配")
+                {
+                    // 已存在，切换到该标签页
+                    MainTabControl.SelectedItem = tab;
+                    return;
+                }
+            }
+
+            // 创建新标签页
+            var tabItem = new TabItem
+            {
+                Header = "精度分配",
+                Style = (Style)FindResource("CloseableTabItemStyle")
+            };
+
+            // 创建 AccuracyAllocationPage 实例作为内容
+            var accuracyPage = App.GetService<AccuracyAllocationPage>();
+            
+            // 用 Frame 承载 Page
+            var frame = new Frame
+            {
+                Content = accuracyPage,
+                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
+            };
+            tabItem.Content = frame;
+
+            // 添加到 TabControl
+            MainTabControl.Items.Add(tabItem);
+
+            // 切换到新标签页
+            MainTabControl.SelectedItem = tabItem;
         }
     }
 }

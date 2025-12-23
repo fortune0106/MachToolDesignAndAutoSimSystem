@@ -321,9 +321,9 @@
     <Resource Include="Res\错误.ico" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="License.txt">
+    <Content Include="License.py">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Resource>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm">

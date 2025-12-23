@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace MainPage.ViewModels
 {
-    internal class DataBasePageViewModel
+    public class DataBasePageViewModel
     {
     }
 }

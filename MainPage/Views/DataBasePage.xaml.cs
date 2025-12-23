@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using MainPage.ViewModels;
 
 namespace MainPage.Views
 {
@@ -20,9 +21,10 @@ namespace MainPage.Views
     /// </summary>
     public partial class DataBasePage : Page
     {
-        public DataBasePage()
+        public DataBasePage(DataBasePageViewModel viewModel)
         {
             InitializeComponent();
+            this.DataContext = viewModel;
         }
     }
 }

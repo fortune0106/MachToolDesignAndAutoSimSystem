@@ -75,6 +75,9 @@ namespace MainPage.ViewModels
         public ICommand ConnectDatabaseCommand { get; }
         public ICommand ConnectKnowledgebaseCommand { get; }
         public ICommand ConnectModelbaseCommand { get; }
+        public ICommand StructuralModelingCommand { get; }
+        public ICommand MultibodySimulationCommand { get; }
+        public ICommand AccuracyAllocationCommand { get; }
 
         // === 侧边栏命令 ===
         public ICommand BrowseCommand { get; }
@@ -113,6 +116,9 @@ namespace MainPage.ViewModels
             ConnectDatabaseCommand = new RelayCommand(_ => OnConnectDatabase());
             ConnectKnowledgebaseCommand = new RelayCommand(_ => OnConnectKnowledgebase());
             ConnectModelbaseCommand = new RelayCommand(_ => OnConnectModelbase());
+            StructuralModelingCommand = new RelayCommand(_ => OnStructuralModeling());
+            MultibodySimulationCommand = new RelayCommand(_ => OnMultibodySimulation());
+            AccuracyAllocationCommand = new RelayCommand(_ => OnAccuracyAllocation());
 
             BrowseCommand = new RelayCommand(_ => OnBrowse());
             NewPartCommand = new RelayCommand(_ => OnNewPart());
@@ -220,6 +226,24 @@ namespace MainPage.ViewModels
             OnConnectModelbaseRequested?.Invoke(this, EventArgs.Empty);
         }
 
+        private void OnStructuralModeling()
+        {
+            StatusBarMessage = "打开结构建模...";
+            OnStructuralModelingRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void OnMultibodySimulation()
+        {
+            StatusBarMessage = "打开多体仿真...";
+            OnMultibodySimulationRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void OnAccuracyAllocation()
+        {
+            StatusBarMessage = "打开精度分配...";
+            OnAccuracyAllocationRequested?.Invoke(this, EventArgs.Empty);
+        }
+
         // === 侧边栏命令实现 ===
         private void OnBrowse()
         {
@@ -264,6 +288,8 @@ namespace MainPage.ViewModels
             OnOpenRecentProjectRequested?.Invoke(this, project);
         }
 
+        public event EventHandler OnMultibodySimulationRequested;
+        public event EventHandler OnAccuracyAllocationRequested;
         // === Events ===
         public event EventHandler OnNewProjectRequested;
         public event EventHandler OnManualRequested;
@@ -275,6 +301,7 @@ namespace MainPage.ViewModels
         public event EventHandler OnConnectDatabaseRequested;
         public event EventHandler OnConnectKnowledgebaseRequested;
         public event EventHandler OnConnectModelbaseRequested;
+        public event EventHandler OnStructuralModelingRequested;
 
         // 侧边栏相关事件
         public event EventHandler OnNewPartRequested;

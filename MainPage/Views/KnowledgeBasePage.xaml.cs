@@ -7,12 +7,11 @@ namespace MainPage.Views
 {
     public partial class KnowledgeBasePage : Page
     {
-        public KnowledgeBasePage()
+        public KnowledgeBasePage(KnowledgeBasePageViewModel viewModel)
         {
             InitializeComponent();
 
-            // 创建 ViewModel 并设置 DataContext
-            var viewModel = new KnowledgeBasePageViewModel();
+            // 设置 DataContext
             DataContext = viewModel;
 
             // 订阅事件，当请求打开推理页面时执行
@@ -21,7 +20,9 @@ namespace MainPage.Views
 
         private void ViewModel_OnOpenInferencePageRequested(object sender, EventArgs e)
         {
-
+            // 从 DI 容器获取 InferenceViewModel
+            var inferenceViewModel = App.GetService<InferenceViewModel>();
+            
             // 创建一个新窗口来承载 InferencePage
             var inferenceWindow = new Window
             {
@@ -29,7 +30,7 @@ namespace MainPage.Views
                 Width = 1050,
                 Height = 950,
                 WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                Content = new InferencePage(new InferenceViewModel())
+                Content = new InferencePage(inferenceViewModel)
             };
 
             // 以模态对话框形式显示（阻塞父窗口）

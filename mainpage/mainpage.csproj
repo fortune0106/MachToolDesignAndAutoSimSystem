@@ -99,6 +99,11 @@
     <Compile Include="ViewModels\InferenceViewModel.cs" />
     <Compile Include="ViewModels\KnowledgeBasePageViewModel.cs" />
     <Compile Include="ViewModels\MainWindowViewModel.cs" />
+    <Compile Include="ViewModels\ModelBasePageViewModel.cs" />
+    <Compile Include="ViewModels\ModelingPageViewModel.cs" />
+    <Compile Include="ViewModels\SimulationPageViewModel.cs" />
+    <Compile Include="ViewModels\MultibodySimulationPageViewModel.cs" />
+    <Compile Include="ViewModels\AccuracyAllocationPageViewModel.cs" />
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
@@ -117,8 +122,20 @@
     <Compile Include="Views\KnowledgeBasePage.xaml.cs">
       <DependentUpon>KnowledgeBasePage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\ModelPage.xaml.cs">
-      <DependentUpon>ModelPage.xaml</DependentUpon>
+    <Compile Include="Views\ModelBasePage.xaml.cs">
+      <DependentUpon>ModelBasePage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\ModelingPage.xaml.cs">
+      <DependentUpon>ModelingPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SimulationPage.xaml.cs">
+      <DependentUpon>SimulationPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\MultibodySimulationPage.xaml.cs">
+      <DependentUpon>MultibodySimulationPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\AccuracyAllocationPage.xaml.cs">
+      <DependentUpon>AccuracyAllocationPage.xaml</DependentUpon>
     </Compile>
     <Page Include="Views\InferencePage.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -136,7 +153,23 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\ModelPage.xaml">
+    <Page Include="Views\ModelBasePage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\ModelingPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\SimulationPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\MultibodySimulationPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\AccuracyAllocationPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -185,12 +218,6 @@
     <Resource Include="Res\images\BG.png" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\ParametricGenerator\ParametricGenerator.csproj">
-      <Project>{e43b1181-8c28-41ab-a9f2-a1cd1cd0c821}</Project>
-      <Name>ParametricGenerator</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
     <Resource Include="Res\icons\newfile.png" />
     <Resource Include="Res\icons\OpenFile.png" />
     <Resource Include="Res\icons\virtual.png" />
@@ -219,6 +246,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.0.1" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.8" />
     <PackageReference Include="Newtonsoft.Json">
       <Version>13.0.4</Version>
     </PackageReference>
@@ -234,6 +262,12 @@
       <ProductName>.NET Framework 3.5 SP1</ProductName>
       <Install>false</Install>
     </BootstrapperPackage>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ReplacementOnly\ReplacementOnly.csproj">
+      <Project>{a6c02d36-c021-4438-80a3-24610728be64}</Project>
+      <Name>ReplacementOnly</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -1,0 +1,102 @@
+<Page x:Class="MainPage.Views.ModelingPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:MainPage.Views"
+      xmlns:replacement="clr-namespace:ReplacementOnly.ViewModels;assembly=ReplacementOnly"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="ModelingPage">
+
+    <Page.Resources>
+        <Style TargetType="GroupBox">
+            <Setter Property="Margin" Value="0,15,0,0"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="BorderBrush" Value="#DCDCDC"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#005A9E"/>
+        </Style>
+        <Style x:Key="ToolbarButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="15,6"/>
+            <Setter Property="Margin" Value="5,0"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CCCCCC"/>
+        </Style>
+    </Page.Resources>
+
+    <Grid Background="#F5F5F5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        
+        <!-- 工具栏 -->
+        <ToolBar Grid.Row="0" Background="#EEEEEE">
+            <RadioButton Content="变量编辑器" ToolTip="打开变量编辑器" 
+                         Style="{StaticResource ToolBarToggleButtonStyle}" 
+                         GroupName="ModelingTools"/>
+            <Separator/>
+            <RadioButton Content="参数化生成组件" ToolTip="启动参数化生成" 
+                         Style="{StaticResource ToolBarToggleButtonStyle}" 
+                         GroupName="ModelingTools"/>
+            <Separator/>
+            <RadioButton x:Name="btnPartReplacement" Content="零件替换" ToolTip="打开零件替换工具"
+                         Style="{StaticResource ToolBarToggleButtonStyle}" 
+                         GroupName="ModelingTools"
+                         Command="{Binding PartReplacementCommand}"/>
+        </ToolBar>
+        
+        <!-- 主内容区 -->
+        <Grid x:Name="gridReplacementContent" Grid.Row="1" Margin="10" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Solid Edge Assembly Manager" FontSize="18" FontWeight="Bold" Grid.Row="0"/>
+
+            <GroupBox Header="1. 选择文件" Grid.Row="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="txtAsmPath" IsReadOnly="True" Foreground="Gray" Padding="5"/>
+                    <Button Content="📂 选择总装" Grid.Column="1" Style="{StaticResource ToolbarButtonStyle}"/>
+                </Grid>
+            </GroupBox>
+
+            <GroupBox Header="2. 结构树" Grid.Row="2">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock x:Name="lblCount" Foreground="#666" Margin="0,0,0,5"/>
+
+                    <TreeView x:Name="treeViewStructure" Grid.Row="1" BorderBrush="#CCCCCC" BorderThickness="1" FontFamily="Consolas">
+                        <TreeView.ItemContainerStyle>
+                            <Style TargetType="TreeViewItem">
+                                <Setter Property="IsExpanded" Value="True"/>
+                            </Style>
+                        </TreeView.ItemContainerStyle>
+                    </TreeView>
+
+                    <StackPanel Orientation="Horizontal" Grid.Row="2" HorizontalAlignment="Right" Margin="0,10,0,0">
+                        <Button Content="🔄 替换" Style="{StaticResource ToolbarButtonStyle}"/>
+                        <Button Content="🔃 刷新树" Style="{StaticResource ToolbarButtonStyle}"/>
+                        <Button Content="💾 保存" Style="{StaticResource ToolbarButtonStyle}" Background="#0078D4" Foreground="White"/>
+                    </StackPanel>
+                </Grid>
+            </GroupBox>
+
+            <TextBlock x:Name="lblStatus" Grid.Row="3" Foreground="#666" Margin="0,10,0,0"/>
+        </Grid>
+    </Grid>
+</Page>
