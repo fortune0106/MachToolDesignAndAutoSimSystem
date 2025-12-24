@@ -34,9 +34,12 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Solid Edge Assembly Manager" FontSize="18" FontWeight="Bold" Grid.Row="0"/>
+        <TextBlock Text="选择总装配体后，可通过结构树替换零件" FontSize="14" FontWeight="Bold" Grid.Row="0" Foreground="#666666"/>
 
-        <GroupBox Header="1. 选择文件" Grid.Row="1">
+        <GroupBox Grid.Row="1">
+            <GroupBox.Header>
+                <TextBlock Text="1. 选择文件" FontSize="16" FontWeight="Bold" Foreground="#005A9E"/>
+            </GroupBox.Header>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -47,7 +50,10 @@
             </Grid>
         </GroupBox>
 
-        <GroupBox Header="2. 结构树" Grid.Row="2">
+        <GroupBox Grid.Row="2">
+            <GroupBox.Header>
+                <TextBlock Text="2. 结构树" FontSize="16" FontWeight="Bold" Foreground="#005A9E"/>
+            </GroupBox.Header>
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>

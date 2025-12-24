@@ -64,6 +64,11 @@ namespace MainPage.ViewModels
         // === Commands ===
         public ICommand NewCommand { get; }
         public ICommand OpenCommand { get; }
+        public ICommand SaveCommand { get; }
+        public ICommand SaveAsCommand { get; }
+        public ICommand UndoCommand { get; }
+        public ICommand RedoCommand { get; }
+        public ICommand UndoAllCommand { get; }
         public ICommand ImportCommand { get; }
         public ICommand ExportCommand { get; }
         public ICommand ManualCommand { get; }
@@ -86,6 +91,8 @@ namespace MainPage.ViewModels
         public ICommand NewAssemblyCommand { get; }
         public ICommand NewWeldmentCommand { get; }
         public ICommand NewDrawingCommand { get; }
+        public ICommand NewMultibodyDynamicsCommand { get; }
+        public ICommand NewAccuracyAllocationCommand { get; }
         public ICommand OpenRecentProjectCommand { get; }
 
 
@@ -104,6 +111,11 @@ namespace MainPage.ViewModels
             // 初始化命令
             NewCommand = new RelayCommand(_ => OnNewAction());
             OpenCommand = new RelayCommand(_ => OnOpenAction());
+            SaveCommand = new RelayCommand(_ => OnSaveAction());
+            SaveAsCommand = new RelayCommand(_ => OnSaveAsAction());
+            UndoCommand = new RelayCommand(_ => OnUndoAction());
+            RedoCommand = new RelayCommand(_ => OnRedoAction());
+            UndoAllCommand = new RelayCommand(_ => OnUndoAllAction());
             ImportCommand = new RelayCommand(_ => OnImportAction());
             ExportCommand = new RelayCommand(_ => OnExportAction());
             ManualCommand = new RelayCommand(_ => OnShowManual());
@@ -126,6 +138,8 @@ namespace MainPage.ViewModels
             NewAssemblyCommand = new RelayCommand(_ => OnNewAssembly());
             NewWeldmentCommand = new RelayCommand(_ => OnNewWeldment());
             NewDrawingCommand = new RelayCommand(_ => OnNewDrawing());
+            NewMultibodyDynamicsCommand = new RelayCommand(_ => OnNewMultibodyDynamics());
+            NewAccuracyAllocationCommand = new RelayCommand(_ => OnNewAccuracyAllocation());
             OpenRecentProjectCommand = new RelayCommand(param => OnOpenRecentProject(param as RecentProjectItem));
         }
 
@@ -152,14 +166,38 @@ namespace MainPage.ViewModels
         // === File Menu Commands ===
         private void OnNewAction()
         {
-            StatusBarMessage = "新建项目...";
-            // 触发建模模式激活
+            StatusBarMessage = "新建机床正向设计项目...";
             OnNewProjectRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void OnOpenAction()
         {
             StatusBarMessage = "打开项目...";
+        }
+
+        private void OnSaveAction()
+        {
+            StatusBarMessage = "保存项目...";
+        }
+
+        private void OnSaveAsAction()
+        {
+            StatusBarMessage = "另存为...";
+        }
+
+        private void OnUndoAction()
+        {
+            StatusBarMessage = "撤销上一步操作...";
+        }
+
+        private void OnRedoAction()
+        {
+            StatusBarMessage = "重做操作...";
+        }
+
+        private void OnUndoAllAction()
+        {
+            StatusBarMessage = "撤销所有操作...";
         }
 
         private void OnImportAction()
@@ -253,19 +291,19 @@ namespace MainPage.ViewModels
 
         private void OnNewPart()
         {
-            StatusBarMessage = "新建零件...";
+            StatusBarMessage = "新建AI推理项目...";
             OnNewPartRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void OnNewSheetMetal()
         {
-            StatusBarMessage = "新建钣金...";
+            StatusBarMessage = "新建结构建模项目...";
             OnNewSheetMetalRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void OnNewAssembly()
         {
-            StatusBarMessage = "新建装配...";
+            StatusBarMessage = "新建静动热仿真项目...";
             OnNewAssemblyRequested?.Invoke(this, EventArgs.Empty);
         }
 
@@ -279,6 +317,18 @@ namespace MainPage.ViewModels
         {
             StatusBarMessage = "新建工程图...";
             OnNewDrawingRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void OnNewMultibodyDynamics()
+        {
+            StatusBarMessage = "新建多体动力学仿真项目...";
+            OnNewMultibodyDynamicsRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void OnNewAccuracyAllocation()
+        {
+            StatusBarMessage = "新建精度分配项目...";
+            OnNewAccuracyAllocationRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void OnOpenRecentProject(RecentProjectItem project)
@@ -309,6 +359,8 @@ namespace MainPage.ViewModels
         public event EventHandler OnNewAssemblyRequested;
         public event EventHandler OnNewWeldmentRequested;
         public event EventHandler OnNewDrawingRequested;
+        public event EventHandler OnNewMultibodyDynamicsRequested;
+        public event EventHandler OnNewAccuracyAllocationRequested;
         public event EventHandler<RecentProjectItem> OnOpenRecentProjectRequested;
 
         public event EventHandler OnViewRequested;

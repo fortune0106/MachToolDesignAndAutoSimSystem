@@ -4,6 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace MainPage.Models
 {
@@ -17,19 +19,60 @@ namespace MainPage.Models
     /// <summary>
     /// 应用主窗口的数据模型
     /// </summary>
-    public class MainWindowModel
+    public class MainWindowModel : INotifyPropertyChanged
     {
-        public string WindowTitle { get; set; } = "机床正向设计创新技术平台";
-        public int WindowWidth { get; set; } = 1400;
-        public int WindowHeight { get; set; } = 900;
+        private string _windowTitle = "机床正向设计创新技术平台";
+        private int _windowWidth = 1400;
+        private int _windowHeight = 950;
+        private string _databaseStatus = "数据库未连接";
+        private string _backgroundImagePath = "pack://application:,,,/Res/images/BG.png";
 
-        public string DatabaseStatus { get; set; } = "数据库未连接";
+        public string WindowTitle
+        {
+            get => _windowTitle;
+            set => SetProperty(ref _windowTitle, value);
+        }
 
-        // 作为 Grid 背景图的绑定源（可用相对路径或 pack URI）
-        // 确保图片已添加到项目并设置为 Resource
-        public string BackgroundImagePath { get; set; } ="pack://application:,,,/Res/images/BG.png";
-        // 跨程序引用使用以下路径格式：
-        // public string BackgroundImagePath { get; set; } = "pack://application:,,,/MainPage;component/Res/images/BG.png";
+        public int WindowWidth
+        {
+            get => _windowWidth;
+            set => SetProperty(ref _windowWidth, value);
+        }
+
+        public int WindowHeight
+        {
+            get => _windowHeight;
+            set => SetProperty(ref _windowHeight, value);
+        }
+
+        public string DatabaseStatus
+        {
+            get => _databaseStatus;
+            set => SetProperty(ref _databaseStatus, value);
+        }
+
+        public string BackgroundImagePath
+        {
+            get => _backgroundImagePath;
+            set => SetProperty(ref _backgroundImagePath, value);
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        protected void SetProperty<T>(ref T field, T value, [CallerMemberName] string propertyName = "")
+        {
+            if (!EqualityComparer<T>.Default.Equals(field, value))
+            {
+                field = value;
+                OnPropertyChanged(propertyName);
+            }
+        }
+
+        protected void OnPropertyChanged([CallerMemberName] string propertyName = "")
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
         public MainWindowModel()
         {
 

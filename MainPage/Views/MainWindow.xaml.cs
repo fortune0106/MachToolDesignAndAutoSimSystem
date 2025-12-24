@@ -7,6 +7,7 @@ using System.Windows;
 using MainPage.ViewModels;
 using MainPage.Models;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -18,14 +19,31 @@ namespace MainPage.Views
 {
     public partial class MainWindow : Window
     {
+        /// <summary>
+        /// 判断是否只有首页（无其他打开的标签）
+        /// </summary>
+        private bool IsOnlyHomePage => MainTabControl.Items.Count <= 1;
+
         // 构造函数
         public MainWindow()
         {
             // 自动加载和初始化 XAML 文件里的界面控件。
             InitializeComponent();
 
+            // 订阅窗口加载完成事件
+            this.Loaded += MainWindow_Loaded;
+
             // DataContext 由 App.xaml.cs 中的容器设置
             // 事件订阅也在 App.xaml.cs 中通过 InitializeWindow 方法完成
+        }
+
+        /// <summary>
+        /// 窗口加载完成事件
+        /// </summary>
+        private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            // 窗口加载完成后，初始隐藏TabPanel（只有首页时）
+            UpdateTabPanelVisibility();
         }
 
         /// <summary>
@@ -36,7 +54,16 @@ namespace MainPage.Views
             // 订阅 ViewModel 事件
             if (this.DataContext is MainWindowViewModel viewModel)
             {
+                // 从 Model 读取并设置窗口尺寸
+                this.Width = viewModel.Model.WindowWidth;
+                this.Height = viewModel.Model.WindowHeight;
+
                 viewModel.OnNewProjectRequested += ViewModel_OnNewProjectRequested;
+                viewModel.OnNewPartRequested += ViewModel_OnNewPartRequested;
+                viewModel.OnNewSheetMetalRequested += ViewModel_OnNewSheetMetalRequested;
+                viewModel.OnNewAssemblyRequested += ViewModel_OnNewAssemblyRequested;
+                viewModel.OnNewMultibodyDynamicsRequested += ViewModel_OnNewMultibodyDynamicsRequested;
+                viewModel.OnNewAccuracyAllocationRequested += ViewModel_OnNewAccuracyAllocationRequested;
                 viewModel.OnManualRequested += ViewModel_OnManualRequested;
                 viewModel.OnAboutRequested += ViewModel_OnAboutRequested;
                 viewModel.OnThermalSimulationRequested += ViewModel_OnThermalSimulationRequested;
@@ -54,6 +81,139 @@ namespace MainPage.Views
         }
 
         /// <summary>
+        /// 标题栏拖动事件
+        /// </summary>
+        private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ClickCount == 2)
+            {
+                // 双击最大化/还原
+                WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+            }
+            else
+            {
+                // 单击拖动
+                DragMove();
+            }
+        }
+
+        /// <summary>
+        /// 最小化按钮
+        /// </summary>
+        private void MinimizeButton_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
+        }
+
+        /// <summary>
+        /// 最大化/还原按钮
+        /// </summary>
+        private void MaximizeButton_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+            
+            // 更新按钮图标
+            if (WindowState == WindowState.Maximized)
+            {
+                MaxRestoreButtonIcon.Text = "❒";
+                MaxRestoreButton.ToolTip = "还原";
+            }
+            else
+            {
+                MaxRestoreButtonIcon.Text = "□";
+                MaxRestoreButton.ToolTip = "最大化";
+            }
+        }
+
+        /// <summary>
+        /// 关闭按钮
+        /// </summary>
+        private void CloseButton_Click(object sender, RoutedEventArgs e)
+        {
+            Application.Current.Shutdown();
+        }
+
+        /// <summary>
+        /// 新建命令 - 显示新建项目下拉菜单
+        /// </summary>
+        private void NewCommand_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button button && button.ContextMenu != null)
+            {
+                // 设置ContextMenu的PlacementTarget和DataContext
+                button.ContextMenu.PlacementTarget = button;
+                button.ContextMenu.DataContext = this.DataContext;
+                button.ContextMenu.IsOpen = true;
+            }
+        }
+
+        /// <summary>
+        /// 打开命令
+        /// </summary>
+        private void OpenCommand_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is MainWindowViewModel viewModel && viewModel.OpenCommand?.CanExecute(null) == true)
+            {
+                viewModel.OpenCommand.Execute(null);
+            }
+        }
+
+        /// <summary>
+        /// 保存命令
+        /// </summary>
+        private void SaveCommand_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is MainWindowViewModel viewModel && viewModel.SaveCommand?.CanExecute(null) != false)
+            {
+                viewModel.SaveCommand?.Execute(null);
+            }
+        }
+
+        /// <summary>
+        /// 另存为命令
+        /// </summary>
+        private void SaveAsCommand_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is MainWindowViewModel viewModel && viewModel.SaveAsCommand?.CanExecute(null) != false)
+            {
+                viewModel.SaveAsCommand?.Execute(null);
+            }
+        }
+
+        /// <summary>
+        /// 撤销命令
+        /// </summary>
+        private void UndoCommand_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is MainWindowViewModel viewModel && viewModel.UndoCommand?.CanExecute(null) != false)
+            {
+                viewModel.UndoCommand?.Execute(null);
+            }
+        }
+
+        /// <summary>
+        /// 重做命令
+        /// </summary>
+        private void RedoCommand_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is MainWindowViewModel viewModel && viewModel.RedoCommand?.CanExecute(null) != false)
+            {
+                viewModel.RedoCommand?.Execute(null);
+            }
+        }
+
+        /// <summary>
+        /// 撤销所有命令
+        /// </summary>
+        private void UndoAllCommand_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is MainWindowViewModel viewModel && viewModel.UndoAllCommand?.CanExecute(null) != false)
+            {
+                viewModel.UndoAllCommand?.Execute(null);
+            }
+        }
+
+        /// <summary>
         /// 退出按钮点击事件
         /// </summary>
         private void ExitButton_Click(object sender, RoutedEventArgs e)
@@ -61,9 +221,129 @@ namespace MainPage.Views
             Application.Current.Shutdown();
         }
 
+        // ========== 新建区域事件（支持多窗口） ==========
         private void ViewModel_OnNewProjectRequested(object sender, System.EventArgs e)
         {
-            MessageBox.Show("新建项目 - 待实现建模模式激活", "建模", MessageBoxButton.OK, MessageBoxImage.Information);
+            CreateNewProjectPage("机床正向设计", typeof(NewMTFDPage));
+        }
+
+        private void ViewModel_OnNewPartRequested(object sender, System.EventArgs e)
+        {
+            CreateNewProjectPage("AI推理", typeof(NewAIPage));
+        }
+
+        private void ViewModel_OnNewSheetMetalRequested(object sender, System.EventArgs e)
+        {
+            CreateNewProjectPage("结构建模", typeof(NewModelingPage));
+        }
+
+        private void ViewModel_OnNewAssemblyRequested(object sender, System.EventArgs e)
+        {
+            CreateNewProjectPage("静动热仿真", typeof(NewCAEPage));
+        }
+
+        private void ViewModel_OnNewMultibodyDynamicsRequested(object sender, System.EventArgs e)
+        {
+            CreateNewProjectPage("多体动力学仿真", typeof(NewMBDPage));
+        }
+
+        private void ViewModel_OnNewAccuracyAllocationRequested(object sender, System.EventArgs e)
+        {
+            CreateNewProjectPage("精度分配", typeof(NewAccuracyPage));
+        }
+
+        /// <summary>
+        /// 创建新项目页面（支持多窗口，每次都创建新TabItem）
+        /// 注：新建项目模块 - 支持多窗口，与工具栏模块独立
+        /// </summary>
+        private void CreateNewProjectPage(string baseTitle, Type pageType)
+        {
+            // 生成唯一标题（带编号）
+            int count = 1;
+            string title = baseTitle;
+            foreach (TabItem tab in MainTabControl.Items)
+            {
+                if (tab.Header?.ToString()?.StartsWith(baseTitle) == true)
+                {
+                    count++;
+                }
+            }
+            if (count > 1)
+            {
+                title = $"{baseTitle} ({count})";
+            }
+
+            // 创建新标签页
+            var tabItem = new TabItem
+            {
+                Header = title,
+                Style = (Style)FindResource("CloseableTabItemStyle")
+            };
+
+            // 使用依赖注入创建页面实例
+            var page = App.ServiceProvider.GetService(pageType) as Page;
+            
+            // 用 Frame 承载 Page
+            var frame = new Frame
+            {
+                Content = page,
+                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
+            };
+            tabItem.Content = frame;
+
+            // 添加到 TabControl
+            MainTabControl.Items.Add(tabItem);
+            MainTabControl.SelectedItem = tabItem;
+
+            // 隐藏首页并显示TabPanel
+            HideHomePage();
+            ShowTabPanel();
+        }
+
+        /// <summary>
+        /// 打开工具页面（单例模式，不支持多窗口）
+        /// 注：工具栏模块 - 单例模式，与新建项目模块独立
+        /// </summary>
+        private void OpenToolPage(string title, Type pageType)
+        {
+            // 检查是否已存在该标签页
+            foreach (TabItem existingTab in MainTabControl.Items)
+            {
+                if (existingTab.Header?.ToString() == title)
+                {
+                    // 已存在，切换到该标签页
+                    MainTabControl.SelectedItem = existingTab;
+                    HideHomePage();
+                    ShowTabPanel();
+                    return;
+                }
+            }
+
+            // 创建新标签页
+            var tabItem = new TabItem
+            {
+                Header = title,
+                Style = (Style)FindResource("CloseableTabItemStyle")
+            };
+
+            // 使用依赖注入创建页面实例
+            var page = App.ServiceProvider.GetService(pageType) as Page;
+            
+            // 用 Frame 承载 Page
+            var frame = new Frame
+            {
+                Content = page,
+                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
+            };
+            tabItem.Content = frame;
+
+            // 添加到 TabControl
+            MainTabControl.Items.Add(tabItem);
+            MainTabControl.SelectedItem = tabItem;
+
+            // 隐藏首页并显示TabPanel
+            HideHomePage();
+            ShowTabPanel();
         }
 
         private void ViewModel_OnManualRequested(object sender, System.EventArgs e)
@@ -76,42 +356,10 @@ namespace MainPage.Views
             MessageBox.Show("机床正向设计创新技术平台 v1.0\n\n基于 C# WPF + MVVM 框架", "关于", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
+        // ========== 工具栏事件（单例模式，不支持多窗口） ==========
         private void ViewModel_OnThermalSimulationRequested(object sender, System.EventArgs e)
         {
-            // 检查是否已经打开了静动热仿真页面
-            foreach (TabItem tab in MainTabControl.Items)
-            {
-                if (tab.Header.ToString() == "静动热仿真")
-                {
-                    // 已存在，切换到该标签页
-                    MainTabControl.SelectedItem = tab;
-                    return;
-                }
-            }
-
-            // 创建新标签页
-            var tabItem = new TabItem
-            {
-                Header = "静动热仿真",
-                Style = (Style)FindResource("CloseableTabItemStyle")
-            };
-
-            // 创建 SimulationPage 实例作为内容
-            var simulationPage = App.GetService<SimulationPage>();
-            
-            // 用 Frame 承载 Page
-            var frame = new Frame
-            {
-                Content = simulationPage,
-                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
-            };
-            tabItem.Content = frame;
-
-            // 添加到 TabControl
-            MainTabControl.Items.Add(tabItem);
-
-            // 切换到新标签页
-            MainTabControl.SelectedItem = tabItem;
+            OpenToolPage("静动热仿真", typeof(SimulationPage));
         }
 
         private void ViewModel_OnMBSSimulationRequested(object sender, System.EventArgs e)
@@ -134,168 +382,34 @@ namespace MainPage.Views
             MessageBox.Show("切换主内容视图...", "视图", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
-        /// <summary>
-        /// 连接数据库时添加新标签页
-        /// </summary>
         private void ViewModel_OnConnectDatabaseRequested(object sender, System.EventArgs e)
         {
-            // 检查是否已存在数据库标签页
-            foreach (TabItem existingTab in MainTabControl.Items)
-            {
-                if (existingTab.Header?.ToString() == "数据库")
-                {
-                    // 已存在，切换到该标签页
-                    MainTabControl.SelectedItem = existingTab;
-                    return;
-                }
-            }
-
-            // 创建新标签页（使用可关闭样式）
-            var tabItem = new TabItem
-            {
-                Header = "数据库",
-                Style = (Style)FindResource("CloseableTabItemStyle")
-            };
-
-            // 创建 DataBasePage 实例作为内容
-            var databasePage = App.GetService<DataBasePage>();
-            
-            // 用 Frame 承载 Page，或直接使用 Page 的内容
-            var frame = new Frame
-            {
-                Content = databasePage,
-                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
-            };
-            tabItem.Content = frame;
-
-            // 添加到 TabControl
-            MainTabControl.Items.Add(tabItem);
-
-            // 切换到新标签页
-            MainTabControl.SelectedItem = tabItem;
+            OpenToolPage("数据库", typeof(DataBasePage));
         }
 
-        /// <summary>
-        /// 打开结构建模时添加新标签页
-        /// </summary>
         private void ViewModel_OnStructuralModelingRequested(object sender, System.EventArgs e)
         {
-            // 检查是否已存在结构建模标签页
-            foreach (TabItem existingTab in MainTabControl.Items)
-            {
-                if (existingTab.Header?.ToString() == "结构建模")
-                {
-                    // 已存在，切换到该标签页
-                    MainTabControl.SelectedItem = existingTab;
-                    return;
-                }
-            }
-
-            // 创建新标签页（使用可关闭样式）
-            var tabItem = new TabItem
-            {
-                Header = "结构建模",
-                Style = (Style)FindResource("CloseableTabItemStyle")
-            };
-
-            // 创建 ModelingPage 实例作为内容
-            var modelingPage = App.GetService<ModelingPage>();
-            
-            // 用 Frame 承载 Page
-            var frame = new Frame
-            {
-                Content = modelingPage,
-                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
-            };
-            tabItem.Content = frame;
-
-            // 添加到 TabControl
-            MainTabControl.Items.Add(tabItem);
-
-            // 切换到新标签页
-            MainTabControl.SelectedItem = tabItem;
+            OpenToolPage("结构建模", typeof(ModelingPage));
         }
 
-        /// <summary>
-        /// 连接知识库时添加新标签页
-        /// </summary>
         private void ViewModel_OnConnectKnowledgebaseRequested(object sender, System.EventArgs e)
         {
-            // 检查是否已存在知识库标签页
-            foreach (TabItem existingTab in MainTabControl.Items)
-            {
-                if (existingTab.Header?.ToString() == "知识库")
-                {
-                    // 已存在，切换到该标签页
-                    MainTabControl.SelectedItem = existingTab;
-                    return;
-                }
-            }
-
-            // 创建新标签页（使用可关闭样式）
-            var tabItem = new TabItem
-            {
-                Header = "知识库",
-                Style = (Style)FindResource("CloseableTabItemStyle")
-            };
-
-            // 创建 KnowledgeBasePage 实例作为内容
-            var knowledgeBasePage = App.GetService<KnowledgeBasePage>();
-            
-            // 用 Frame 承载 Page
-            var frame = new Frame
-            {
-                Content = knowledgeBasePage,
-                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
-            };
-            tabItem.Content = frame;
-
-            // 添加到 TabControl
-            MainTabControl.Items.Add(tabItem);
-
-            // 切换到新标签页
-            MainTabControl.SelectedItem = tabItem;
+            OpenToolPage("知识库", typeof(KnowledgeBasePage));
         }
 
-        /// <summary>
-        /// 连接模型库时添加新标签页
-        /// </summary>
         private void ViewModel_OnConnectModelbaseRequested(object sender, System.EventArgs e)
         {
-            // 检查是否已存在模型库标签页
-            foreach (TabItem existingTab in MainTabControl.Items)
-            {
-                if (existingTab.Header?.ToString() == "模型库")
-                {
-                    // 已存在，切换到该标签页
-                    MainTabControl.SelectedItem = existingTab;
-                    return;
-                }
-            }
+            OpenToolPage("模型库", typeof(ModelBasePage));
+        }
 
-            // 创建新标签页（使用可关闭样式）
-            var tabItem = new TabItem
-            {
-                Header = "模型库",
-                Style = (Style)FindResource("CloseableTabItemStyle")
-            };
+        private void ViewModel_OnMultibodySimulationRequested(object sender, EventArgs e)
+        {
+            OpenToolPage("多体仿真", typeof(MultibodySimulationPage));
+        }
 
-            // 创建 ModelBasePage 实例作为内容
-            var modelPage = App.GetService<ModelBasePage>();
-            
-            // 用 Frame 承载 Page
-            var frame = new Frame
-            {
-                Content = modelPage,
-                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
-            };
-            tabItem.Content = frame;
-
-            // 添加到 TabControl
-            MainTabControl.Items.Add(tabItem);
-
-            // 切换到新标签页
-            MainTabControl.SelectedItem = tabItem;
+        private void ViewModel_OnAccuracyAllocationRequested(object sender, EventArgs e)
+        {
+            OpenToolPage("精度分配", typeof(AccuracyAllocationPage));
         }
 
         /// <summary>
@@ -312,80 +426,96 @@ namespace MainPage.Views
             }
         }
 
-        private void ViewModel_OnMultibodySimulationRequested(object sender, EventArgs e)
+        /// <summary>
+        /// Logo图标点击事件 - 切换到首页
+        /// </summary>
+        private void LogoImage_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            // 检查是否已经打开了多体仿真页面
-            foreach (TabItem tab in MainTabControl.Items)
-            {
-                if (tab.Header.ToString() == "多体仿真")
-                {
-                    // 已存在，切换到该标签页
-                    MainTabControl.SelectedItem = tab;
-                    return;
-                }
-            }
-
-            // 创建新标签页
-            var tabItem = new TabItem
-            {
-                Header = "多体仿真",
-                Style = (Style)FindResource("CloseableTabItemStyle")
-            };
-
-            // 创建 MultibodySimulationPage 实例作为内容
-            var simulationPage = App.GetService<MultibodySimulationPage>();
-            
-            // 用 Frame 承载 Page
-            var frame = new Frame
-            {
-                Content = simulationPage,
-                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
-            };
-            tabItem.Content = frame;
-
-            // 添加到 TabControl
-            MainTabControl.Items.Add(tabItem);
-
-            // 切换到新标签页
-            MainTabControl.SelectedItem = tabItem;
+            // 切换到首页并更新UI状态
+            MainTabControl.SelectedItem = HomeTabItem;
+            UpdateTabPanelVisibility();
         }
 
-        private void ViewModel_OnAccuracyAllocationRequested(object sender, EventArgs e)
+        /// <summary>
+        /// 隐藏TabPanel
+        /// </summary>
+        private void HideTabPanel()
         {
-            // 检查是否已经打开了精度分配页面
-            foreach (TabItem tab in MainTabControl.Items)
+            var tabPanel = FindVisualChild<TabPanel>(MainTabControl);
+            if (tabPanel != null)
             {
-                if (tab.Header.ToString() == "精度分配")
+                tabPanel.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        /// <summary>
+        /// 显示TabPanel
+        /// </summary>
+        private void ShowTabPanel()
+        {
+            var tabPanel = FindVisualChild<TabPanel>(MainTabControl);
+            if (tabPanel != null)
+            {
+                tabPanel.Visibility = Visibility.Visible;
+            }
+        }
+
+        /// <summary>
+        /// 更新TabPanel可见性（只有首页时隐藏，有其他标签时显示）
+        /// </summary>
+        public void UpdateTabPanelVisibility()
+        {
+            if (IsOnlyHomePage)
+            {
+                // 只剩首页，隐藏TabPanel并显示首页
+                HideTabPanel();
+                ShowHomePage();
+            }
+            else
+            {
+                // 有其他标签，显示TabPanel并隐藏首页
+                ShowTabPanel();
+                HideHomePage();
+            }
+        }
+
+        /// <summary>
+        /// 隐藏首页TabItem
+        /// </summary>
+        private void HideHomePage()
+        {
+            HomeTabItem.Visibility = Visibility.Collapsed;
+        }
+
+        /// <summary>
+        /// 显示首页TabItem并选中
+        /// </summary>
+        private void ShowHomePage()
+        {
+            HomeTabItem.Visibility = Visibility.Visible;
+            MainTabControl.SelectedItem = HomeTabItem;
+        }
+
+        /// <summary>
+        /// 查找可视化树中的子元素
+        /// </summary>
+        private T FindVisualChild<T>(DependencyObject parent) where T : DependencyObject
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is T typedChild)
                 {
-                    // 已存在，切换到该标签页
-                    MainTabControl.SelectedItem = tab;
-                    return;
+                    return typedChild;
+                }
+
+                var result = FindVisualChild<T>(child);
+                if (result != null)
+                {
+                    return result;
                 }
             }
-
-            // 创建新标签页
-            var tabItem = new TabItem
-            {
-                Header = "精度分配",
-                Style = (Style)FindResource("CloseableTabItemStyle")
-            };
-
-            // 创建 AccuracyAllocationPage 实例作为内容
-            var accuracyPage = App.GetService<AccuracyAllocationPage>();
-            
-            // 用 Frame 承载 Page
-            var frame = new Frame
-            {
-                Content = accuracyPage,
-                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
-            };
-            tabItem.Content = frame;
-
-            // 添加到 TabControl
-            MainTabControl.Items.Add(tabItem);
-
-            // 切换到新标签页
-            MainTabControl.SelectedItem = tabItem;
+            return null;
         }
     }
 }

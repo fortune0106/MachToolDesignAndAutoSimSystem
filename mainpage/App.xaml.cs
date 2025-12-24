@@ -20,6 +20,8 @@ namespace MainPage
     {
         private IServiceProvider _serviceProvider;
 
+        public static IServiceProvider ServiceProvider => ((App)Current)._serviceProvider;
+
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
@@ -53,6 +55,12 @@ namespace MainPage
             services.AddTransient<SimulationPageViewModel>();
             services.AddTransient<MultibodySimulationPageViewModel>();
             services.AddTransient<AccuracyAllocationPageViewModel>();
+            services.AddTransient<NewMTFDPageViewModel>();
+            services.AddTransient<NewAIPageViewModel>();
+            services.AddTransient<NewMBDPageViewModel>();
+            services.AddTransient<NewCAEPageViewModel>();
+            services.AddTransient<NewAccuracyPageViewModel>();
+            services.AddTransient<NewModelingPageViewModel>();
 
             // 注册 Views
             services.AddSingleton<MainWindow>(provider =>
@@ -70,6 +78,12 @@ namespace MainPage
             services.AddTransient<SimulationPage>();
             services.AddTransient<MultibodySimulationPage>();
             services.AddTransient<AccuracyAllocationPage>();
+            services.AddTransient<NewMTFDPage>();
+            services.AddTransient<NewAIPage>();
+            services.AddTransient<NewMBDPage>();
+            services.AddTransient<NewCAEPage>();
+            services.AddTransient<NewAccuracyPage>();
+            services.AddTransient<NewModelingPage>();
         }
 
         public static T GetService<T>() where T : class
@@ -96,6 +110,12 @@ namespace MainPage
                     
                     // 从 TabControl 中移除该标签页
                     tabControl.Items.Remove(tabItem);
+
+                    // 检查是否只剩首页，如果是则隐藏TabPanel
+                    if (tabControl.Items.Count == 1 && Current.MainWindow is MainPage.Views.MainWindow mainWindow)
+                    {
+                        mainWindow.UpdateTabPanelVisibility();
+                    }
                 }
             }
         }

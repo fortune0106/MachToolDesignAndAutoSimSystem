@@ -95,21 +95,30 @@
     <Compile Include="Services\AppConfigService.cs" />
     <Compile Include="Services\DeepSeekApiService.cs" />
     <Compile Include="Models\MainWindowModel.cs" />
+    <Compile Include="ViewModels\AccuracyAllocationPageViewModel.cs" />
     <Compile Include="ViewModels\DataBasePageViewModel.cs" />
     <Compile Include="ViewModels\InferenceViewModel.cs" />
     <Compile Include="ViewModels\KnowledgeBasePageViewModel.cs" />
     <Compile Include="ViewModels\MainWindowViewModel.cs" />
-    <Compile Include="ViewModels\ModelBasePageViewModel.cs" />
-    <Compile Include="ViewModels\ModelingPageViewModel.cs" />
-    <Compile Include="ViewModels\SimulationPageViewModel.cs" />
-    <Compile Include="ViewModels\MultibodySimulationPageViewModel.cs" />
-    <Compile Include="ViewModels\AccuracyAllocationPageViewModel.cs" />
+    <Compile Include="ViewModels\NewMTFDPageViewModel.cs" />
+    <Compile Include="ViewModels\NewAccuracyPageViewModel.cs" />
+    <Compile Include="ViewModels\NewAIPageViewModel.cs" />
+    <Compile Include="ViewModels\NewCAEPageViewModel.cs" />
+    <Compile Include="ViewModels\NewMBDPageViewModel.cs" />
+    <Compile Include="ViewModels\NewModelingPageViewModel.cs" />
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="ViewModels\ModelBasePageViewModel.cs" />
+    <Compile Include="ViewModels\ModelingPageViewModel.cs" />
+    <Compile Include="ViewModels\MultibodySimulationPageViewModel.cs" />
     <Compile Include="ViewModels\RelayCommand.cs" />
+    <Compile Include="ViewModels\SimulationPageViewModel.cs" />
     <Compile Include="ViewModels\ViewModelBase.cs" />
+    <Compile Include="Views\AccuracyAllocationPage.xaml.cs">
+      <DependentUpon>AccuracyAllocationPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\InferencePage.xaml.cs">
       <DependentUpon>InferencePage.xaml</DependentUpon>
     </Compile>
@@ -128,15 +137,34 @@
     <Compile Include="Views\ModelingPage.xaml.cs">
       <DependentUpon>ModelingPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\SimulationPage.xaml.cs">
-      <DependentUpon>SimulationPage.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Views\MultibodySimulationPage.xaml.cs">
       <DependentUpon>MultibodySimulationPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\AccuracyAllocationPage.xaml.cs">
-      <DependentUpon>AccuracyAllocationPage.xaml</DependentUpon>
+    <Compile Include="Views\NewMTFDPage.xaml.cs">
+      <DependentUpon>NewMTFDPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\NewAccuracyPage.xaml.cs">
+      <DependentUpon>NewAccuracyPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\NewAIPage.xaml.cs">
+      <DependentUpon>NewAIPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\NewCAEPage.xaml.cs">
+      <DependentUpon>NewCAEPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\NewMBDPage.xaml.cs">
+      <DependentUpon>NewMBDPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\NewModelingPage.xaml.cs">
+      <DependentUpon>NewModelingPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SimulationPage.xaml.cs">
+      <DependentUpon>SimulationPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\AccuracyAllocationPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="Views\InferencePage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -154,24 +182,44 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\ModelBasePage.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Views\ModelingPage.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\SimulationPage.xaml">
       <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\MultibodySimulationPage.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
-    <Page Include="Views\AccuracyAllocationPage.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="Views\NewMTFDPage.xaml">
       <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\NewAccuracyPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\NewAIPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\NewCAEPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\NewMBDPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\NewModelingPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\SimulationPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
   </ItemGroup>
   <ItemGroup>
@@ -196,6 +244,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="configs\app_config.ini" />
+    <None Include="DI_MIGRATION.md" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -213,7 +262,6 @@
     <Resource Include="Res\icons\help.png" />
     <Resource Include="Res\icons\import.png" />
     <Resource Include="Res\icons\knowledge.png" />
-    <Resource Include="Res\icons\model.png" />
     <Resource Include="Res\icons\simulation.png" />
     <Resource Include="Res\images\BG.png" />
   </ItemGroup>
@@ -222,7 +270,6 @@
     <Resource Include="Res\icons\OpenFile.png" />
     <Resource Include="Res\icons\virtual.png" />
     <Resource Include="Res\icons\动力.png" />
-    <Resource Include="Res\icons\数控机床.png" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Res\icons\newmodel.png" />
@@ -238,18 +285,10 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.0.1" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.0.1" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json">
-      <Version>10.0.0</Version>
-    </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.0.1" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.8" />
-    <PackageReference Include="Newtonsoft.Json">
-      <Version>13.0.4</Version>
-    </PackageReference>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.8">
@@ -268,6 +307,36 @@
       <Project>{a6c02d36-c021-4438-80a3-24610728be64}</Project>
       <Name>ReplacementOnly</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\title\new.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\icons\machine.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\New\NewMTFD.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\title\redo.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\title\save.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\title\saveas.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\title\undo.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\title\open.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\title\undoall.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Res\icons\model.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
