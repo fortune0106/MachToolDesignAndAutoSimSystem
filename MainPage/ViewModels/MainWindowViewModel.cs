@@ -22,6 +22,7 @@ namespace MainPage.ViewModels
         private bool _isSimulationPanelExpanded = false;
         private bool _isControlPanelVisible = false;
         private ObservableCollection<RecentProjectItem> _recentProjects;
+        private ObservableCollection<Services.FolderItem> _recentFolders;
 
         public MainWindowModel Model
         {
@@ -59,6 +60,15 @@ namespace MainPage.ViewModels
         {
             get => _recentProjects;
             set => SetProperty(ref _recentProjects, value);
+        }
+
+        /// <summary>
+        /// 最近打开的文件夹列表
+        /// </summary>
+        public ObservableCollection<Services.FolderItem> RecentFolders
+        {
+            get => _recentFolders;
+            set => SetProperty(ref _recentFolders, value);
         }
 
         // === Commands ===
@@ -145,15 +155,33 @@ namespace MainPage.ViewModels
 
         private void InitializeRecentProjects()
         {
-            // 初始化最近项目列表（示例数据，实际应从配置文件加载）
-            RecentProjects = new ObservableCollection<RecentProjectItem>
+            // 从配置文件加载最近打开的项目
+            var recentProjects = Services.RecentProjectsService.LoadRecentProjects();
+            RecentProjects = new ObservableCollection<RecentProjectItem>(recentProjects);
+
+            // 加载文件夹列表
+            var recentFolders = Services.RecentProjectsService.GetRecentFolders();
+            RecentFolders = new ObservableCollection<Services.FolderItem>(recentFolders);
+        }
+
+        /// <summary>
+        /// 刷新最近项目列表
+        /// </summary>
+        public void RefreshRecentProjects()
+        {
+            var recentProjects = Services.RecentProjectsService.LoadRecentProjects();
+            RecentProjects.Clear();
+            foreach (var project in recentProjects)
             {
-                new RecentProjectItem("主轴箱设计.mtd", @"C:\Projects\主轴箱设计.mtd", "📐"),
-                new RecentProjectItem("床身结构.mtd", @"C:\Projects\床身结构.mtd", "📐"),
-                new RecentProjectItem("导轨系统.mtd", @"C:\Projects\导轨系统.mtd", "📐"),
-                new RecentProjectItem("刀架装配.asm", @"C:\Projects\刀架装配.asm", "📋"),
-                new RecentProjectItem("电机座.par", @"C:\Projects\电机座.par", "📄")
-            };
+                RecentProjects.Add(project);
+            }
+
+            var recentFolders = Services.RecentProjectsService.GetRecentFolders();
+            RecentFolders.Clear();
+            foreach (var folder in recentFolders)
+            {
+                RecentFolders.Add(folder);
+            }
         }
 
         private void InitializePaths()

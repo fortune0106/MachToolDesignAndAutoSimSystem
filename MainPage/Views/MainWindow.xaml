@@ -13,6 +13,17 @@
     ResizeMode="CanResizeWithGrip"
     av:DesignHeight="720" av:DesignWidth="1080">
 
+    <Window.InputBindings>
+        <!-- 保存快捷键: Ctrl + S -->
+        <KeyBinding Key="S" Modifiers="Control" Command="{x:Static local:MainWindow.SaveCommandBinding}"/>
+        <!-- 另存为快捷键: Ctrl + Shift + S -->
+        <KeyBinding Key="S" Modifiers="Control+Shift" Command="{x:Static local:MainWindow.SaveAsCommandBinding}"/>
+        <!-- 撤销快捷键: Ctrl + Z -->
+        <KeyBinding Key="Z" Modifiers="Control" Command="{x:Static local:MainWindow.UndoCommandBinding}"/>
+        <!-- 重做快捷键: Ctrl + Shift + Z -->
+        <KeyBinding Key="Z" Modifiers="Control+Shift" Command="{x:Static local:MainWindow.RedoCommandBinding}"/>
+    </Window.InputBindings>
+
     <Window.Resources>
         <!-- 新建项目下拉菜单 -->
         <ContextMenu x:Key="NewProjectMenu" MaxWidth="190">
@@ -182,7 +193,7 @@
                                     </StackPanel>
                                 </Button>
                                 <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="打开" 
-                                        Command="{Binding OpenCommand}">
+                                        Click="OpenCommand_Click">
                                     <StackPanel>
                                         <Image Source="/Res/icons/OpenFile.png" Width="30" Height="30"/>
                                         <TextBlock Text="打开" FontSize="11" HorizontalAlignment="Center"/>
@@ -392,7 +403,7 @@
                                 <TextBlock Text="打开" FontSize="16" FontWeight="Bold" 
                                            Foreground="#1565C0" Margin="15,20,15,10"/>
                                 
-                                <Button Style="{StaticResource SidebarButtonStyle}">
+                                <Button Style="{StaticResource SidebarButtonActiveStyle}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="🕐" FontSize="16" Margin="0,0,10,0"/>
                                         <TextBlock Text="最近的" VerticalAlignment="Center"/>
@@ -400,7 +411,7 @@
                                 </Button>
                                 
                                 <Button Style="{StaticResource SidebarButtonStyle}"
-                                        Command="{Binding BrowseCommand}">
+                                        Click="OpenCommand_Click">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="📁" FontSize="16" Margin="0,0,10,0"/>
                                         <TextBlock Text="浏览" VerticalAlignment="Center"/>
@@ -492,15 +503,48 @@
 
                         <!-- 文件/文件夹切换标签 -->
                         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="20,15,20,10">
-                            <TextBlock Text="文件" FontSize="18" FontWeight="Bold" 
-                                       Foreground="#1565C0" Margin="0,0,30,0" Cursor="Hand"/>
-                            <TextBlock Text="文件夹" FontSize="18" FontWeight="Bold" 
-                                       Foreground="#1565C0" Cursor="Hand"/>
+                            <RadioButton x:Name="FileTabButton" Content="文件" GroupName="RecentViewTabs" 
+                                         IsChecked="True" Style="{StaticResource {x:Type RadioButton}}"
+                                         FontSize="18" FontWeight="Bold" Foreground="#1565C0" 
+                                         Margin="0,0,30,0" Cursor="Hand" BorderThickness="0" Background="Transparent">
+                                <RadioButton.Template>
+                                    <ControlTemplate TargetType="RadioButton">
+                                        <Grid>
+                                            <TextBlock Text="{TemplateBinding Content}" 
+                                                       FontSize="{TemplateBinding FontSize}"
+                                                       FontWeight="{TemplateBinding FontWeight}"
+                                                       Foreground="{TemplateBinding Foreground}"
+                                                       Cursor="Hand"/>
+                                            <Border Height="3" Background="#1565C0" VerticalAlignment="Bottom"
+                                                    Visibility="{TemplateBinding IsChecked, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                        </Grid>
+                                    </ControlTemplate>
+                                </RadioButton.Template>
+                            </RadioButton>
+                            <RadioButton x:Name="FolderTabButton" Content="文件夹" GroupName="RecentViewTabs"
+                                         Style="{StaticResource {x:Type RadioButton}}"
+                                         FontSize="18" FontWeight="Bold" Foreground="#1565C0" 
+                                         Cursor="Hand" BorderThickness="0" Background="Transparent">
+                                <RadioButton.Template>
+                                    <ControlTemplate TargetType="RadioButton">
+                                        <Grid>
+                                            <TextBlock Text="{TemplateBinding Content}" 
+                                                       FontSize="{TemplateBinding FontSize}"
+                                                       FontWeight="{TemplateBinding FontWeight}"
+                                                       Foreground="{TemplateBinding Foreground}"
+                                                       Cursor="Hand"/>
+                                            <Border Height="3" Background="#1565C0" VerticalAlignment="Bottom"
+                                                    Visibility="{TemplateBinding IsChecked, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                        </Grid>
+                                    </ControlTemplate>
+                                </RadioButton.Template>
+                            </RadioButton>
                         </StackPanel>
 
-                        <!-- 历史项目列表 -->
+                        <!-- 文件列表视图 -->
                         <ListBox Grid.Row="1" x:Name="RecentProjectsList"
                                  ItemsSource="{Binding RecentProjects}"
+                                 Visibility="{Binding IsChecked, ElementName=FileTabButton, Converter={StaticResource BoolToVisibilityConverter}}"
                                  Background="Transparent"
                                  BorderThickness="0"
                                  Margin="10,0,10,10"
@@ -517,9 +561,19 @@
                                         <Border Grid.Column="0" Width="40" Height="40" 
                                                 Background="#F0F0F0" CornerRadius="4"
                                                 HorizontalAlignment="Center">
-                                            <TextBlock Text="{Binding Icon}" FontSize="20" 
+                                            <Grid>
+                                                <!-- 图片图标 -->
+                                                <Image Source="{Binding Icon}" Width="24" Height="24" 
                                                        HorizontalAlignment="Center" 
-                                                       VerticalAlignment="Center"/>
+                                                       VerticalAlignment="Center"
+                                                       Visibility="{Binding Icon, Converter={StaticResource NullToVisibilityConverter}}"/>
+                                                <!-- AI文字图标 -->
+                                                <TextBlock Text="AI" FontSize="14" FontWeight="Bold" 
+                                                           Foreground="#555555"
+                                                           HorizontalAlignment="Center" 
+                                                           VerticalAlignment="Center"
+                                                           Visibility="{Binding Icon, Converter={StaticResource NullToVisibilityInvertedConverter}}"/>
+                                            </Grid>
                                         </Border>
                                         
                                         <!-- 文件信息 -->
@@ -528,6 +582,60 @@
                                                        FontSize="13" FontWeight="Medium"
                                                        Foreground="#333"/>
                                             <TextBlock Text="{Binding FilePath}" 
+                                                       FontSize="11" Foreground="#888"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#E3F2FD"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="#BBDEFB"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+
+                        <!-- 文件夹列表视图 -->
+                        <ListBox Grid.Row="1" x:Name="RecentFoldersList"
+                                 ItemsSource="{Binding RecentFolders}"
+                                 Visibility="{Binding IsChecked, ElementName=FolderTabButton, Converter={StaticResource BoolToVisibilityConverter}}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Margin="10,0,10,10"
+                                 MouseDoubleClick="RecentFoldersList_MouseDoubleClick">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="10,8" Cursor="Hand">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="50"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        
+                                        <!-- 文件夹图标 -->
+                                        <Border Grid.Column="0" Width="40" Height="40" 
+                                                Background="#FFF9C4" CornerRadius="4"
+                                                HorizontalAlignment="Center">
+                                            <TextBlock Text="{Binding Icon}" FontSize="20" 
+                                                       HorizontalAlignment="Center" 
+                                                       VerticalAlignment="Center"/>
+                                        </Border>
+                                        
+                                        <!-- 文件夹信息 -->
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                            <TextBlock Text="{Binding DisplayText}" 
+                                                       FontSize="13" FontWeight="Medium"
+                                                       Foreground="#333"/>
+                                            <TextBlock Text="{Binding FolderPath}" 
                                                        FontSize="11" Foreground="#888"
                                                        TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>

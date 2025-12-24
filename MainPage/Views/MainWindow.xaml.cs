@@ -19,6 +19,12 @@ namespace MainPage.Views
 {
     public partial class MainWindow : Window
     {
+        // 定义静态 RoutedCommand 用于快捷键绑定
+        public static RoutedCommand SaveCommandBinding = new RoutedCommand();
+        public static RoutedCommand SaveAsCommandBinding = new RoutedCommand();
+        public static RoutedCommand UndoCommandBinding = new RoutedCommand();
+        public static RoutedCommand RedoCommandBinding = new RoutedCommand();
+
         /// <summary>
         /// 判断是否只有首页（无其他打开的标签）
         /// </summary>
@@ -29,6 +35,12 @@ namespace MainPage.Views
         {
             // 自动加载和初始化 XAML 文件里的界面控件。
             InitializeComponent();
+
+            // 绑定快捷键命令
+            CommandBindings.Add(new CommandBinding(SaveCommandBinding, SaveCommand_Click));
+            CommandBindings.Add(new CommandBinding(SaveAsCommandBinding, SaveAsCommand_Click));
+            CommandBindings.Add(new CommandBinding(UndoCommandBinding, UndoCommand_Click));
+            CommandBindings.Add(new CommandBinding(RedoCommandBinding, RedoCommand_Click));
 
             // 订阅窗口加载完成事件
             this.Loaded += MainWindow_Loaded;
@@ -152,10 +164,106 @@ namespace MainPage.Views
         /// </summary>
         private void OpenCommand_Click(object sender, RoutedEventArgs e)
         {
-            if (DataContext is MainWindowViewModel viewModel && viewModel.OpenCommand?.CanExecute(null) == true)
+            // 调用项目服务打开项目
+            var (projectType, filePath, projectData) = Services.ProjectService.OpenProject();
+            
+            if (projectType == null)
+                return; // 用户取消
+
+            // 根据项目类型创建对应页面
+            Type pageType = null;
+            string baseTitle = "";
+
+            switch (projectType)
             {
-                viewModel.OpenCommand.Execute(null);
+                case Models.ProjectType.MTFD:
+                    pageType = typeof(NewMTFDPage);
+                    baseTitle = "机床正向设计";
+                    break;
+                case Models.ProjectType.AIInference:
+                    pageType = typeof(NewAIPage);
+                    baseTitle = "AI推理";
+                    break;
+                case Models.ProjectType.Modeling:
+                    pageType = typeof(NewModelingPage);
+                    baseTitle = "结构建模";
+                    break;
+                case Models.ProjectType.CAE:
+                    pageType = typeof(NewCAEPage);
+                    baseTitle = "静动热仿真";
+                    break;
+                case Models.ProjectType.MBD:
+                    pageType = typeof(NewMBDPage);
+                    baseTitle = "多体动力学仿真";
+                    break;
+                case Models.ProjectType.Accuracy:
+                    pageType = typeof(NewAccuracyPage);
+                    baseTitle = "精度分配";
+                    break;
             }
+
+            if (pageType == null)
+                return;
+
+            // 创建标签页，使用文件名作为标题
+            string title = System.IO.Path.GetFileNameWithoutExtension(filePath);
+
+            var tabItem = new TabItem
+            {
+                Header = title,
+                Style = (Style)FindResource("CloseableTabItemStyle")
+            };
+
+            // 使用依赖注入创建页面实例
+            var page = App.ServiceProvider.GetService(pageType) as Page;
+
+            // 设置FilePath并加载数据
+            if (page is NewMTFDPage mtfd)
+            {
+                mtfd.FilePath = filePath;
+                Services.ProjectService.LoadProjectDataToPage(mtfd, projectData);
+            }
+            else if (page is NewAIPage ai)
+            {
+                ai.FilePath = filePath;
+                Services.ProjectService.LoadProjectDataToPage(ai, projectData);
+            }
+            else if (page is NewModelingPage modeling)
+            {
+                modeling.FilePath = filePath;
+                Services.ProjectService.LoadProjectDataToPage(modeling, projectData);
+            }
+            else if (page is NewCAEPage cae)
+            {
+                cae.FilePath = filePath;
+                Services.ProjectService.LoadProjectDataToPage(cae, projectData);
+            }
+            else if (page is NewMBDPage mbd)
+            {
+                mbd.FilePath = filePath;
+                Services.ProjectService.LoadProjectDataToPage(mbd, projectData);
+            }
+            else if (page is NewAccuracyPage acc)
+            {
+                acc.FilePath = filePath;
+                Services.ProjectService.LoadProjectDataToPage(acc, projectData);
+            }
+
+            // 用 Frame 承载 Page
+            var frame = new Frame
+            {
+                Content = page,
+                NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
+            };
+            tabItem.Content = frame;
+
+            // 添加到 TabControl
+            MainTabControl.Items.Add(tabItem);
+            MainTabControl.SelectedItem = tabItem;
+
+            // 隐藏首页并显示TabPanel
+            HideHomePage();
+            ShowTabPanel();
         }
 
         /// <summary>
@@ -163,9 +271,29 @@ namespace MainPage.Views
         /// </summary>
         private void SaveCommand_Click(object sender, RoutedEventArgs e)
         {
-            if (DataContext is MainWindowViewModel viewModel && viewModel.SaveCommand?.CanExecute(null) != false)
+            // 获取当前选中的TabItem
+            if (MainTabControl.SelectedItem is TabItem selectedTab)
             {
-                viewModel.SaveCommand?.Execute(null);
+                // 从Frame获取Page
+                if (selectedTab.Content is Frame frame && frame.Content is Page page)
+                {
+                    // 调用保存服务
+                    if (Services.ProjectService.SaveProject(page))
+                    {
+                        // 更新Tab标题（移除星号标记等）
+                        string filePath = GetPageFilePath(page);
+                        if (!string.IsNullOrEmpty(filePath))
+                        {
+                            selectedTab.Header = System.IO.Path.GetFileNameWithoutExtension(filePath);
+                        }
+
+                        // 刷新最近项目列表
+                        if (DataContext is MainWindowViewModel viewModel)
+                        {
+                            viewModel.RefreshRecentProjects();
+                        }
+                    }
+                }
             }
         }
 
@@ -174,10 +302,50 @@ namespace MainPage.Views
         /// </summary>
         private void SaveAsCommand_Click(object sender, RoutedEventArgs e)
         {
-            if (DataContext is MainWindowViewModel viewModel && viewModel.SaveAsCommand?.CanExecute(null) != false)
+            // 获取当前选中的TabItem
+            if (MainTabControl.SelectedItem is TabItem selectedTab)
             {
-                viewModel.SaveAsCommand?.Execute(null);
+                // 从Frame获取Page
+                if (selectedTab.Content is Frame frame && frame.Content is Page page)
+                {
+                    // 调用另存为服务
+                    if (Services.ProjectService.SaveAsProject(page))
+                    {
+                        // 更新Tab标题
+                        string filePath = GetPageFilePath(page);
+                        if (!string.IsNullOrEmpty(filePath))
+                        {
+                            selectedTab.Header = System.IO.Path.GetFileNameWithoutExtension(filePath);
+                        }
+
+                        // 刷新最近项目列表
+                        if (DataContext is MainWindowViewModel viewModel)
+                        {
+                            viewModel.RefreshRecentProjects();
+                        }
+                    }
+                }
             }
+        }
+
+        /// <summary>
+        /// 获取页面的FilePath属性
+        /// </summary>
+        private string GetPageFilePath(Page page)
+        {
+            if (page is NewMTFDPage mtfd)
+                return mtfd.FilePath;
+            else if (page is NewAIPage ai)
+                return ai.FilePath;
+            else if (page is NewModelingPage modeling)
+                return modeling.FilePath;
+            else if (page is NewCAEPage cae)
+                return cae.FilePath;
+            else if (page is NewMBDPage mbd)
+                return mbd.FilePath;
+            else if (page is NewAccuracyPage acc)
+                return acc.FilePath;
+            return null;
         }
 
         /// <summary>
@@ -419,10 +587,106 @@ namespace MainPage.Views
         {
             if (RecentProjectsList.SelectedItem is RecentProjectItem selectedProject)
             {
-                MessageBox.Show($"打开项目: {selectedProject.FileName}\n路径: {selectedProject.FilePath}", 
-                    "打开项目", MessageBoxButton.OK, MessageBoxImage.Information);
+                // 检查文件是否存在
+                if (!System.IO.File.Exists(selectedProject.FilePath))
+                {
+                    MessageBox.Show($"文件不存在: {selectedProject.FilePath}", "错误",
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                // 读取项目文件
+                try
+                {
+                    var json = System.IO.File.ReadAllText(selectedProject.FilePath, System.Text.Encoding.UTF8);
+                    var projectData = Newtonsoft.Json.JsonConvert.DeserializeObject<Models.ProjectData>(json);
+
+                    // 根据项目类型创建对应页面
+                    Type pageType = selectedProject.ProjectType switch
+                    {
+                        Models.ProjectType.MTFD => typeof(NewMTFDPage),
+                        Models.ProjectType.AIInference => typeof(NewAIPage),
+                        Models.ProjectType.Modeling => typeof(NewModelingPage),
+                        Models.ProjectType.CAE => typeof(NewCAEPage),
+                        Models.ProjectType.MBD => typeof(NewMBDPage),
+                        Models.ProjectType.Accuracy => typeof(NewAccuracyPage),
+                        _ => null
+                    };
+
+                    if (pageType == null) return;
+
+                    // 创建标签页
+                    string title = System.IO.Path.GetFileNameWithoutExtension(selectedProject.FilePath);
+                    var tabItem = new TabItem
+                    {
+                        Header = title,
+                        Style = (Style)FindResource("CloseableTabItemStyle")
+                    };
+
+                    // 创建页面实例并加载数据
+                    var page = App.ServiceProvider.GetService(pageType) as Page;
+                    if (page != null)
+                    {
+                        Services.ProjectService.LoadProjectDataToPage(page, projectData);
+                        
+                        // 设置FilePath
+                        if (page is NewMTFDPage mtfd) mtfd.FilePath = selectedProject.FilePath;
+                        else if (page is NewAIPage ai) ai.FilePath = selectedProject.FilePath;
+                        else if (page is NewModelingPage modeling) modeling.FilePath = selectedProject.FilePath;
+                        else if (page is NewCAEPage cae) cae.FilePath = selectedProject.FilePath;
+                        else if (page is NewMBDPage mbd) mbd.FilePath = selectedProject.FilePath;
+                        else if (page is NewAccuracyPage acc) acc.FilePath = selectedProject.FilePath;
+                    }
+
+                    var frame = new Frame
+                    {
+                        Content = page,
+                        NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden
+                    };
+                    tabItem.Content = frame;
+
+                    MainTabControl.Items.Add(tabItem);
+                    MainTabControl.SelectedItem = tabItem;
+                    HideHomePage();
+                    ShowTabPanel();
+
+                    // 更新最近项目列表
+                    Services.RecentProjectsService.AddRecentProject(selectedProject.FilePath, selectedProject.ProjectType);
+                    if (DataContext is MainWindowViewModel viewModel)
+                    {
+                        viewModel.RefreshRecentProjects();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"打开项目失败: {ex.Message}", "错误",
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 双击文件夹 - 切换到文件视图并筛选该文件夹
+        /// </summary>
+        private void RecentFoldersList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (RecentFoldersList.SelectedItem is Services.FolderItem selectedFolder)
+            {
+                // 切换到文件标签页
+                FileTabButton.IsChecked = true;
                 
-                // TODO: 实际打开项目文件的逻辑
+                // 筛选该文件夹下的项目
+                if (DataContext is MainWindowViewModel viewModel)
+                {
+                    var allProjects = Services.RecentProjectsService.LoadRecentProjects();
+                    var filteredProjects = allProjects.Where(p => p.FolderPath == selectedFolder.FolderPath).ToList();
+                    
+                    viewModel.RecentProjects.Clear();
+                    foreach (var project in filteredProjects)
+                    {
+                        viewModel.RecentProjects.Add(project);
+                    }
+                }
             }
         }
 
