@@ -10,29 +10,27 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
+// using System.Windows.Navigation; // 不再需要
 using System.Windows.Shapes;
+using System.Xml.Schema;
 using MainPage.ViewModels;
 namespace MainPage.Views
 {
-    /// Page1.xaml 的交互逻辑
-    public partial class InferencePage : Page
+    public partial class InferencePage : Window
     {
+        // xaml 中的构造函数
         public InferencePage()
         {
             InitializeComponent();
-        }
-        public InferencePage(InferenceViewModel viewModel) : this()
-        {
-            viewModel.CloseRequested += (s, e) =>
+            var viewModel = App.GetService<InferenceViewModel>();
+            if (viewModel != null)
             {
-                // Page 没有 Close 方法，需要通过 NavigationService 导航离开
-                if (NavigationService != null && NavigationService.CanGoBack)
+                viewModel.CloseRequested += (s, e) =>
                 {
-                    NavigationService.GoBack();
-                }
-            };
-            DataContext = viewModel;
+                    this.Close();
+                };
+                DataContext = viewModel;
+            }
         }
     }
 }

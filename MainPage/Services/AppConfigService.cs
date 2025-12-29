@@ -96,5 +96,22 @@ namespace MainPage.Services
                 collection.Add("未加载");
             }
         }
+        public void GetSubSectionValues(string section, string subSection, ObservableCollection<string> collection)
+        {
+            collection.Clear();
+            var sec = _configuration.GetSection(section).GetSection(subSection);
+            if (sec.Exists())
+            {
+                foreach (var item in sec.GetChildren())
+                {
+                    if (!string.IsNullOrEmpty(item.Value))
+                        collection.Add(item.Value);
+                }
+            }
+            else
+            {
+                collection.Add("未加载");
+            }
+        }
     }
 }

@@ -13,9 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace MainPage
 {
-    /// <summary>
-    /// App.xaml 的交互逻辑
-    /// </summary>
+
     public partial class App : Application
     {
         private IServiceProvider _serviceProvider;
@@ -25,11 +23,9 @@ namespace MainPage
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-
             var services = new ServiceCollection();
-            ConfigureServices(services);
+            ConfigureServices(services);// 配置依赖注入服务
             _serviceProvider = services.BuildServiceProvider();
-
             // 通过容器解析主窗口并显示
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
             mainWindow.Show();
@@ -91,9 +87,6 @@ namespace MainPage
             return ((App)Current)._serviceProvider?.GetService<T>();
         }
 
-        /// <summary>
-        /// 标签页关闭按钮点击事件（全局处理）
-        /// </summary>
         public void TabCloseButton_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button button && button.Tag is TabItem tabItem)
@@ -120,9 +113,6 @@ namespace MainPage
             }
         }
 
-        /// <summary>
-        /// 查找 TabItem 的父级 TabControl
-        /// </summary>
         private TabControl FindParentTabControl(TabItem tabItem)
         {
             var parent = tabItem.Parent;

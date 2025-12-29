@@ -33,7 +33,6 @@ namespace MainPage.Views
         // 构造函数
         public MainWindow()
         {
-            // 自动加载和初始化 XAML 文件里的界面控件。
             InitializeComponent();
 
             // 绑定快捷键命令
@@ -63,8 +62,7 @@ namespace MainPage.Views
         /// </summary>
         public void InitializeWindow()
         {
-            // 订阅 ViewModel 事件
-            if (this.DataContext is MainWindowViewModel viewModel)
+            if (DataContext is MainWindowViewModel viewModel)
             {
                 // 从 Model 读取并设置窗口尺寸
                 this.Width = viewModel.Model.WindowWidth;

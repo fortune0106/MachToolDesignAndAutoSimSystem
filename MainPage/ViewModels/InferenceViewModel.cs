@@ -1,5 +1,6 @@
 ﻿using MainPage.Models;
 using MainPage.Services;
+using Microsoft.Win32;
 using System;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -16,22 +17,37 @@ namespace MainPage.ViewModels
     {
         #region 私有字段
 
-        private readonly AppConfigService _configService;
-        private readonly DeepSeekApiService _deepSeekApi;
+        private readonly AppConfigService _configService;// 配置文件
+        private readonly DeepSeekApiService _deepSeekApi;// ai接口
 
-        private string _selectedPartType = string.Empty;
-        private string _selectedPartMaterial = string.Empty;
-        private string _selectedProcessMethod = string.Empty;
-        private int _modulus;
-        private int _teethCount;
-        private double _pressureAngle;
-        private double _cuttingDepth = 1.50;
-        private double _feedRate = 0.20;
-        private string _selectedPrecisionGrade = string.Empty;
-        private string _inferenceResult = string.Empty;
-        private bool _useDeepSeekApi = true;
-        private bool _isInferenceEnabled = true;
+        private string _selectedPartType = string.Empty; // 选中的零件类型
+        private string _selectedPartMaterial = string.Empty; // 选中的零件材质
+        private string _selectedProcessMethod = string.Empty;// 选中的加工方式
 
+        // 模数1-50
+        private int _modulus_max = 50;
+        private int _modulus_min = 1;
+
+        // 齿数
+        private int _teethCount_max = 17;
+        private int _teethCount_min = 10;
+
+        // 压力角
+        private double _pressureAngle_max = 20;
+        private double _pressureAngle_min = 15;
+
+        // 切削深度
+        private double _cuttingDepth_max = 3;
+        private double _cuttingDepth_min = 1.5;
+
+        // 进给量
+        private double _feedRate_max = 0.20; 
+        private double _feedRate_min = 0.10; 
+
+        private string _selectedPrecisionGrade = string.Empty; // 精度等级
+        private string _inferenceResult = string.Empty; // 推理结果文本
+        private bool _useDeepSeekApi = true; // 是否使用 DeepSeek API
+        private bool _isInferenceEnabled = true;// 推理按钮是否可用
         #endregion
 
         #region 构造函数
@@ -42,17 +58,18 @@ namespace MainPage.ViewModels
             _deepSeekApi = new DeepSeekApiService(_configService.ApiKey);
 
             // 初始化集合
-            PartTypes = new ObservableCollection<string>();
-            PartMaterials = new ObservableCollection<string>();
-            ProcessMethods = new ObservableCollection<string>();
-            PrecisionGrades = new ObservableCollection<string>();
+            PartTypes = new ObservableCollection<string>(); // 零件类型
+            PartMaterials = new ObservableCollection<string>(); // 零件材质
+            ProcessMethods = new ObservableCollection<string>(); // 加工方式
+            PrecisionGrades = new ObservableCollection<string>(); // 精度等级
 
             // 精度等级
-            DimensionToleranceGrades = new ObservableCollection<string>();
-            ShapePositionToleranceGrades = new ObservableCollection<string>();
+            DimensionToleranceGrades = new ObservableCollection<string>(); // 尺寸公差等级
+            ShapePositionToleranceGrades = new ObservableCollection<string>(); // 形位公差等级
+
             SurfaceRoughnessGrades = new ObservableCollection<string>();
-            ProcessAccuracyGrades = new ObservableCollection<string>();
-            GearSpecialGrades = new ObservableCollection<string>();
+            ProcessAccuracyGrades = new ObservableCollection<string>(); 
+            GearSpecialGrades = new ObservableCollection<string>(); 
 
             // 其他集合初始化
             InitializeCollections();
@@ -88,10 +105,11 @@ namespace MainPage.ViewModels
         public ObservableCollection<string> PartTypes { get; }
         public ObservableCollection<string> PartMaterials { get; }
         public ObservableCollection<string> ProcessMethods { get; }
+
         // 精度等级集合
+        public ObservableCollection<string> DimensionToleranceGrades { get; }// 尺寸公差等级
+        public ObservableCollection<string> ShapePositionToleranceGrades { get; }// 形位公差等级
         public ObservableCollection<string> PrecisionGrades { get; }
-        public ObservableCollection<string> DimensionToleranceGrades { get; }
-        public ObservableCollection<string> ShapePositionToleranceGrades { get; }
         public ObservableCollection<string> SurfaceRoughnessGrades { get; }
         public ObservableCollection<string> ProcessAccuracyGrades { get; }
         public ObservableCollection<string> GearSpecialGrades { get; }
@@ -120,39 +138,60 @@ namespace MainPage.ViewModels
             set => SetProperty(ref _selectedProcessMethod, value);
         }
 
-        /// 模数 0-100
-        public int Modulus
+        public int ModulusMax
         {
-            get => _modulus;
-            set => SetProperty(ref _modulus, Clamp(value, 0, 100));
+            get => _modulus_max;
+            set => SetProperty(ref _modulus_max, Clamp(value, 1, 50));
+        }
+        public int ModulusMin
+        {
+            get => _modulus_min;
+            set => SetProperty(ref _modulus_min, Clamp(value, 1, 50));
+        }
+        public int TeethCountMax
+        {
+            get => _teethCount_max;
+            set => SetProperty(ref _teethCount_max, Clamp(value, 10, 100));
         }
 
-        /// 齿数 0-100
-        public int TeethCount
+        public int TeethCountMin
         {
-            get => _teethCount;
-            set => SetProperty(ref _teethCount, Clamp(value, 0, 100));
+            get => _teethCount_min;
+            set => SetProperty(ref _teethCount_min, Clamp(value, 10, 100));
         }
 
-        /// 压力角 (度) 0-90
-        public double PressureAngle
+        public double PressureAngleMax
         {
-            get => _pressureAngle;
-            set => SetProperty(ref _pressureAngle, Clamp(value, 0, 90));
+            get => _pressureAngle_max;
+            set => SetProperty(ref _pressureAngle_max, Clamp(value, 0, 90));
         }
 
-        /// 切削深度 0.001-10.0 mm
-        public double CuttingDepth
+        public double PressureAngleMin
         {
-            get => _cuttingDepth;
-            set => SetProperty(ref _cuttingDepth, Clamp(value, 0.01, 10.0));
+            get => _pressureAngle_min;
+            set => SetProperty(ref _pressureAngle_min, Clamp(value, 0, 90));
+        }
+        public double CuttingDepthMax
+        {
+            get => _cuttingDepth_max;
+            set => SetProperty(ref _cuttingDepth_max, Clamp(value, 0.01, 10.0));
         }
 
-        /// 进给量 0.001-1.0 mm/r
-        public double FeedRate
+        public double CuttingDepthMin
         {
-            get => _feedRate;
-            set => SetProperty(ref _feedRate, Clamp(value, 0.01, 1.0));
+            get => _cuttingDepth_min;
+            set => SetProperty(ref _cuttingDepth_min, Clamp(value, 0.01, 10.0));
+        }
+        public double FeedRateMax
+        {
+            get => _feedRate_max;
+            set => SetProperty(ref _feedRate_max, Clamp(value, 0.01, 1.0));
+        }
+
+        public double FeedRateMin
+        {
+            get => _feedRate_min;
+            set => SetProperty(ref _feedRate_min, Clamp(value, 0.01, 1.0));
         }
 
         /// 选中的精度等级
@@ -225,32 +264,46 @@ namespace MainPage.ViewModels
             SelectedPrecisionGrade = PrecisionGrades.FirstOrDefault() ?? string.Empty;
 
             // 初始化其他精度等级集合
+            _configService.GetSubSectionValues("PRECISION_GRADE", "尺寸公差精度等级", DimensionToleranceGrades);
+            SelectedPartType = DimensionToleranceGrades.FirstOrDefault() ?? string.Empty;
 
+            _configService.GetSubSectionValues("PRECISION_GRADE", "形状和位置公差精度等级", ShapePositionToleranceGrades);
+            SelectedPartType = ShapePositionToleranceGrades.FirstOrDefault() ?? string.Empty;
         }
-        /// 开始推理
+        /// 开始推理 
+        /// 异步编程方法 async await
         private async Task StartInferenceAsync()
         {
-            // 构建基础结果
             var result = new StringBuilder();
-            result.AppendLine("=== 工艺参数推荐结果 ===\n");
+            result.AppendLine("=== 零件要求输入 ===\n");
             result.AppendLine($"零件类型: {SelectedPartType}");
             result.AppendLine($"零件材质: {SelectedPartMaterial}");
             result.AppendLine($"加工方式: {SelectedProcessMethod}");
-            result.AppendLine($"模数: {Modulus}");
-            result.AppendLine($"齿数: {TeethCount}");
-            result.AppendLine($"压力角: {PressureAngle}");
-            result.AppendLine($"切削深度: {CuttingDepth:F2} mm");
-            result.AppendLine($"进给量: {FeedRate:F2} mm/r");
+
+            result.AppendLine($"最大模数: {ModulusMax}");
+            result.AppendLine($"最小模数: {ModulusMin}");
+
+            result.AppendLine($"最大齿数: {TeethCountMax}");
+            result.AppendLine($"最小齿数: {TeethCountMin}");
+
+            result.AppendLine($"最大压力角: {PressureAngleMax}");
+            result.AppendLine($"最小压力角: {PressureAngleMin}");
+
+            result.AppendLine($"最大切削深度: {CuttingDepthMax:F2} mm");
+            result.AppendLine($"最小切削深度: {CuttingDepthMin:F2} mm");
+
+            result.AppendLine($"最大进给量: {FeedRateMax:F2} mm/r");
+            result.AppendLine($"最小进给量: {FeedRateMin:F2} mm/r");
+
             result.AppendLine($"精度等级: {SelectedPrecisionGrade}");
+
             if (UseDeepSeekApi)
             {
-                // 显示处理中提示
                 InferenceResult = result.ToString() + "\n正在进行推理，请稍候...";
                 IsInferenceEnabled = false;
+
                 try
                 {
-                    // 调用 DeepSeek API
-                    //var prompt = result.ToString() + $"生成对应的机床参数报告，需要推荐的参数包括{ }";
 
                     var prompt = result.ToString() + $"生成对应的机床参数报告，需要推荐的参数包括各种你能想到的";
                     var aiResponse = await _deepSeekApi.ChatCompletionAsync(
@@ -269,10 +322,13 @@ namespace MainPage.ViewModels
                 {
                     result.AppendLine($"\n\nAI调用失败: {ex.Message}");
                     result.AppendLine("请检查网络连接和API配置");
+
                 }
                 finally
                 {
                     IsInferenceEnabled = true;
+                    //Logger.Log("推理过程结束");  // 添加日志：结束
+
                 }
             }
 
@@ -280,6 +336,7 @@ namespace MainPage.ViewModels
         }
 
         /// 保存推理报告
+
         private void SaveReport()
         {
             if (string.IsNullOrWhiteSpace(InferenceResult))
@@ -290,37 +347,61 @@ namespace MainPage.ViewModels
 
             try
             {
-                // 确定保存路径
-                var savePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data", "reports");
-                if (!Directory.Exists(savePath))
+                // 创建保存文件对话框
+                var saveFileDialog = new SaveFileDialog
                 {
-                    Directory.CreateDirectory(savePath);
+                    Title = "保存推理报告",
+                    Filter = "文本文件 (*.txt)|*.txt|所有文件 (*.*)|*.*", // 文件类型过滤器
+                    FileName = "process_param_report.txt", // 默认文件名
+                    DefaultExt = ".txt", // 默认扩展名
+                    InitialDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data", "reports") // 默认目录（如果存在）
+                };
+
+                // 显示对话框
+                if (saveFileDialog.ShowDialog() == true) // 用户点击保存
+                {
+                    var filePath = saveFileDialog.FileName;
+
+                    // 确保目录存在
+                    var directory = Path.GetDirectoryName(filePath);
+                    if (!Directory.Exists(directory))
+                    {
+                        Directory.CreateDirectory(directory);
+                    }
+
+                    // 保存文件
+                    File.WriteAllText(filePath, InferenceResult, Encoding.UTF8);
+
+                    MessageBox.Show($"推理报告已保存到:\n{filePath}", "成功", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
-
-                var filePath = Path.Combine(savePath, "process_param_report.txt");
-
-                // 保存文件
-                File.WriteAllText(filePath, InferenceResult, Encoding.UTF8);
-
-                MessageBox.Show($"推理报告已保存到:\n{filePath}", "成功", MessageBoxButton.OK, MessageBoxImage.Information);
+                // 如果用户取消，不做任何操作
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"保存文件时出错: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
-
         /// 重置所有输入
         private void ResetInput()
         {
             SelectedPartType = PartTypes.FirstOrDefault() ?? string.Empty;
             SelectedPartMaterial = PartMaterials.FirstOrDefault() ?? string.Empty;
             SelectedProcessMethod = ProcessMethods.FirstOrDefault() ?? string.Empty;
-            Modulus = 0;
-            TeethCount = 0;
-            PressureAngle = 0;
-            CuttingDepth = 1.50;
-            FeedRate = 0.20;
+            ModulusMax = 1;
+            ModulusMin = 50;
+
+            TeethCountMax = 10;
+            TeethCountMin = 100;
+
+            PressureAngleMax = 0;
+            PressureAngleMin = 90;
+
+            CuttingDepthMax = 0.01;
+            CuttingDepthMin = 10;
+
+            FeedRateMax = 0.10;
+            FeedRateMin = 1;
+
             SelectedPrecisionGrade = PrecisionGrades.FirstOrDefault() ?? string.Empty;
             InferenceResult = string.Empty;
         }

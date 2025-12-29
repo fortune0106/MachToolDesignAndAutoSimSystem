@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MainPage.ViewModels;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,10 +22,13 @@ namespace MainPage.Views
     /// </summary>
     public partial class DataBasePage : Page
     {
-        public DataBasePage(DataBasePageViewModel viewModel)
+        public DataBasePage()
         {
             InitializeComponent();
-            this.DataContext = viewModel;
+        }
+        public DataBasePage(DataBasePageViewModel viewModel):this()
+        {
+            DataContext = viewModel;
         }
     }
 }

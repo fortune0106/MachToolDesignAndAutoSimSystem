@@ -97,6 +97,7 @@
     <Compile Include="Models\ProjectPageBase.cs" />
     <Compile Include="Models\RecentProjectItem.cs" />
     <Compile Include="Services\AppConfigService.cs" />
+    <Compile Include="Services\Logger.cs" />
     <Compile Include="Services\DeepSeekApiService.cs" />
     <Compile Include="Models\MainWindowModel.cs" />
     <Compile Include="Services\ProjectService.cs" />

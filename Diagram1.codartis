@@ -1,0 +1,27 @@
+﻿{
+  "Version": 3,
+  "AreNodeDescriptionsVisible": true,
+  "LeafNodes": [
+    {
+      "Id": 1,
+      "ZIndex": 0,
+      "Name": "MainWindow",
+      "Stereotype": "Class",
+      "ToolTip": "class MainPage.Views.MainWindow\r\nassembly: MainPage, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "-66,-31.65",
+      "MemberAreaSize": "132,0",
+      "IsPinned": false,
+      "Symbols": [
+        "{\"K\":\"NamedType\",\"N\":\"MainWindow\",\"C\":{\"K\":\"Namespace\",\"N\":\"Views\",\"C\":{\"K\":\"Namespace\",\"N\":\"MainPage\",\"C\":{\"K\":\"Assembly\",\"N\":\"MainPage\",\"V\":\"1.0.0.0\"}}}}"
+      ],
+      "FullName": "class MainPage.Views.MainWindow",
+      "Description": "MainWindow",
+      "IsDescriptionVisible": true,
+      "IsAbstract": false,
+      "IsStatic": false,
+      "Accessibility": "Public",
+      "Origin": "SourceCode",
+      "IsDisposable": false
+    }
+  ]
+}
