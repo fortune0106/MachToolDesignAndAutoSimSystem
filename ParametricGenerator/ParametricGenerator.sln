@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParametricGenerator", "ParametricGenerator.csproj", "{C261F066-101C-359C-46C3-66F7DF70A68D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C261F066-101C-359C-46C3-66F7DF70A68D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C261F066-101C-359C-46C3-66F7DF70A68D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C261F066-101C-359C-46C3-66F7DF70A68D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C261F066-101C-359C-46C3-66F7DF70A68D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {01473DE0-F2AB-4248-A8D8-D3F11F7ADEF4}
+	EndGlobalSection
+EndGlobal

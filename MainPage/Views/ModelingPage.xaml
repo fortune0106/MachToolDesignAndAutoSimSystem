@@ -33,14 +33,15 @@
         </Grid.RowDefinitions>
         
         <!-- 工具栏 -->
-        <ToolBar Grid.Row="0" Background="#EEEEEE">
+<ToolBar Grid.Row="0" Background="#EEEEEE">
             <RadioButton Content="变量编辑器" ToolTip="打开变量编辑器" 
                          Style="{StaticResource ToolBarToggleButtonStyle}" 
                          GroupName="ModelingTools"/>
             <Separator/>
-            <RadioButton Content="参数化生成组件" ToolTip="启动参数化生成" 
+            <RadioButton x:Name="btnParametricGenerator" Content="参数化生成组件" ToolTip="启动参数化生成" 
                          Style="{StaticResource ToolBarToggleButtonStyle}" 
-                         GroupName="ModelingTools"/>
+                         GroupName="ModelingTools"
+                         Command="{Binding ParametricGeneratorCommand}"/>
             <Separator/>
             <RadioButton x:Name="btnPartReplacement" Content="零件替换" ToolTip="打开零件替换工具"
                          Style="{StaticResource ToolBarToggleButtonStyle}" 
@@ -48,7 +49,109 @@
                          Command="{Binding PartReplacementCommand}"/>
         </ToolBar>
         
-        <!-- 主内容区 -->
+        <!-- 参数化生成内容区 -->
+        <Grid x:Name="gridParametricContent" Grid.Row="1" Margin="10" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="请选择机床规格和型号后，进行参数化生成机床模型" FontSize="14" FontWeight="Bold" Grid.Row="0" Foreground="#666666"/>
+
+            <!-- 上半部分：机床选择区域 -->
+            <GroupBox Grid.Row="1">
+                <GroupBox.Header>
+                    <TextBlock Text="1.选择机床型号与规格" FontSize="16" FontWeight="Bold" Foreground="#005A9E"/>
+                </GroupBox.Header>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100"></ColumnDefinition>
+                        <ColumnDefinition></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                    </Grid.RowDefinitions>
+                    <Grid.Resources>
+                        <Style x:Key="TextBlockStyle" TargetType="TextBlock">
+                            <Setter Property="VerticalAlignment" Value="Center" ></Setter>
+                            <Setter Property="Margin" Value="10,5,0,5"></Setter>
+                        </Style>
+                        <Style x:Key="ComboBoxStyle" TargetType="ComboBox">
+                            <Setter Property="VerticalAlignment" Value="Center"></Setter>
+                            <Setter Property="Margin" Value="0,5,10,5" ></Setter>
+                        </Style>
+                    </Grid.Resources>
+                    <TextBlock Text="机床型号：" Style="{StaticResource TextBlockStyle}"></TextBlock>
+                    <ComboBox Grid.Column="1" Style="{StaticResource ComboBoxStyle}" ItemsSource="{Binding ParametricMainViewModel.DatabaseInfos}" SelectedItem="{Binding ParametricMainViewModel.SelectedDatabaseInfo}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Type}"></TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Grid.Row="1" Text="规格：" Style="{StaticResource TextBlockStyle}"></TextBlock>
+                    <ComboBox Grid.Row="1" Grid.Column="1" Style="{StaticResource ComboBoxStyle}" ItemsSource="{Binding ParametricMainViewModel.SelectedDatabaseInfo.Specifications}" SelectedItem="{Binding ParametricMainViewModel.SelectedSpecification}" >
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}"></TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" >
+                        <Button Content="加载数据" Command="{Binding ParametricMainViewModel.CreateAssemblyCommand}" Margin="0,5,10,5"></Button>
+                        <Button Content="刷新" Command="{Binding ParametricMainViewModel.RefreshCommand}" Margin="0,5,10,5"></Button>
+                        <Button Content="数据库设置" Command="{Binding ParametricMainViewModel.SqlSettingCommand}" Width="80"  Margin="0,5,10,5"/>
+                    </StackPanel>
+                </Grid>
+            </GroupBox>
+
+            <!-- 下半部分：参数显示区域 -->
+            <GroupBox Grid.Row="2">
+                <GroupBox.Header>
+                    <TextBlock Text="2.参数信息" FontSize="16" FontWeight="Bold" Foreground="#005A9E"/>
+                </GroupBox.Header>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"></RowDefinition>
+                        <RowDefinition Height="*"></RowDefinition>
+                        <RowDefinition Height="Auto"></RowDefinition>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="5" Grid.Row="0">
+                        <TextBlock Text="服务器地址：" Width="80" VerticalAlignment="Center" FontWeight="Bold"></TextBlock>
+                        <TextBox Width="350" Text="{Binding ParametricMainViewModel.ParameterViewModel.ServerUrl}" VerticalAlignment="Center" Padding="5"></TextBox>
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding ParametricMainViewModel.ParameterViewModel.ParameterInfos, UpdateSourceTrigger=PropertyChanged}"
+                              AutoGenerateColumns="False" 
+                              CanUserSortColumns="False"
+                              CanUserReorderColumns="False" 
+                              CanUserAddRows="False"
+                              BorderBrush="#CCCCCC" 
+                              BorderThickness="1"
+                              Margin="5">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding ID}" IsReadOnly="True" Width="50"></DataGridTextColumn>
+                            <DataGridTextColumn Header="父项ID" Binding="{Binding ParentID}" IsReadOnly="True" Width="60"></DataGridTextColumn>
+                            <DataGridTextColumn Header="模型路径" Binding="{Binding OccurrencePath}" IsReadOnly="True" Width="200"></DataGridTextColumn>
+                            <DataGridTextColumn Header="变量名称" Binding="{Binding VariableModel.VariableName}" IsReadOnly="True" Width="150"></DataGridTextColumn>
+                            <DataGridTextColumn Header="变量值" Binding="{Binding VariableModel.VariableValue}" Width="100"></DataGridTextColumn>
+                            <DataGridTextColumn Header="修改结果" Binding="{Binding VariableModel.EditResult}" IsReadOnly="True" Width="*"></DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="5">
+                        <Button Content="▶️ 生成模型" Command="{Binding ParametricMainViewModel.ParameterViewModel.CreateParametricAssemblyCommand}" Style="{StaticResource ToolbarButtonStyle}" Background="#0078D4" Foreground="White" Padding="15,5" Margin="5,0"></Button>
+                    </StackPanel>
+                </Grid>
+            </GroupBox>
+        </Grid>
+        
+        <!-- 零件替换内容区 -->
         <Grid x:Name="gridReplacementContent" Grid.Row="1" Margin="10" Visibility="Collapsed">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>

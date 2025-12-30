@@ -9,10 +9,14 @@
         <ResourceDictionary>
             <!-- BoolToVisibility 转换器 -->
             <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+            <converters:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter" />
             
             <!-- Null转Visibility转换器 -->
             <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
             <converters:NullToVisibilityInvertedConverter x:Key="NullToVisibilityInvertedConverter" />
+            
+            <!-- 步骤颜色转换器 -->
+            <converters:StepColorConverter x:Key="StepColorConverter" />
 
             <!-- ========== 标题栏按钮样式 ========== -->
             

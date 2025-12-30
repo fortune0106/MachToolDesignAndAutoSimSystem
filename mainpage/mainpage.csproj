@@ -91,11 +91,14 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Converters\InverseBoolToVisibilityConverter.cs" />
     <Compile Include="Converters\NullToVisibilityConverter.cs" />
+    <Compile Include="Converters\StepColorConverter.cs" />
     <Compile Include="Models\InterefaceOptions.cs" />
     <Compile Include="Models\ProjectData.cs" />
     <Compile Include="Models\ProjectPageBase.cs" />
     <Compile Include="Models\RecentProjectItem.cs" />
+    <Compile Include="Models\SuggestionItem.cs" />
     <Compile Include="Services\AppConfigService.cs" />
     <Compile Include="Services\Logger.cs" />
     <Compile Include="Services\DeepSeekApiService.cs" />
@@ -103,10 +106,12 @@
     <Compile Include="Services\ProjectService.cs" />
     <Compile Include="Services\RecentProjectsService.cs" />
     <Compile Include="ViewModels\AccuracyAllocationPageViewModel.cs" />
+    <Compile Include="ViewModels\ConfigurationSuggestionDialogViewModel.cs" />
     <Compile Include="ViewModels\DataBasePageViewModel.cs" />
     <Compile Include="ViewModels\InferenceViewModel.cs" />
     <Compile Include="ViewModels\KnowledgeBasePageViewModel.cs" />
     <Compile Include="ViewModels\MainWindowViewModel.cs" />
+    <Compile Include="ViewModels\NewMTFDPageModelingViewModel.cs" />
     <Compile Include="ViewModels\NewMTFDPageViewModel.cs" />
     <Compile Include="ViewModels\NewAccuracyPageViewModel.cs" />
     <Compile Include="ViewModels\NewAIPageViewModel.cs" />
@@ -125,6 +130,9 @@
     <Compile Include="ViewModels\ViewModelBase.cs" />
     <Compile Include="Views\AccuracyAllocationPage.xaml.cs">
       <DependentUpon>AccuracyAllocationPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\ConfigurationSuggestionDialog.xaml.cs">
+      <DependentUpon>ConfigurationSuggestionDialog.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\InferencePage.xaml.cs">
       <DependentUpon>InferencePage.xaml</DependentUpon>
@@ -165,10 +173,17 @@
     <Compile Include="Views\NewModelingPage.xaml.cs">
       <DependentUpon>NewModelingPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\NewMTFDPageModelingControl.xaml.cs">
+      <DependentUpon>NewMTFDPageModelingControl.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\SimulationPage.xaml.cs">
       <DependentUpon>SimulationPage.xaml</DependentUpon>
     </Compile>
     <Page Include="Views\AccuracyAllocationPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\ConfigurationSuggestionDialog.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -224,6 +239,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Views\NewMTFDPageModelingControl.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="Views\SimulationPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -256,6 +275,8 @@
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
+    <None Include="temp\aiinf.ini" />
+    <None Include="temp\aiinf_modify.ini" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
@@ -291,6 +312,9 @@
     <Resource Include="Res\icons\gear.png" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="HelixToolkit.Wpf">
+      <Version>3.1.2</Version>
+    </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.0" />
@@ -312,9 +336,17 @@
     </BootstrapperPackage>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\ParametricGeneratorDll\ParametricGeneratorDll.csproj">
+      <Project>{b8d03e47-d032-4549-91b4-35721839cf76}</Project>
+      <Name>ParametricGeneratorDll</Name>
+    </ProjectReference>
     <ProjectReference Include="..\ReplacementOnly\ReplacementOnly.csproj">
       <Project>{a6c02d36-c021-4438-80a3-24610728be64}</Project>
       <Name>ReplacementOnly</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\SqlHelper\SqlHelper.csproj">
+      <Project>{2a730ad2-8847-4a4a-bef2-3439836ab361}</Project>
+      <Name>SqlHelper</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
@@ -346,6 +378,26 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Res\icons\model.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ParametricGeneratorDll\ParametricGeneratorDll.csproj">
+      <Project>{b8d03e47-d032-4549-91b4-35721839cf76}</Project>
+      <Name>ParametricGeneratorDll</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\ReplacementOnly\ReplacementOnly.csproj">
+      <Project>{a6c02d36-c021-4438-80a3-24610728be64}</Project>
+      <Name>ReplacementOnly</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\SqlHelper\SqlHelper.csproj">
+      <Project>{2a730ad2-8847-4a4a-bef2-3439836ab361}</Project>
+      <Name>SqlHelper</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\ParametricGenerator\SqlSetting.ini">
+      <Link>SqlSetting.ini</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

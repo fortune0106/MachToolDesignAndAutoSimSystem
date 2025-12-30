@@ -1,16 +1,12 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Input;
 
 namespace MainPage.ViewModels
 {
     public class RelayCommand : ICommand
     {
-        private readonly Action<object> _execute;// 怎么执行
-        private readonly Predicate<object> _canExecute;// 是否能执行
+        private readonly Action<object> _execute;
+        private readonly Predicate<object> _canExecute;
 
         public event EventHandler CanExecuteChanged
         {
@@ -24,9 +20,9 @@ namespace MainPage.ViewModels
             _canExecute = canExecute;
         }
 
-        public bool CanExecute(object parameter) => _canExecute == null ? true : _canExecute.Invoke(parameter);
+        public bool CanExecute(object parameter) => _canExecute?.Invoke(parameter) ?? true;
 
-        public void Execute(object parameter) => _execute.Invoke(parameter);
+        public void Execute(object parameter) => _execute(parameter);
     }
 
     /// <summary>
@@ -49,8 +45,8 @@ namespace MainPage.ViewModels
             _canExecute = canExecute;
         }
 
-        public bool CanExecute(object parameter) => _canExecute == null ? true : _canExecute.Invoke((T)parameter);
+        public bool CanExecute(object parameter) => _canExecute?.Invoke((T)parameter) ?? true;
 
-        public void Execute(object parameter) => _execute.Invoke((T)parameter);
+        public void Execute(object parameter) => _execute((T)parameter);
     }
 }

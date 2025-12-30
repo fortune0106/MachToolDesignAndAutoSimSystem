@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.IO;
 
 namespace MainPage.Models
 {
@@ -16,10 +17,8 @@ namespace MainPage.Models
             get => _filePath;
             set
             {
-                if (_filePath != value)
+                if (SetProperty(ref _filePath, value))
                 {
-                    _filePath = value;
-                    OnPropertyChanged();
                     OnPropertyChanged(nameof(HasFilePath));
                     OnPropertyChanged(nameof(DisplayName));
                 }
@@ -31,10 +30,8 @@ namespace MainPage.Models
             get => _projectName;
             set
             {
-                if (_projectName != value)
+                if (SetProperty(ref _projectName, value))
                 {
-                    _projectName = value;
-                    OnPropertyChanged();
                     OnPropertyChanged(nameof(DisplayName));
                 }
             }
@@ -45,10 +42,8 @@ namespace MainPage.Models
             get => _isDirty;
             set
             {
-                if (_isDirty != value)
+                if (SetProperty(ref _isDirty, value))
                 {
-                    _isDirty = value;
-                    OnPropertyChanged();
                     OnPropertyChanged(nameof(DisplayName));
                 }
             }
@@ -61,13 +56,23 @@ namespace MainPage.Models
             get
             {
                 var name = HasFilePath
-                    ? System.IO.Path.GetFileNameWithoutExtension(FilePath)
+                    ? Path.GetFileNameWithoutExtension(FilePath)
                     : ProjectName ?? "未命名项目";
                 return IsDirty ? $"{name}*" : name;
             }
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
+
+        protected bool SetProperty<T>(ref T storage, T value, [CallerMemberName] string propertyName = null)
+        {
+            if (Equals(storage, value))
+                return false;
+
+            storage = value;
+            OnPropertyChanged(propertyName);
+            return true;
+        }
 
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {

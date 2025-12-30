@@ -20,6 +20,8 @@ using System.Windows;
 using System.Windows.Forms;
 using MessageBox = System.Windows.MessageBox;
 
+//从数据库读取机床组件的参数，在界面上展示给用户修改，然后将修改后的参数发送给服务器进行模型生成
+
 namespace ParametricGenerator.ViewModels
 {
     class ParameterViewModel : ObservableObject

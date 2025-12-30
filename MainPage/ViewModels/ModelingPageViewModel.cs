@@ -13,8 +13,10 @@ namespace MainPage.ViewModels
     public class ModelingPageViewModel : ViewModelBase
     {
         private ReplacementOnly.ViewModels.ReplacementWindowViewModel _replacementViewModel;
+        private ParametricGeneratorDll.ViewModels.MainViewModel _parametricMainViewModel;
         
         public ICommand PartReplacementCommand { get; }
+        public ICommand ParametricGeneratorCommand { get; }
         
         public ReplacementOnly.ViewModels.ReplacementWindowViewModel ReplacementViewModel
         {
@@ -22,9 +24,16 @@ namespace MainPage.ViewModels
             set => SetProperty(ref _replacementViewModel, value);
         }
 
+        public ParametricGeneratorDll.ViewModels.MainViewModel ParametricMainViewModel
+        {
+            get => _parametricMainViewModel;
+            set => SetProperty(ref _parametricMainViewModel, value);
+        }
+
         public ModelingPageViewModel()
         {
             PartReplacementCommand = new RelayCommand(_ => OnPartReplacement());
+            ParametricGeneratorCommand = new RelayCommand(_ => OnParametricGenerator());
         }
 
         private void OnPartReplacement()
@@ -32,7 +41,14 @@ namespace MainPage.ViewModels
             // 触发显示零件替换内容的事件
             OnShowReplacementRequested?.Invoke(this, EventArgs.Empty);
         }
+
+        private void OnParametricGenerator()
+        {
+            // 触发显示参数化生成内容的事件
+            OnShowParametricGeneratorRequested?.Invoke(this, EventArgs.Empty);
+        }
         
         public event EventHandler OnShowReplacementRequested;
+        public event EventHandler OnShowParametricGeneratorRequested;
     }
 }

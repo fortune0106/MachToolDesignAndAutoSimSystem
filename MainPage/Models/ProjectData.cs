@@ -29,7 +29,13 @@ namespace MainPage.Models
     {
         public string MachineModel { get; set; }
         public string Description { get; set; }
-        // 添加更多MTFD特定字段
+        
+        // 8步骤流程数据
+        public int CurrentStep { get; set; } = 1;
+        public string UserRequirement { get; set; } // 步骤1：用户需求
+        public string DesignParametersJson { get; set; } // 步骤2：知识驱动生成的设计参数
+        public string ModelFilePath { get; set; } // 步骤3：结构建模生成的模型文件路径
+        public string BomData { get; set; } // BOM数据
     }
 
     // AI推理项目数据
