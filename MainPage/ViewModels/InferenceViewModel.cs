@@ -287,15 +287,15 @@ namespace MainPage.ViewModels
             result.AppendLine($"最小齿数: {TeethCountMin}");
 
             result.AppendLine($"最大压力角: {PressureAngleMax}");
-            result.AppendLine($"最小压力角: {PressureAngleMin}");
+            result.AppendLine(string.Format("最小压力角: {0}", PressureAngleMin));
 
-            result.AppendLine($"最大切削深度: {CuttingDepthMax:F2} mm");
-            result.AppendLine($"最小切削深度: {CuttingDepthMin:F2} mm");
+            result.AppendLine(string.Format("最大切削深度: {0:F2} mm", CuttingDepthMax));
+            result.AppendLine(string.Format("最小切削深度: {0:F2} mm", CuttingDepthMin));
 
-            result.AppendLine($"最大进给量: {FeedRateMax:F2} mm/r");
-            result.AppendLine($"最小进给量: {FeedRateMin:F2} mm/r");
+            result.AppendLine(string.Format("最大进给量: {0:F2} mm/r", FeedRateMax));
+            result.AppendLine(string.Format("最小进给量: {0:F2} mm/r", FeedRateMin));
 
-            result.AppendLine($"精度等级: {SelectedPrecisionGrade}");
+            result.AppendLine(string.Format("精度等级: {0}", SelectedPrecisionGrade));
 
             if (UseDeepSeekApi)
             {

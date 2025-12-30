@@ -13,7 +13,7 @@ namespace MainPage.Services
         private static readonly string LogDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "log");
 
         // 日志文件名（基于应用启动时的日期和时间）
-        private static readonly string LogFileName = $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.txt";
+        private static readonly string LogFileName = string.Format("{0:yyyy-MM-dd_HH-mm-ss}.txt", DateTime.Now);
 
         // 日志文件路径
         private static readonly string LogFilePath = Path.Combine(LogDirectory, LogFileName);
@@ -36,7 +36,7 @@ namespace MainPage.Services
         /// <param name="message">要记录的消息</param>
         public static void Log(string message)
         {
-            WriteToFile($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] INFO: {message}");
+            WriteToFile(string.Format("[{0:yyyy-MM-dd HH:mm:ss}] INFO: {1}", DateTime.Now, message));
         }
 
         /// <summary>
@@ -45,7 +45,7 @@ namespace MainPage.Services
         /// <param name="message">要记录的错误消息</param>
         public static void LogError(string message)
         {
-            WriteToFile($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] ERROR: {message}");
+            WriteToFile(string.Format("[{0:yyyy-MM-dd HH:mm:ss}] ERROR: {1}", DateTime.Now, message));
         }
 
         /// <summary>
