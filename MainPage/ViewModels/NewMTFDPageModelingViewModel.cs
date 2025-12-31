@@ -17,7 +17,6 @@ namespace MainPage.ViewModels
         // 常量定义
         private const int MAX_LOG_ENTRIES = 100;
         private const string LOG_TIME_FORMAT = "HH:mm:ss";
-        private const string CONFIG_JSON_PATH = @"E:\Desktop\CAD_modles\chooseresult.json";
 
         private readonly IDatabase _database;
         private string _selectedComponent;
@@ -160,12 +159,12 @@ namespace MainPage.ViewModels
         {
             try
             {
-                AddLog($"开始加载配置文件: {CONFIG_JSON_PATH}");
+                AddLog($"开始加载配置文件: {Configs.PathConfig.ChooseResultJson}");
 
                 // 检查文件是否存在
-                if (!File.Exists(CONFIG_JSON_PATH))
+                if (!File.Exists(Configs.PathConfig.ChooseResultJson))
                 {
-                    AddLog($"配置文件不存在: {CONFIG_JSON_PATH}");
+                    AddLog($"配置文件不存在: {Configs.PathConfig.ChooseResultJson}");
                     AddLog("请确保选型结果已保存到该路径");
                     return;
                 }
@@ -178,7 +177,7 @@ namespace MainPage.ViewModels
                 }
 
                 // 读取JSON配置
-                string jsonContent = File.ReadAllText(CONFIG_JSON_PATH);
+                string jsonContent = File.ReadAllText(Configs.PathConfig.ChooseResultJson);
                 AddLog($"读取到JSON内容: {jsonContent}");
 
                 var config = JsonConvert.DeserializeObject<MachineConfig>(jsonContent);

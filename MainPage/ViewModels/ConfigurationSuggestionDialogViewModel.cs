@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Linq;
 using System.Windows.Input;
 using MainPage.Models;
+using MainPage.Services;
 using Newtonsoft.Json;
 
 namespace MainPage.ViewModels
@@ -89,7 +91,31 @@ namespace MainPage.ViewModels
             // 保存剩余建议到JSON
             SaveRemainingToJson();
             
-            AutoReplaceRequested?.Invoke(this, EventArgs.Empty);
+            // 调用Service执行自动替换
+            var service = new AutoReplaceService();
+            string outputPath = service.Execute(out string errorMessage);
+
+            if (outputPath != null)
+            {
+                // 成功
+                System.Windows.MessageBox.Show(
+                    $"✅ 自动替换成功！\n模型已保存到:\n{outputPath}", 
+                    "成功", 
+                    System.Windows.MessageBoxButton.OK, 
+                    System.Windows.MessageBoxImage.Information);
+                
+                // 触发关闭事件
+                AutoReplaceRequested?.Invoke(this, EventArgs.Empty);
+            }
+            else
+            {
+                // 失败
+                System.Windows.MessageBox.Show(
+                    $"自动替换失败:\n{errorMessage}", 
+                    "错误", 
+                    System.Windows.MessageBoxButton.OK, 
+                    System.Windows.MessageBoxImage.Error);
+            }
         }
 
         private void ExecuteManualReplace(object parameter)
@@ -115,7 +141,7 @@ namespace MainPage.ViewModels
         /// </summary>
         private void SaveRemainingToJson()
         {
-            const string jsonPath = @"E:\Desktop\CAD_modles\ModifySuggestions_modify.json";
+            string jsonPath = Configs.PathConfig.ModifySuggestionsModifyJson;
             
             try
             {

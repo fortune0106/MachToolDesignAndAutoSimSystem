@@ -38,43 +38,6 @@ namespace MainPage.Views
             // 注入优化建议对话框打开方法
             viewModel.ShowOptimizationSuggestion = ShowConfigurationSuggestionDialog;
             
-            // 监听可见性变化，而不是 Loaded 事件
-            IsVisibleChanged += OnVisibilityChanged;
-        }
-
-        // 控件可见性变化时触发
-        private void OnVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
-        {
-            // 只有在第一次变为可见时才加载模型
-            if ((bool)e.NewValue && !hasLoadedModel)
-            {
-                hasLoadedModel = true;
-                LoadDefaultModel();
-            }
-        }
-
-        // 加载默认模型
-        private void LoadDefaultModel()
-        {
-            if (File.Exists(DEFAULT_MODEL_PATH))
-            {
-                try
-                {
-                    LoadModel(DEFAULT_MODEL_PATH);
-                    viewModel.AddLog($"自动加载模型: {Path.GetFileName(DEFAULT_MODEL_PATH)}");
-                    
-                    // 加载完成后弹出构型设计建议对话框
-                    ShowConfigurationSuggestionDialog();
-                }
-                catch (Exception ex)
-                {
-                    viewModel.AddLog($"自动加载模型失败: {ex.Message}");
-                }
-            }
-            else
-            {
-                viewModel.AddLog($"默认模型文件不存在: {DEFAULT_MODEL_PATH}");
-            }
         }
 
         // 显示构型设计建议对话框
@@ -112,17 +75,16 @@ namespace MainPage.Views
                 {
                     if (closedDialog.IsAutoReplace)
                     {
-                        // 自动替换逻辑
-                        viewModel.AddLog("用户选择：自动替换 - 双立柱➡️单立柱");
-                        MessageBox.Show("自动替换功能正在开发中...", "提示", 
-                            MessageBoxButton.OK, MessageBoxImage.Information);
+                        viewModel.AddLog("用户选择：自动替换，等待完成...");
                     }
                     else
                     {
                         // 手动替换逻辑
                         viewModel.AddLog("用户选择：手动替换 - 双立柱➡️单立柱");
-                        MessageBox.Show("手动替换功能正在开发中...", "提示", 
-                            MessageBoxButton.OK, MessageBoxImage.Information);
+                        
+                        // 打开手动替换窗口
+                        var manualReplaceService = new MainPage.Services.ManualReplacementService();
+                        manualReplaceService.OpenReplacementWindow();
                     }
                 }
             };
@@ -354,7 +316,7 @@ namespace MainPage.Views
         /// </summary>
         private List<Models.SuggestionItem> LoadSuggestionsFromJson()
         {
-            const string jsonPath = @"E:\Desktop\CAD_modles\ModifySuggestions.json";
+            string jsonPath = Configs.PathConfig.ModifySuggestionsJson;
 
             try
             {

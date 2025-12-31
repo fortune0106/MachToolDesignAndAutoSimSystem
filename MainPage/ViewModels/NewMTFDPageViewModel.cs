@@ -22,7 +22,7 @@ namespace MainPage.ViewModels
         private const int AI_INFERENCE_DELAY_MS = 3000;
         private const int TOTAL_STEPS = 8;
         private const int STEP_KNOWLEDGE_DRIVEN = 2;
-        private const string TEMP_FOLDER_NAME = "temp";
+        private const string TEMP_FOLDER_NAME = "data";
         private const string AI_INFERENCE_FILE = "aiinf.ini";
         private const string AI_INFERENCE_MODIFIED_FILE = "aiinf_modify.ini";
 
@@ -333,23 +333,8 @@ namespace MainPage.ViewModels
         // 获取temp文件夹路径
         private static string GetTempFolderPath()
         {
-            var baseDir = AppDomain.CurrentDomain.BaseDirectory;
-            
-            // 从 bin\x64\Debug\ 或 bin\Debug\ 向上查找项目根目录
-            // 通过查找包含 .csproj 文件的目录来确定项目根目录
-            var current = new DirectoryInfo(baseDir);
-            while (current != null)
-            {
-                // 检查是否存在 .csproj 文件
-                if (current.GetFiles("*.csproj").Length > 0)
-                {
-                    return Path.Combine(current.FullName, TEMP_FOLDER_NAME);
-                }
-                current = current.Parent;
-            }
-            
-            // 如果找不到项目根目录，回退到 baseDir
-            return Path.Combine(baseDir, TEMP_FOLDER_NAME);
+            // 使用统一的 data 目录（exe 所在目录的 data 文件夹）
+            return Configs.PathConfig.DataDirectory;
         }
 
         // 更新状态消息
