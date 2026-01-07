@@ -13,7 +13,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using MainPage.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace MainPage.Views
 {
@@ -25,6 +25,7 @@ namespace MainPage.Views
         public DataBasePage()
         {
             InitializeComponent();
+            DataContext = App.ServiceProvider.GetRequiredService<DataBasePageViewModel>();
         }
         public DataBasePage(DataBasePageViewModel viewModel):this()
         {

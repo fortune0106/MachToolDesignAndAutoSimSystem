@@ -10,6 +10,7 @@ using MainPage.Views;
 using MainPage.ViewModels;
 using MainPage.Services;
 using Microsoft.Extensions.DependencyInjection;
+using SqlHelper.Services;
 
 namespace MainPage
 {
@@ -40,6 +41,9 @@ namespace MainPage
                 var configService = provider.GetRequiredService<AppConfigService>();
                 return new DeepSeekApiService(configService.ApiKey);
             });
+            // 数据库服务（沿用 SqlHelper 的实现）
+            services.AddSingleton<ISqlSettingService, SqlSettingService>();
+            services.AddSingleton<IDatabase, MySqlDatabase>();
 
             // 注册 ViewModels
             services.AddTransient<MainWindowViewModel>();

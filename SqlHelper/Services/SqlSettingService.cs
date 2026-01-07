@@ -21,17 +21,42 @@ namespace SqlHelper.Services
             database = "";
             userName = "";
             password = "";
+                try
+                {
+                    string exeDir = AppDomain.CurrentDomain.BaseDirectory;
+                    string iniPath = Path.Combine(exeDir, "SqlSetting.ini");
+                    if (File.Exists(iniPath))
+                    {
+                        serverPath = ReadValue(iniPath, "Setting", "server");
+                        database = ReadValue(iniPath, "Setting", "database");
+                        port = ReadValue(iniPath, "Setting", "Port");
+                        userName = ReadValue(iniPath, "Setting", "userName");
+                        password = ReadValue(iniPath, "Setting", "password");
+                    }
+                }
+                catch
+                {
+
+                }
+        }
+        public void LoadSqlSettingFromIni(string IniDbName, out string database, out string serverPath, out string port, out string userName, out string password)
+        {
+            serverPath = "";
+            port = "";
+            userName = "";
+            password = "";
+            database = "";
             try
             {
                 string exeDir = AppDomain.CurrentDomain.BaseDirectory;
                 string iniPath = Path.Combine(exeDir, "SqlSetting.ini");
                 if (File.Exists(iniPath))
                 {
-                    serverPath = ReadValue(iniPath, "Setting", "server");
-                    database = ReadValue(iniPath, "Setting", "database");
-                    port = ReadValue(iniPath, "Setting", "Port");
-                    userName = ReadValue(iniPath, "Setting", "userName");
-                    password = ReadValue(iniPath, "Setting", "password");
+                    serverPath = ReadValue(iniPath, IniDbName, "server");
+                    port = ReadValue(iniPath, IniDbName, "Port");
+                    database = ReadValue(iniPath, IniDbName, "database");
+                    userName = ReadValue(iniPath, IniDbName, "userName");
+                    password = ReadValue(iniPath, IniDbName, "password");
                 }
             }
             catch

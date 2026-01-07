@@ -20,7 +20,6 @@ namespace MainPage.Views
 
         private void ViewModel_OnOpenInferencePageRequested(object sender, EventArgs e)
         {
-            // 直接从 DI 容器获取 InferencePage（现在是 Window）
             var inferenceWindow = App.GetService<InferencePage>();
             if (inferenceWindow != null)
             {
