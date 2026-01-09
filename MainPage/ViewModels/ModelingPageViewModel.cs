@@ -12,13 +12,13 @@ namespace MainPage.ViewModels
     /// </summary>
     public class ModelingPageViewModel : ViewModelBase
     {
-        private ReplacementOnly.ViewModels.ReplacementWindowViewModel _replacementViewModel;
+        private ReplacementOnly.ViewModels.MainViewModel _replacementViewModel;
         private ParametricGeneratorDll.ViewModels.MainViewModel _parametricMainViewModel;
         
         public ICommand PartReplacementCommand { get; }
         public ICommand ParametricGeneratorCommand { get; }
         
-        public ReplacementOnly.ViewModels.ReplacementWindowViewModel ReplacementViewModel
+        public ReplacementOnly.ViewModels.MainViewModel ReplacementViewModel
         {
             get => _replacementViewModel;
             set => SetProperty(ref _replacementViewModel, value);

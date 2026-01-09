@@ -42,6 +42,7 @@ namespace ParametricGeneratorDll.ViewModels
         /// 请求数据
         /// </summary>
         private RequestModel requestModel;
+
         /// <summary>
         /// 总装类型
         /// </summary>
@@ -242,6 +243,90 @@ namespace ParametricGeneratorDll.ViewModels
             }
             
             // 重新启用窗口
+            if (ownerWindow != null)
+            {
+                ownerWindow.IsEnabled = true;
+            }
+        }
+
+        /// <summary>
+        /// 替换装配：从 MTresultSend.json 读取数据并发送到服务器
+        /// </summary>
+        public async Task CreateReplaceAssembly(Window currentWindow, string jsonFilePath)
+        {
+            if (!File.Exists(jsonFilePath))
+            {
+                MessageBox.Show($"文件不存在: {jsonFilePath}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            _configSettingService.SaveServerPath(ServerUrl);
+            var loadingWindow = _serviceProvider.GetRequiredService<Views.LoadingWindow>();
+            
+            Window ownerWindow = currentWindow ?? System.Windows.Application.Current.MainWindow;
+            
+            if (ownerWindow != null)
+            {
+                ownerWindow.IsEnabled = false;
+                loadingWindow.Owner = ownerWindow;
+            }
+            loadingWindow.Show();
+
+            // 直接读取 JSON 文件内容
+            string jsonString = File.ReadAllText(jsonFilePath);
+
+            using (var client = new HttpClient())
+            {
+                try
+                {
+                    client.Timeout = TimeSpan.FromMinutes(5);
+                    var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
+                    HttpResponseMessage response = await client.PostAsync(ServerUrl, content);
+                    response.EnsureSuccessStatusCode();
+                    string result = await response.Content.ReadAsStringAsync();
+                    
+                    if (loadingWindow.IsLoaded)
+                        loadingWindow.Close();
+                    
+                    ResponseModel responseModel = null;
+                    try
+                    {
+                        responseModel = JsonConvert.DeserializeObject<ResponseModel>(result);
+                    }
+                    catch (JsonException jsonEx)
+                    {
+                        MessageBox.Show("返回数据解析失败：" + jsonEx.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                    
+                    if (responseModel?.Status == "success")
+                    {
+                        MessageBox.Show("替换成功");
+                    }
+                    else
+                    {
+                        MessageBox.Show($"替换失败：{responseModel?.Result ?? "未知错误"}", "错误", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    }
+                }
+                catch (TaskCanceledException ex)
+                {
+                    if (loadingWindow.IsLoaded)
+                        loadingWindow.Close();
+                    MessageBox.Show($"请求超时，请稍后重试。\n详细信息:{ex.Message}", "超时", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+                catch (HttpRequestException ex)
+                {
+                    if (loadingWindow.IsLoaded)
+                        loadingWindow.Close();
+                    MessageBox.Show($"无法连接到服务器，请检查网络或服务器是否启动。\n详细信息:{ex.Message}", "网络错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                catch (Exception ex)
+                {
+                    if (loadingWindow.IsLoaded)
+                        loadingWindow.Close();
+                    MessageBox.Show("请求过程中发生错误：" + ex.Message, "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            
             if (ownerWindow != null)
             {
                 ownerWindow.IsEnabled = true;

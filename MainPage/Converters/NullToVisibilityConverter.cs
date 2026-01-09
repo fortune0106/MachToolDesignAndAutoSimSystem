@@ -13,7 +13,9 @@ namespace MainPage.Converters
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return value != null ? Visibility.Visible : Visibility.Collapsed;
+            if (value == null) return Visibility.Collapsed;
+            if (value is string str && string.IsNullOrWhiteSpace(str)) return Visibility.Collapsed;
+            return Visibility.Visible;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

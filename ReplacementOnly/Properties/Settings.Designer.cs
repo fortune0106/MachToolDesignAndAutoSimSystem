@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace Replacement.Properties
+namespace ReplacementOnly.Properties
 {
 
 

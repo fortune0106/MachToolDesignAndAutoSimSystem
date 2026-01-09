@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -10,6 +11,7 @@ using MainPage.Configs;
 using DesignManager;
 using SolidEdgeFramework;
 using SolidEdgeAssembly;
+using MySqlConnector;
 
 // 别名解决命名空间冲突
 using IOPath = System.IO.Path;
@@ -22,16 +24,21 @@ namespace MainPage.Services
     /// </summary>
     public class AutoReplaceService
     {
+        public AutoReplaceService()
+        {
+        }
 
         /// <summary>
         /// 执行自动替换
         /// </summary>
         /// <param name="errorMessage">错误信息输出</param>
+        /// <param name="replaceCount">替换的零件数量</param>
+        /// <param name="skippedItems">跳过的替换项及原因</param>
+        /// <param name="asmFilePath">输出ASM文件完整路径</param>
         /// <returns>成功返回输出路径，失败返回null</returns>
-        public string Execute(out string errorMessage)
+        public string Execute(out string errorMessage, out int replaceCount, out List<string> skippedItems, out string asmFilePath)
         {
-            errorMessage = null;
-
+            errorMessage = null;            asmFilePath = null;
             try
             {
                 // 1. 读取SaveSetting.ini
@@ -39,6 +46,8 @@ namespace MainPage.Services
                 if (settings == null || !settings.ContainsKey("SavePath") || !settings.ContainsKey("StandardAssemblyPath"))
                 {
                     errorMessage = "SaveSetting.ini配置不完整";
+                    replaceCount = 0;
+                    skippedItems = new List<string>();
                     return null;
                 }
 
@@ -50,6 +59,8 @@ namespace MainPage.Services
                 if (chooseResult == null || !chooseResult.ContainsKey("AssemblyType") || !chooseResult.ContainsKey("Specification"))
                 {
                     errorMessage = "chooseresult.json数据不完整";
+                    replaceCount = 0;
+                    skippedItems = new List<string>();
                     return null;
                 }
 
@@ -63,6 +74,8 @@ namespace MainPage.Services
                 if (!Directory.Exists(modelFolderPath))
                 {
                     errorMessage = $"模型文件夹不存在: {folderName}";
+                    replaceCount = 0;
+                    skippedItems = new List<string>();
                     return null;
                 }
 
@@ -73,13 +86,44 @@ namespace MainPage.Services
                 if (asmFiles.Count == 0)
                 {
                     errorMessage = "未找到有效的ASM文件";
+                    replaceCount = 0;
+                    skippedItems = new List<string>();
                     return null;
                 }
 
-                string asmFilePath = asmFiles[0];
+                string sourceAsmPath = asmFiles[0];
 
-                // 4. 准备保存路径
-                string outputPath = IOPath.Combine(savePath, folderName);
+                // 4. 检查是否已有已保存的ASM文件
+                string resultAssemblyPath = null;
+                string outputPath = null;
+                bool useExistingSave = false;
+
+                if (File.Exists(PathConfig.MTResultJson))
+                {
+                    try
+                    {
+                        string mtJsonContent = File.ReadAllText(PathConfig.MTResultJson);
+                        var mtResult = JsonConvert.DeserializeObject<dynamic>(mtJsonContent);
+                        string savedAsmPath = mtResult?.SavePath?.ToString();
+
+                        if (!string.IsNullOrEmpty(savedAsmPath) && File.Exists(savedAsmPath))
+                        {
+                            resultAssemblyPath = savedAsmPath;
+                            outputPath = IOPath.GetDirectoryName(savedAsmPath);
+                            useExistingSave = true;
+                            Debug.WriteLine($"检测到已保存的ASM，直接使用: {savedAsmPath}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"读取MTresult.json失败: {ex.Message}");
+                    }
+                }
+
+                // 5. 如果没有已保存的ASM，执行标准流程（准备保存路径和导出模型）
+                if (!useExistingSave)
+                {
+                    outputPath = IOPath.Combine(savePath, folderName);
                 
                 if (Directory.Exists(outputPath))
                 {
@@ -119,11 +163,13 @@ namespace MainPage.Services
                 Directory.CreateDirectory(outputPath);
 
                 // 5. 调用打包函数导出模型
-                string resultAssemblyPath = ExportStandardAssemblyModel(asmFilePath, outputPath, out string exportError);
+                resultAssemblyPath = ExportStandardAssemblyModel(sourceAsmPath, outputPath, out string exportError);
                 
                 if (string.IsNullOrEmpty(resultAssemblyPath))
                 {
                     errorMessage = $"模型导出失败: {exportError}";
+                    replaceCount = 0;
+                    skippedItems = new List<string>();
                     return null;
                 }
 
@@ -154,17 +200,25 @@ namespace MainPage.Services
                 if (retryCount >= 10)
                 {
                     errorMessage = "文件被占用，无法进行替换操作";
+                    replaceCount = 0;
+                    skippedItems = new List<string>();
                     return null;
+                }
                 }
 
                 // 6. 应用替换建议
-                ApplyReplacements(resultAssemblyPath, standardAssemblyPath, outputPath);
+                int actualReplaceCount = ApplyReplacements(resultAssemblyPath, standardAssemblyPath, outputPath, out List<string> skipped);
+                replaceCount = actualReplaceCount;
+                skippedItems = skipped;
+                asmFilePath = resultAssemblyPath;
 
                 return outputPath;
             }
             catch (Exception ex)
             {
                 errorMessage = $"自动替换异常: {ex.Message}";
+                replaceCount = 0;
+                skippedItems = new List<string>();
                 return null;
             }
         }
@@ -172,20 +226,23 @@ namespace MainPage.Services
         /// <summary>
         /// 读取SaveSetting.ini配置文件
         /// </summary>
-        private Dictionary<string, string> LoadSaveSettingConfig()
+        /// <summary>
+        /// 读取INI或JSON配置文件
+        /// </summary>
+        private Dictionary<string, string> LoadConfig(string filePath, bool isJson = false)
         {
             try
             {
-                string configPath = PathConfig.SaveSettingFile;
-                if (!File.Exists(configPath))
+                if (!File.Exists(filePath)) return null;
+
+                if (isJson)
                 {
-                    return null;
+                    return JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(filePath));
                 }
 
+                // INI格式
                 var settings = new Dictionary<string, string>();
-                var lines = File.ReadAllLines(configPath);
-
-                foreach (var line in lines)
+                foreach (var line in File.ReadAllLines(filePath))
                 {
                     if (string.IsNullOrWhiteSpace(line) || line.StartsWith("[") || line.StartsWith(";"))
                         continue;
@@ -196,38 +253,18 @@ namespace MainPage.Services
                         settings[parts[0].Trim()] = parts[1].Trim();
                     }
                 }
-
                 return settings;
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"读取SaveSetting.ini失败: {ex.Message}");
+                Debug.WriteLine($"读取配置文件失败 {filePath}: {ex.Message}");
                 return null;
             }
         }
 
-        /// <summary>
-        /// 读取chooseresult.json文件
-        /// </summary>
-        private Dictionary<string, string> LoadChooseResult()
-        {
-            try
-            {
-                if (!File.Exists(PathConfig.ChooseResultJson))
-                {
-                    return null;
-                }
-
-                string jsonContent = File.ReadAllText(PathConfig.ChooseResultJson);
-                var result = JsonConvert.DeserializeObject<Dictionary<string, string>>(jsonContent);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"读取chooseresult.json失败: {ex.Message}");
-                return null;
-            }
-        }
+        private Dictionary<string, string> LoadSaveSettingConfig() => LoadConfig(PathConfig.SaveSettingFile);
+        
+        private Dictionary<string, string> LoadChooseResult() => LoadConfig(PathConfig.ChooseResultJson, true);
 
         /// <summary>
         /// 导出标准装配体模型（调用DesignManager）
@@ -302,23 +339,24 @@ namespace MainPage.Services
         /// <param name="resultAssemblyPath">导出的装配体路径</param>
         /// <param name="standardAssemblyPath">标准装配路径（从SaveSetting.ini读取）</param>
         /// <param name="outputPath">输出文件夹路径</param>
-        private void ApplyReplacements(string resultAssemblyPath, string standardAssemblyPath, string outputPath)
+        /// <param name="skippedItems">跳过的替换项及原因</param>
+        /// <returns>替换的零件数量</returns>
+        private int ApplyReplacements(string resultAssemblyPath, string standardAssemblyPath, string outputPath, out List<string> skippedItems)
         {
             SEApp seApp = null;
-            AssemblyDocument asmDoc = null;
-
+            AssemblyDocument asmDoc = null;            skippedItems = new List<string>();
             try
             {
                 if (!File.Exists(PathConfig.ModifySuggestionsModifyJson))
                 {
                     MessageBox.Show($"替换建议文件不存在: {PathConfig.ModifySuggestionsModifyJson}", "警告", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
+                    return 0;
                 }
 
                 if (!File.Exists(resultAssemblyPath))
                 {
                     MessageBox.Show($"装配体文件不存在: {resultAssemblyPath}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
+                    return 0;
                 }
 
                 string jsonContent = File.ReadAllText(PathConfig.ModifySuggestionsModifyJson);
@@ -327,15 +365,18 @@ namespace MainPage.Services
                 if (replacements == null || replacements.Count == 0)
                 {
                     MessageBox.Show("ModifySuggestions_modify.json 中没有替换建议", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
-                    return;
+                    return 0;
                 }
+
+                // 更新MTresult.json并保存ASM路径
+                UpdateMTResultJson(replacements, resultAssemblyPath);
 
                 // 构建零件库路径
                 string componentLibraryPath = IOPath.Combine(standardAssemblyPath, "Component_Library");
                 if (!Directory.Exists(componentLibraryPath))
                 {
                     MessageBox.Show($"零件库目录不存在: {componentLibraryPath}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
+                    return 0;
                 }
 
                 // 创建replace文件夹（如果已存在则沿用）
@@ -370,7 +411,9 @@ namespace MainPage.Services
 
                     if (!File.Exists(sourcePartPath))
                     {
-                        Debug.WriteLine($"零件库中未找到: {sourcePartPath}");
+                        string message = $"零件库中未找到: {newPartName}";
+                        Debug.WriteLine(message);
+                        skippedItems.Add(message);
                         continue;
                     }
 
@@ -392,7 +435,9 @@ namespace MainPage.Services
                         }
                         catch (Exception copyEx)
                         {
-                            Debug.WriteLine($"复制零件失败 {newPartName}: {copyEx.Message}");
+                            string message = $"复制零件失败: {newPartName} ({copyEx.Message})";
+                            Debug.WriteLine(message);
+                            skippedItems.Add(message);
                             continue;
                         }
                     }
@@ -412,12 +457,16 @@ namespace MainPage.Services
                         }
                         catch (Exception replaceEx)
                         {
-                            Debug.WriteLine($"替换失败 {oldPartName}: {replaceEx.Message}");
+                            string message = $"替换操作失败: {oldPartName} → {newPartName} ({replaceEx.Message})";
+                            Debug.WriteLine(message);
+                            skippedItems.Add(message);
                         }
                     }
                     else
                     {
-                        Debug.WriteLine($"未找到零件: {oldPartName}");
+                        string message = $"装配中未找到零件: {oldPartName}";
+                        Debug.WriteLine(message);
+                        skippedItems.Add(message);
                     }
                 }
 
@@ -425,16 +474,19 @@ namespace MainPage.Services
                 if (replaceCount > 0)
                 {
                     asmDoc.Save();
-                    MessageBox.Show($"替换成功！共替换了 {replaceCount} 个零件", "成功", MessageBoxButton.OK, MessageBoxImage.Information);
+                    Debug.WriteLine($"替换成功！共替换了 {replaceCount} 个零件");
+                    return replaceCount;
                 }
                 else
                 {
-                    MessageBox.Show("未找到需要替换的零件，请检查ModifySuggestions_modify.json文件", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    Debug.WriteLine("未找到需要替换的零件，请检查ModifySuggestions_modify.json文件");
+                    return 0;
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"应用替换建议时发生异常: {ex.Message}\n\n详细信息: {ex.StackTrace}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                return 0;
             }
             finally
             {
@@ -466,6 +518,8 @@ namespace MainPage.Services
                 GC.WaitForPendingFinalizers();
                 GC.Collect();
             }
+
+            return 0;
         }
 
         /// <summary>
@@ -573,6 +627,161 @@ namespace MainPage.Services
             }
 
             return null; // 没找到
+        }
+
+        /// <summary>
+        /// 更新MTresult.json中的替换零件信息
+        /// </summary>
+        /// <param name="replacements">替换清单（新零件名:旧零件名）</param>
+        /// <param name="asmPath">ASM文件完整路径（可选，用于更新SavePath字段）</param>
+        public static void UpdateMTResultJson(Dictionary<string, string> replacements, string asmPath = null)
+        {
+            try
+            {
+                if (!File.Exists(PathConfig.MTResultJson))
+                {
+                    Debug.WriteLine($"MTresult.json文件不存在: {PathConfig.MTResultJson}");
+                    return;
+                }
+
+                // 读取MTresult.json
+                string jsonContent = File.ReadAllText(PathConfig.MTResultJson);
+                var mtResult = JsonConvert.DeserializeObject<dynamic>(jsonContent);
+
+                if (mtResult?.Parts == null)
+                {
+                    Debug.WriteLine("MTresult.json格式错误或Parts为空");
+                    return;
+                }
+
+                // 转换为PartSelectionInfo列表
+                var parts = new List<ViewModels.PartSelectionInfo>();
+                foreach (var part in mtResult.Parts)
+                {
+                    parts.Add(new ViewModels.PartSelectionInfo
+                    {
+                        Id = part.Id != null ? (int)part.Id : 0,
+                        ParentId = part.ParentId != null ? (int?)part.ParentId : null,
+                        PartName = part.PartName?.ToString() ?? "",
+                        Path = part.Path?.ToString() ?? "",
+                        VariablesJson = part.VariablesJson?.ToString() ?? "[]",
+                        ParentName = part.ParentName?.ToString() ?? "",
+                        Replace = part.Replace != null ? (bool)part.Replace : false
+                    });
+                }
+
+                // 遍历替换清单
+                foreach (var replacement in replacements)
+                {
+                    string newPartFileName = replacement.Key;   // 新零件.par
+                    string oldPartFileName = replacement.Value; // 旧零件.par
+
+                    // 从数据库查询新零件信息
+                    var newPartInfo = QueryFunctionalComponent(newPartFileName);
+                    if (newPartInfo.Name == null)
+                    {
+                        Debug.WriteLine($"数据库中未找到新零件: {newPartFileName}");
+                        continue;
+                    }
+
+                    // 在MTresult中查找旧零件（通过PartName匹配）
+                    var oldPart = parts.FirstOrDefault(p => p.PartName.Equals(oldPartFileName, StringComparison.OrdinalIgnoreCase));
+                    if (oldPart == null)
+                    {
+                        Debug.WriteLine($"MTresult.json中未找到旧零件: {oldPartFileName}");
+                        continue;
+                    }
+
+                    // 保存旧零件名
+                    oldPart.OldPartName = oldPart.PartName;
+                    
+                    // 更新零件信息
+                    oldPart.PartName = newPartInfo.Name;
+                    oldPart.VariablesJson = newPartInfo.VariablesJson;
+                    
+                    // 更新Path：保留父目录，替换文件名
+                    if (!string.IsNullOrEmpty(oldPart.Path))
+                    {
+                        int lastSeparator = Math.Max(oldPart.Path.LastIndexOf('\\'), oldPart.Path.LastIndexOf('/'));
+                        if (lastSeparator >= 0)
+                        {
+                            string parentPath = oldPart.Path.Substring(0, lastSeparator + 1);
+                            oldPart.Path = parentPath + newPartInfo.Name;
+                        }
+                        else
+                        {
+                            oldPart.Path = newPartInfo.Name;
+                        }
+                    }
+                    else
+                    {
+                        oldPart.Path = newPartInfo.Name;
+                    }
+                    
+                    oldPart.Replace = true;
+
+                    Debug.WriteLine($"已更新MTresult.json: {oldPartFileName} → {newPartInfo.Name}, Path: {oldPart.Path}");
+                }
+
+                // 替换完成后，将所有零件的 VariablesJson 的值复制到 VariablesJson_modify
+                foreach (var part in parts)
+                {
+                    part.VariablesJson_modify = part.VariablesJson;
+                }
+
+                // 保存更新后的MTresult.json
+                var updatedData = new
+                {
+                    MachineToolName = mtResult.MachineToolName?.ToString() ?? "",
+                    Parameter2Info = mtResult.Parameter2Info?.ToString() ?? "",
+                    SavePath = asmPath ?? (mtResult.SavePath?.ToString() ?? ""),
+                    Parts = parts,
+                    SaveTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+                };
+
+                string updatedJson = JsonConvert.SerializeObject(updatedData, Formatting.Indented);
+                File.WriteAllText(PathConfig.MTResultJson, updatedJson);
+
+                Debug.WriteLine("MTresult.json更新成功");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"更新MTresult.json失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 从数据库FunctionalComponentLibrary表查询零件信息
+        /// </summary>
+        private static (string Name, string VariablesJson) QueryFunctionalComponent(string partFileName)
+        {
+            try
+            {
+                string sql = "SELECT name, variables FROM FunctionalComponentLibrary WHERE name = @partName LIMIT 1";
+
+                using (var conn = new MySqlConnection(SqlHelper.Services.DbConfig.ConnectionString))
+                using (var cmd = new MySqlCommand(sql, conn))
+                {
+                    conn.Open();
+                    cmd.Parameters.AddWithValue("@partName", partFileName);
+                    
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return (reader["name"]?.ToString() ?? "", reader["variables"]?.ToString() ?? "[]");
+                        }
+                    }
+                }
+
+                Debug.WriteLine($"数据库中未找到零件: {partFileName}");
+                return (null, null);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"查询FunctionalComponentLibrary失败: {ex.Message}");
+                return (null, null);
+            }
         }
     }
 }

@@ -46,5 +46,10 @@ namespace MainPage.Configs
         /// 优化建议修改后 JSON 文件路径
         /// </summary>
         public static readonly string ModifySuggestionsModifyJson = Path.Combine(DataDirectory, "ModifySuggestions_modify.json");
+
+        /// <summary>
+        /// 机床建模结果 JSON 文件路径
+        /// </summary>
+        public static readonly string MTResultJson = Path.Combine(DataDirectory, "MTresult.json");
     }
 }

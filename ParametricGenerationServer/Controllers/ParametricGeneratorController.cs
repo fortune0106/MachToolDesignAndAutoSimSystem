@@ -90,6 +90,42 @@ namespace ParametricGenerationServer.Controllers
           
         }
 
+        /// <summary>
+        /// 获取日志内容
+        /// </summary>
+        [HttpGet("logs")]
+        public IActionResult GetLogs([FromQuery] string requestId, [FromQuery] long offset = 0)
+        {
+            try
+            {
+                // 获取当前日期的日志文件
+                string logFileName = $"parametricGenerationServerLog{DateTime.Now:yyyyMMdd}.txt";
+                string logFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, logFileName);
+
+                if (!System.IO.File.Exists(logFilePath))
+                {
+                    return Ok(new { logs = "", offset = 0 });
+                }
+
+                // 读取日志文件从指定偏移量开始的内容
+                using (var fileStream = new FileStream(logFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                {
+                    fileStream.Seek(offset, SeekOrigin.Begin);
+                    using (var reader = new StreamReader(fileStream))
+                    {
+                        string newContent = reader.ReadToEnd();
+                        long newOffset = fileStream.Position;
+                        
+                        return Ok(new { logs = newContent, offset = newOffset });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"读取日志文件失败: {ex.Message}");
+                return Ok(new { logs = "", offset = offset });
+            }
+        }
       
     }
 }

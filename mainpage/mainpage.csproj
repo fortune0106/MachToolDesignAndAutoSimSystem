@@ -94,6 +94,7 @@
     <Compile Include="configs\PathConfig.cs" />
     <Compile Include="Converters\InverseBoolToVisibilityConverter.cs" />
     <Compile Include="Converters\NullToVisibilityConverter.cs" />
+    <Compile Include="Converters\ReplaceToColorConverter.cs" />
     <Compile Include="Converters\StepColorConverter.cs" />
     <Compile Include="Models\InterefaceOptions.cs" />
     <Compile Include="Models\ProjectData.cs" />
@@ -106,6 +107,8 @@
     <Compile Include="Services\DeepSeekApiService.cs" />
     <Compile Include="Models\MainWindowModel.cs" />
     <Compile Include="Services\ManualReplacementService.cs" />
+    <Compile Include="Services\MTresultConversionService.cs" />
+    <Compile Include="Services\MTresultService.cs" />
     <Compile Include="Services\ProjectService.cs" />
     <Compile Include="Services\RecentProjectsService.cs" />
     <Compile Include="ViewModels\AccuracyAllocationPageViewModel.cs" />
@@ -139,6 +142,9 @@
     </Compile>
     <Compile Include="Views\InferencePage.xaml.cs">
       <DependentUpon>InferencePage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\LoadingWindow.xaml.cs">
+      <DependentUpon>LoadingWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
@@ -182,6 +188,9 @@
     <Compile Include="Views\SimulationPage.xaml.cs">
       <DependentUpon>SimulationPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\SuccessWindow.xaml.cs">
+      <DependentUpon>SuccessWindow.xaml</DependentUpon>
+    </Compile>
     <Page Include="Views\AccuracyAllocationPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -191,6 +200,10 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Views\InferencePage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\LoadingWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -247,6 +260,10 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Views\SimulationPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\SuccessWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -386,26 +403,6 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Res\icons\model.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\ParametricGeneratorDll\ParametricGeneratorDll.csproj">
-      <Project>{b8d03e47-d032-4549-91b4-35721839cf76}</Project>
-      <Name>ParametricGeneratorDll</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\ReplacementOnly\ReplacementOnly.csproj">
-      <Project>{a6c02d36-c021-4438-80a3-24610728be64}</Project>
-      <Name>ReplacementOnly</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\SqlHelper\SqlHelper.csproj">
-      <Project>{2a730ad2-8847-4a4a-bef2-3439836ab361}</Project>
-      <Name>SqlHelper</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="..\ParametricGenerator\SqlSetting.ini">
-      <Link>SqlSetting.ini</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
   </ItemGroup>
   <ItemGroup>
     <COMReference Include="DesignManager">

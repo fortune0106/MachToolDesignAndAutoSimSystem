@@ -251,6 +251,9 @@ namespace SqlHelper.Services
                             if (!reader.IsDBNull(reader.GetOrdinal("Parent_ID")))
                                 row.ParentID = reader.GetInt64("Parent_ID");
 
+                            if (!reader.IsDBNull(reader.GetOrdinal("Path")))
+                                row.OccurrencePath = reader.GetString("Path");
+
                             if (!reader.IsDBNull(reader.GetOrdinal("Variables")))
                             {
                                 var Variables = JsonConvert.DeserializeObject<List<dynamic>>(reader.GetString("variables"));

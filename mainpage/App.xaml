@@ -17,6 +17,9 @@
             
             <!-- 步骤颜色转换器 -->
             <converters:StepColorConverter x:Key="StepColorConverter" />
+            
+            <!-- Replace转颜色转换器 -->
+            <converters:ReplaceToColorConverter x:Key="ReplaceToColorConverter" />
 
             <!-- ========== 标题栏按钮样式 ========== -->
             

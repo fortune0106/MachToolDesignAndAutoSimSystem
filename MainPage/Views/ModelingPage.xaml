@@ -5,6 +5,7 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:MainPage.Views"
       xmlns:replacement="clr-namespace:ReplacementOnly.ViewModels;assembly=ReplacementOnly"
+      xmlns:replacementViews="clr-namespace:ReplacementOnly.Views;assembly=ReplacementOnly"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="ModelingPage">
@@ -152,60 +153,9 @@
         </Grid>
         
         <!-- 零件替换内容区 -->
-        <Grid x:Name="gridReplacementContent" Grid.Row="1" Margin="10" Visibility="Collapsed">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-
-            <TextBlock Text="选择总装配体后，可通过结构树替换零件" FontSize="14" FontWeight="Bold" Grid.Row="0" Foreground="#666666"/>
-
-            <GroupBox Grid.Row="1">
-                <GroupBox.Header>
-                    <TextBlock Text="1. 选择文件" FontSize="16" FontWeight="Bold" Foreground="#005A9E"/>
-                </GroupBox.Header>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBox x:Name="txtAsmPath" IsReadOnly="True" Foreground="Gray" Padding="5"/>
-                    <Button Content="📂 选择总装" Grid.Column="1" Style="{StaticResource ToolbarButtonStyle}"/>
-                </Grid>
-            </GroupBox>
-
-            <GroupBox Grid.Row="2">
-                <GroupBox.Header>
-                    <TextBlock Text="2. 结构树" FontSize="16" FontWeight="Bold" Foreground="#005A9E"/>
-                </GroupBox.Header>
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <TextBlock x:Name="lblCount" Foreground="#666" Margin="0,0,0,5"/>
-
-                    <TreeView x:Name="treeViewStructure" Grid.Row="1" BorderBrush="#CCCCCC" BorderThickness="1" FontFamily="Consolas">
-                        <TreeView.ItemContainerStyle>
-                            <Style TargetType="TreeViewItem">
-                                <Setter Property="IsExpanded" Value="True"/>
-                            </Style>
-                        </TreeView.ItemContainerStyle>
-                    </TreeView>
-
-                    <StackPanel Orientation="Horizontal" Grid.Row="2" HorizontalAlignment="Right" Margin="0,10,0,0">
-                        <Button Content="🔄 替换" Style="{StaticResource ToolbarButtonStyle}"/>
-                        <Button Content="🔃 刷新树" Style="{StaticResource ToolbarButtonStyle}"/>
-                        <Button Content="💾 保存" Style="{StaticResource ToolbarButtonStyle}" Background="#0078D4" Foreground="White"/>
-                    </StackPanel>
-                </Grid>
-            </GroupBox>
-
-            <TextBlock x:Name="lblStatus" Grid.Row="3" Foreground="#666" Margin="0,10,0,0"/>
-        </Grid>
+        <replacementViews:ReplacementWindow x:Name="replacementControl" 
+                                             Grid.Row="1" 
+                                             Margin="0" 
+                                             Visibility="Collapsed"/>
     </Grid>
 </Page>

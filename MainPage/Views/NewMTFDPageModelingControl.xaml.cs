@@ -65,6 +65,23 @@ namespace MainPage.Views
                 {
                     vm.Suggestions.Add(item);
                 }
+                
+                // 监听自动替换完成事件
+                vm.AutoReplaceRequested += (s, args) =>
+                {
+                    viewModel.AddLog($"自动替换完成：共替换 {args.ReplaceCount} 个零件");
+                    
+                    if (args.SkippedItems != null && args.SkippedItems.Count > 0)
+                    {
+                        viewModel.AddLog($"跳过 {args.SkippedItems.Count} 条替换：");
+                        foreach (var item in args.SkippedItems)
+                        {
+                            viewModel.AddLog($"  - {item}");
+                        }
+                    }
+                    
+                    viewModel.AddLog($"模型已保存到：{args.AsmFilePath}");
+                };
             }
 
             // 监听对话框关闭事件
@@ -75,7 +92,8 @@ namespace MainPage.Views
                 {
                     if (closedDialog.IsAutoReplace)
                     {
-                        viewModel.AddLog("用户选择：自动替换，等待完成...");
+                        viewModel.AddLog("用户选择：自动替换");
+                        // FileWatcher会自动检测MTresult.json变化并刷新界面
                     }
                     else
                     {

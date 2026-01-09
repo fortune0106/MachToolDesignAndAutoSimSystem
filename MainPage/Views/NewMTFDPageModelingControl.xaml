@@ -4,9 +4,14 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:helix="http://helix-toolkit.org/wpf"
+             xmlns:converters="clr-namespace:MainPage.Converters"
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="1200"
              Background="#37474F">
+    <UserControl.Resources>
+        <converters:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="1*"/>
@@ -89,43 +94,69 @@
 
                             <!-- 模型数据库查找/选型 -->
                             <Grid Margin="0,5,0,10">
-                                <TextBlock Text="模型数据库查找/选型" FontSize="13" Foreground="#FFB74D" 
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <TextBlock Grid.Column="0" Text="模型数据库查找/选型" FontSize="13" Foreground="#FFB74D" 
                                            FontWeight="Bold" VerticalAlignment="Center"/>
-                                <Button Content="🔄 重新加载" 
-                                        HorizontalAlignment="Right" 
-                                        Background="#4CAF50" 
-                                        Foreground="White"
-                                        BorderThickness="0"
-                                        Padding="8,3"
-                                        FontSize="11"
-                                        Cursor="Hand"
-                                        Command="{Binding ReloadDataCommand}">
+                                
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="{Binding SizeModifyButtonText}" 
+                                            Command="{Binding SizeModifyCommand}"
+                                            Background="#4CAF50" Foreground="White" 
+                                            FontSize="12" FontWeight="Bold"
+                                            Padding="12,5" BorderThickness="0" 
+                                            Cursor="Hand" VerticalAlignment="Center" Margin="0,0,10,0">
                                     <Button.Style>
                                         <Style TargetType="Button">
-                                            <Setter Property="Background" Value="#4CAF50"/>
                                             <Setter Property="Template">
                                                 <Setter.Value>
                                                     <ControlTemplate TargetType="Button">
                                                         <Border Background="{TemplateBinding Background}" 
-                                                                CornerRadius="3" 
-                                                                Padding="{TemplateBinding Padding}">
-                                                            <ContentPresenter HorizontalAlignment="Center" 
-                                                                              VerticalAlignment="Center"/>
+                                                                CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                         </Border>
                                                     </ControlTemplate>
                                                 </Setter.Value>
                                             </Setter>
                                             <Style.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#45A049"/>
-                                                </Trigger>
-                                                <Trigger Property="IsPressed" Value="True">
-                                                    <Setter Property="Background" Value="#388E3C"/>
+                                                    <Setter Property="Background" Value="#66BB6A"/>
                                                 </Trigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Button.Style>
                                 </Button>
+                                    
+                                    <Button Content="发送服务器" 
+                                            Command="{Binding SendToServerCommand}"
+                                            Background="#2196F3" Foreground="White" 
+                                            FontSize="12" FontWeight="Bold"
+                                            Padding="12,5" BorderThickness="0" 
+                                            Cursor="Hand" VerticalAlignment="Center">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="{TemplateBinding Background}" 
+                                                                    CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="#42A5F5"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </StackPanel>
                             </Grid>
 
                             <!-- 零件列表 -->
@@ -135,9 +166,24 @@
                                         <Border Background="#34495E" CornerRadius="5" Padding="10" Margin="0,0,0,10">
                                             <StackPanel>
                                                 <TextBlock Text="{Binding PartName, StringFormat='零件: {0}'}" 
-                                                           FontSize="13" Foreground="#81C784" FontWeight="Bold" Margin="0,0,0,5"/>
+                                                           FontSize="13" 
+                                                           Foreground="{Binding Replace, Converter={StaticResource ReplaceToColorConverter}}" 
+                                                           FontWeight="Bold" Margin="0,0,0,5"/>
+                                                
+                                                <!-- 参数显示：可编辑或只读 -->
                                                 <TextBlock Text="{Binding Parameters, StringFormat='参数: [{0}]'}" 
-                                                           FontSize="13" Foreground="#E0E0E0" Margin="0,0,0,0"/>
+                                                           FontSize="13" Foreground="#E0E0E0" Margin="0,0,0,0"
+                                                           Visibility="{Binding DataContext.IsEditingSize, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+                                                
+                                                <TextBox Text="{Binding EditableParameters, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                                         FontSize="13" Foreground="#E0E0E0" Background="#2C3E50" 
+                                                         BorderBrush="#4CAF50" BorderThickness="1" Padding="5"
+                                                         Margin="0,0,0,0"
+                                                         Visibility="{Binding DataContext.IsEditingSize, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                                
+                                                <TextBlock Text="{Binding ParentName, StringFormat='父项: {0}'}" 
+                                                           FontSize="13" Foreground="#E0E0E0" Margin="0,5,0,0"
+                                                           Visibility="{Binding ParentName, Converter={StaticResource NullToVisibilityConverter}}"/>
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>

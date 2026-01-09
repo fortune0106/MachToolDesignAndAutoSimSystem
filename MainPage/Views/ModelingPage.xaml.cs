@@ -38,7 +38,7 @@ namespace MainPage.Views
         private void ViewModel_OnShowParametricGeneratorRequested(object sender, EventArgs e)
         {
             // 隐藏其他内容区域
-            gridReplacementContent.Visibility = Visibility.Collapsed;
+            replacementControl.Visibility = Visibility.Collapsed;
             
             // 显示参数化生成内容区域
             gridParametricContent.Visibility = Visibility.Visible;
@@ -77,51 +77,21 @@ namespace MainPage.Views
             // 隐藏其他内容区域
             gridParametricContent.Visibility = Visibility.Collapsed;
             
-            // 显示零件替换内容区域
-            gridReplacementContent.Visibility = Visibility.Visible;
+            // 显示零件替换控件
+            replacementControl.Visibility = Visibility.Visible;
             
-            // 创建 ReplacementWindowViewModel 并设置绑定
-            var replacementVM = new ReplacementOnly.ViewModels.ReplacementWindowViewModel();
-            replacementVM.SetTreeView(treeViewStructure);
-            
-            // 绑定数据
-            txtAsmPath.SetBinding(TextBox.TextProperty, new Binding("AsmPath") { Source = replacementVM });
-            lblCount.SetBinding(TextBlock.TextProperty, new Binding("CountText") { Source = replacementVM });
-            lblStatus.SetBinding(TextBlock.TextProperty, new Binding("StatusText") { Source = replacementVM });
-            
-            // 绑定命令
-            var pickButton = gridReplacementContent.FindName("btnPickAsm") as Button;
-            if (pickButton == null)
+            // 如果还没有设置 DataContext，创建 ViewModel
+            if (replacementControl.DataContext == null)
             {
-                // 查找按钮并绑定命令
-                foreach (var groupBox in FindVisualChildren<GroupBox>(gridReplacementContent))
-                {
-                    var button = FindVisualChildren<Button>(groupBox).FirstOrDefault(b => b.Content.ToString().Contains("选择总装"));
-                    if (button != null)
-                    {
-                        button.Command = replacementVM.PickAsmCommand;
-                        break;
-                    }
-                }
-            }
-            
-            // 绑定其他按钮命令
-            BindReplacementCommands(replacementVM);
-            
-            _viewModel.ReplacementViewModel = replacementVM;
-        }
-        
-        private void BindReplacementCommands(ReplacementOnly.ViewModels.ReplacementWindowViewModel vm)
-        {
-            foreach (var button in FindVisualChildren<Button>(gridReplacementContent))
-            {
-                var content = button.Content?.ToString();
-                if (content != null)
-                {
-                    if (content.Contains("替换")) button.Command = vm.ReplaceCommand;
-                    else if (content.Contains("刷新树")) button.Command = vm.RefreshTreeCommand;
-                    else if (content.Contains("保存")) button.Command = vm.SaveCommand;
-                }
+                var replacementVM = new ReplacementOnly.ViewModels.MainViewModel(
+                    new ReplacementOnly.Services.SolidEdgeService(
+                        new ReplacementOnly.Services.DesignManagerService(),
+                        new ReplacementOnly.Services.FileService()),
+                    new ReplacementOnly.Services.FileService(),
+                    new ReplacementOnly.Services.DesignManagerService());
+                
+                replacementControl.DataContext = replacementVM;
+                _viewModel.ReplacementViewModel = replacementVM;
             }
         }
         

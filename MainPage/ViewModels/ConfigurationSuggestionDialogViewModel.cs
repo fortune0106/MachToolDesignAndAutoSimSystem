@@ -11,6 +11,16 @@ using Newtonsoft.Json;
 namespace MainPage.ViewModels
 {
     /// <summary>
+    /// 自动替换事件参数
+    /// </summary>
+    public class AutoReplaceEventArgs : EventArgs
+    {
+        public string OutputPath { get; set; }
+        public string AsmFilePath { get; set; }
+        public int ReplaceCount { get; set; }
+        public List<string> SkippedItems { get; set; } = new List<string>();
+    }
+    /// <summary>
     /// 构型设计建议对话框 ViewModel
     /// </summary>
     public class ConfigurationSuggestionDialogViewModel : ViewModelBase
@@ -70,7 +80,7 @@ namespace MainPage.ViewModels
         /// <summary>
         /// 自动替换请求事件
         /// </summary>
-        public event EventHandler AutoReplaceRequested;
+        public event EventHandler<AutoReplaceEventArgs> AutoReplaceRequested;
 
         /// <summary>
         /// 手动替换请求事件
@@ -88,32 +98,66 @@ namespace MainPage.ViewModels
 
         private void ExecuteAutoReplace(object parameter)
         {
-            // 保存剩余建议到JSON
-            SaveRemainingToJson();
-            
-            // 调用Service执行自动替换
-            var service = new AutoReplaceService();
-            string outputPath = service.Execute(out string errorMessage);
+            // 显示加载窗口
+            var loadingWindow = new Views.LoadingWindow("正在自动替换中......");
+            loadingWindow.Show();
 
-            if (outputPath != null)
+            try
             {
-                // 成功
-                System.Windows.MessageBox.Show(
-                    $"✅ 自动替换成功！\n模型已保存到:\n{outputPath}", 
-                    "成功", 
-                    System.Windows.MessageBoxButton.OK, 
-                    System.Windows.MessageBoxImage.Information);
-                
-                // 触发关闭事件
-                AutoReplaceRequested?.Invoke(this, EventArgs.Empty);
+                // 保存剩余建议到JSON
+                SaveRemainingToJson();
+
+                // 调用Service执行自动替换
+                var service = new AutoReplaceService();
+                string outputPath = service.Execute(out string errorMessage, out int replaceCount, out List<string> skippedItems, out string asmFilePath);
+
+                // 关闭加载窗口
+                loadingWindow.Close();
+
+                // 激活主窗口，防止窗口跑到后面
+                System.Windows.Application.Current.MainWindow?.Activate();
+
+                if (outputPath != null)
+                {
+                    // 成功 - 触发事件并传递替换信息
+                    var eventArgs = new AutoReplaceEventArgs
+                    {
+                        OutputPath = outputPath,
+                        AsmFilePath = asmFilePath,
+                        ReplaceCount = replaceCount,
+                        SkippedItems = skippedItems ?? new List<string>()
+                    };
+                    AutoReplaceRequested?.Invoke(this, eventArgs);
+                    
+                    // 显示成功窗口
+                    var successWindow = new Views.SuccessWindow
+                    {
+                        Owner = System.Windows.Application.Current.MainWindow
+                    };
+                    successWindow.ShowDialog();
+                }
+                else
+                {
+                    // 失败
+                    System.Windows.MessageBox.Show(
+                        $"自动替换失败:\n{errorMessage}",
+                        "错误",
+                        System.Windows.MessageBoxButton.OK,
+                        System.Windows.MessageBoxImage.Error);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                // 失败
+                // 确保加载窗口关闭
+                loadingWindow.Close();
+                
+                // 激活主窗口
+                System.Windows.Application.Current.MainWindow?.Activate();
+                
                 System.Windows.MessageBox.Show(
-                    $"自动替换失败:\n{errorMessage}", 
-                    "错误", 
-                    System.Windows.MessageBoxButton.OK, 
+                    $"自动替换异常:\n{ex.Message}",
+                    "错误",
+                    System.Windows.MessageBoxButton.OK,
                     System.Windows.MessageBoxImage.Error);
             }
         }

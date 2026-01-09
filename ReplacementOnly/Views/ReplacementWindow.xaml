@@ -1,17 +1,20 @@
-<Window x:Class="ReplacementOnly.Views.ReplacementWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="clr-namespace:ReplacementOnly.ViewModels"
-        Title="Solid Edge Assembly Manager" Height="700" Width="950"
-        FontFamily="Segoe UI" FontSize="14" Background="#F9F9F9">
+﻿<UserControl x:Class="ReplacementOnly.Views.ReplacementWindow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ReplacementOnly.ViewModels"
+             xmlns:models="clr-namespace:ReplacementOnly.Models"
+             FontFamily="Microsoft YaHei UI"
+             FontSize="12"
+             Background="#F9F9F9">
 
-    <Window.Resources>
+    <UserControl.Resources>
         <Style TargetType="GroupBox">
             <Setter Property="Margin" Value="0,15,0,0"/>
             <Setter Property="Padding" Value="10"/>
             <Setter Property="BorderBrush" Value="#DCDCDC"/>
             <Setter Property="Background" Value="White"/>
             <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="16"/>
             <Setter Property="Foreground" Value="#005A9E"/>
         </Style>
         <Style TargetType="Button">
@@ -20,13 +23,16 @@
             <Setter Property="Background" Value="White"/>
             <Setter Property="BorderBrush" Value="#CCCCCC"/>
         </Style>
-    </Window.Resources>
+        
+        <HierarchicalDataTemplate DataType="{x:Type models:AssemblyTreeNode}" ItemsSource="{Binding Children}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding Icon}" Margin="0,0,5,0"/>
+                <TextBlock Text="{Binding DisplayName}" ToolTip="{Binding FilePath}"/>
+            </StackPanel>
+        </HierarchicalDataTemplate>
+    </UserControl.Resources>
 
-    <Window.DataContext>
-        <local:ReplacementWindowViewModel/>
-    </Window.DataContext>
-
-    <Grid Margin="20">
+    <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -34,26 +40,36 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="选择总装配体后，可通过结构树替换零件" FontSize="14" FontWeight="Bold" Grid.Row="0" Foreground="#666666"/>
+        <TextBlock Text="请选择总装asm和保存路径后，手动实现替换" FontSize="14" FontWeight="Bold" Foreground="Gray" Grid.Row="0" VerticalAlignment="Center"/>
+        
+        <GroupBox Header="1. 选择总装" Grid.Row="1">
+            <StackPanel>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding AssemblyPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                             IsReadOnly="True" Padding="5" Foreground="Gray" FontSize="14"/>
+                    <Button Content="📂 选择总装" Grid.Column="1" Command="{Binding SelectAssemblyCommand}"/>
+                </Grid>
 
-        <GroupBox Grid.Row="1">
-            <GroupBox.Header>
-                <TextBlock Text="1. 选择文件" FontSize="16" FontWeight="Bold" Foreground="#005A9E"/>
-            </GroupBox.Header>
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <TextBox Name="txtAsmPath" IsReadOnly="True" Text="{Binding AsmPath}" Foreground="Gray" Padding="5"/>
-                <Button Content="📂 选择总装" Grid.Column="1" Command="{Binding PickAsmCommand}"/>
-            </Grid>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox Text="{Binding TargetPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Padding="5" Foreground="Gray" FontSize="14"/>
+                    <Button Content="..." Grid.Column="1" Width="40" Command="{Binding SelectTargetPathCommand}"/>
+                    <Button Content="🚀 执行载入" Grid.Column="2" Command="{Binding LoadAssemblyCommand}" 
+                            Background="#0078D4" Foreground="White"/>
+                </Grid>
+            </StackPanel>
         </GroupBox>
 
-        <GroupBox Grid.Row="2">
-            <GroupBox.Header>
-                <TextBlock Text="2. 结构树" FontSize="16" FontWeight="Bold" Foreground="#005A9E"/>
-            </GroupBox.Header>
+        <GroupBox Header="2. 零部件结构树" Grid.Row="2">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -61,9 +77,11 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Name="lblCount" Text="{Binding CountText}" Foreground="#666" Margin="0,0,0,5"/>
+                <TextBlock Text="{Binding TreeStatistics}" Foreground="#666" Margin="0,0,0,5"/>
 
-                <TreeView Name="treeViewStructure" Grid.Row="1" BorderBrush="#CCCCCC" BorderThickness="1" FontFamily="Consolas">
+                <TreeView ItemsSource="{Binding AssemblyTree}" 
+                          SelectedItemChanged="TreeView_SelectedItemChanged"
+                          Grid.Row="1" BorderBrush="#CCCCCC" BorderThickness="1" FontFamily="Consolas">
                     <TreeView.ItemContainerStyle>
                         <Style TargetType="TreeViewItem">
                             <Setter Property="IsExpanded" Value="True"/>
@@ -72,13 +90,15 @@
                 </TreeView>
 
                 <StackPanel Orientation="Horizontal" Grid.Row="2" HorizontalAlignment="Right" Margin="0,10,0,0">
-                    <Button Content="🔄 替换" Command="{Binding ReplaceCommand}"/>
+                    <Button Content="🔄 替换" Command="{Binding ReplaceOccurrenceCommand}"/>
                     <Button Content="🔃 刷新树" Command="{Binding RefreshTreeCommand}"/>
-                    <Button Content="💾 保存" Command="{Binding SaveCommand}" Background="#0078D4" Foreground="White"/>
+                    <Button Content="💾 保存" Command="{Binding SaveCommand}" 
+                            Background="#0078D4" Foreground="White"/>
+                    
                 </StackPanel>
             </Grid>
         </GroupBox>
 
-        <TextBlock Name="lblStatus" Text="{Binding StatusText}" Grid.Row="3" Foreground="#666" Margin="0,10,0,0"/>
+        <TextBlock Text="{Binding StatusMessage}" Grid.Row="3" Foreground="#666" Margin="0,10,0,0"/>
     </Grid>
-</Window>
+</UserControl>

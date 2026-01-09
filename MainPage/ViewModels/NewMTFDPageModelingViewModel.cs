@@ -9,6 +9,7 @@ using System.Windows.Media.Media3D;
 using Newtonsoft.Json;
 using SqlHelper.Models;
 using SqlHelper.Services;
+using MainPage.Services;
 
 namespace MainPage.ViewModels
 {
@@ -18,15 +19,31 @@ namespace MainPage.ViewModels
         private const int MAX_LOG_ENTRIES = 100;
         private const string LOG_TIME_FORMAT = "HH:mm:ss";
 
-        private readonly IDatabase _database;
+        private readonly MTresultService _mtresultService;
         private string _selectedComponent;
         private ObservableCollection<string> _modificationLogs;
         private string _machineToolName = "机床A";
         private string _parameter2Info = "参数2: 待定";
         private ObservableCollection<PartSelectionInfo> _partSelections;
+        private FileSystemWatcher _fileWatcher;
+        private bool _isEditingSize = false;
+        private string _sizeModifyButtonText = "尺寸修改";
 
         // 优化建议对话框打开委托（由 View 层注入）
         public Action ShowOptimizationSuggestion { get; set; }
+
+        // 尺寸修改相关属性
+        public bool IsEditingSize
+        {
+            get => _isEditingSize;
+            set => SetProperty(ref _isEditingSize, value);
+        }
+
+        public string SizeModifyButtonText
+        {
+            get => _sizeModifyButtonText;
+            set => SetProperty(ref _sizeModifyButtonText, value);
+        }
 
         public NewMTFDPageModelingViewModel() : this(null)
         {
@@ -34,7 +51,7 @@ namespace MainPage.ViewModels
 
         public NewMTFDPageModelingViewModel(IDatabase database)
         {
-            _database = database;
+            _mtresultService = new MTresultService(database, AddLog);
 
             // 初始化修改日志
             ModificationLogs = new ObservableCollection<string>
@@ -47,10 +64,102 @@ namespace MainPage.ViewModels
 
             // 初始化命令
             OpenOptimizationSuggestionCommand = new RelayCommand(ExecuteOpenOptimizationSuggestion);
-            ReloadDataCommand = new RelayCommand(ExecuteReloadData);
+            SizeModifyCommand = new RelayCommand(ExecuteSizeModify);
+            SendToServerCommand = new RelayCommand(async _ => await Services.MTresultConversionService.SendToServerAsync());
 
-            // 从JSON加载配置并查询数据库
-            LoadMachineConfigurationFromJson();
+            // 初次加载：从数据库查询生成MTresult.json
+            _mtresultService.InitializeFromDatabase();
+            
+            // 启动文件监控，文件变化自动刷新显示
+            StartFileWatcher();
+            
+            // 初次加载显示数据
+            LoadFromLocalJson();
+        }
+
+        /// <summary>
+        /// 启动MTresult.json文件监控
+        /// </summary>
+        private void StartFileWatcher()
+        {
+            try
+            {
+                string mtResultPath = Configs.PathConfig.MTResultJson;
+                string directory = Path.GetDirectoryName(mtResultPath);
+                string fileName = Path.GetFileName(mtResultPath);
+
+                if (!Directory.Exists(directory))
+                {
+                    Directory.CreateDirectory(directory);
+                }
+
+                _fileWatcher = new FileSystemWatcher(directory, fileName)
+                {
+                    NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size
+                };
+
+                _fileWatcher.Changed += OnMTResultJsonChanged;
+                _fileWatcher.EnableRaisingEvents = true;
+
+                AddLog("已启动MTresult.json文件监控");
+            }
+            catch (Exception ex)
+            {
+                AddLog($"启动文件监控失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// MTresult.json文件变化时自动刷新
+        /// </summary>
+        private void OnMTResultJsonChanged(object sender, FileSystemEventArgs e)
+        {
+            // 延迟一点，确保文件写入完成
+            System.Threading.Thread.Sleep(100);
+            
+            // 切换到UI线程更新
+            Application.Current?.Dispatcher.Invoke(() =>
+            {
+                AddLog("检测到MTresult.json更新，自动刷新界面...");
+                LoadFromLocalJson();
+                
+                // 自动转换为MTresultSend.json
+                Services.MTresultConversionService.ConvertToSendFormat();
+                AddLog("已自动生成 MTresultSend.json");
+            });
+        }
+
+        /// <summary>
+        /// 从MTresult.json加载并显示数据
+        /// </summary>
+        private void LoadFromLocalJson()
+        {
+            try
+            {
+                var result = _mtresultService.LoadFromLocalJson();
+                
+                MachineToolName = result.machineToolName ?? "机床A";
+                Parameter2Info = result.parameter2Info ?? "参数2: 待定";
+                
+                // 界面只显示有参数的数据
+                if (result.partSelections != null)
+                {
+                    var filteredParts = new ObservableCollection<PartSelectionInfo>(
+                        result.partSelections.Where(p => !string.IsNullOrWhiteSpace(p.Parameters)));
+                    PartSelections = filteredParts;
+                    AddLog($"已加载 {filteredParts.Count} 个零件");
+                }
+                else
+                {
+                    PartSelections = new ObservableCollection<PartSelectionInfo>();
+                    AddLog("未找到零件数据");
+                }
+            }
+            catch (Exception ex)
+            {
+                AddLog($"加载数据失败: {ex.Message}");
+                PartSelections = new ObservableCollection<PartSelectionInfo>();
+            }
         }
 
         // 初始化零件选型数据
@@ -61,16 +170,12 @@ namespace MainPage.ViewModels
                 new PartSelectionInfo
                 {
                     PartName = "双立柱",
-                    Parameters = "参数1:100，参数2:200",
-                    Model = "静压导轨",
-                    ModelParameters = "参数1:100，参数2:200"
+                    VariablesJson = "[{\"DisplayName\":\"参数1\",\"Value\":\"100\"},{\"DisplayName\":\"参数2\",\"Value\":\"200\"}]"
                 },
                 new PartSelectionInfo
                 {
                     PartName = "主轴箱",
-                    Parameters = "参数1:150，参数2:300",
-                    Model = "电主轴",
-                    ModelParameters = "参数1:150，参数2:300"
+                    VariablesJson = "[{\"DisplayName\":\"参数1\",\"Value\":\"150\"},{\"DisplayName\":\"参数2\",\"Value\":\"300\"}]"
                 }
             };
         }
@@ -118,9 +223,10 @@ namespace MainPage.ViewModels
 
         // 打开优化建议命令
         public ICommand OpenOptimizationSuggestionCommand { get; }
-
-        // 重新加载数据命令
-        public ICommand ReloadDataCommand { get; }
+        
+        // 尺寸修改命令
+        public ICommand SizeModifyCommand { get; }
+        public ICommand SendToServerCommand { get; }
 
         // 执行打开优化建议
         private void ExecuteOpenOptimizationSuggestion(object parameter)
@@ -129,11 +235,156 @@ namespace MainPage.ViewModels
             AddLog("打开优化建议对话框");
         }
 
-        // 执行重新加载数据
-        private void ExecuteReloadData(object parameter)
+        // 执行尺寸修改
+        private void ExecuteSizeModify(object parameter)
         {
-            AddLog("手动触发重新加载数据...");
-            LoadMachineConfigurationFromJson();
+            if (IsEditingSize)
+            {
+                // 当前是编辑模式，点击保存
+                SizeModify();
+                SizeModifyButtonText = "尺寸修改";
+                IsEditingSize = false;
+                AddLog("尺寸修改已保存");
+            }
+            else
+            {
+                // 当前是只读模式，进入编辑
+                SizeModifyButtonText = "保存";
+                IsEditingSize = true;
+                
+                // 为每个零件初始化可编辑参数
+                foreach (var part in PartSelections)
+                {
+                    part.EditableParameters = part.Parameters;
+                }
+                
+                AddLog("进入尺寸修改模式");
+            }
+        }
+
+        /// <summary>
+        /// 尺寸修改：更新MTresult.json的VariablesJson字段，并生成VariablesJson_modify字段
+        /// </summary>
+        private void SizeModify()
+        {
+            try
+            {
+                string mtResultPath = Configs.PathConfig.MTResultJson;
+                if (!File.Exists(mtResultPath))
+                {
+                    AddLog("错误：MTresult.json文件不存在");
+                    return;
+                }
+
+                // 读取MTresult.json
+                string jsonContent = File.ReadAllText(mtResultPath);
+                var mtResult = JsonConvert.DeserializeObject<dynamic>(jsonContent);
+
+                if (mtResult?.Parts == null)
+                {
+                    AddLog("错误：MTresult.json格式错误");
+                    return;
+                }
+
+                // 更新每个零件的VariablesJson_modify（VariablesJson保持不变）
+                var parts = new List<PartSelectionInfo>();
+                int updatedCount = 0;
+
+                foreach (var part in mtResult.Parts)
+                {
+                    var partInfo = new PartSelectionInfo
+                    {
+                        Id = part.Id != null ? (int)part.Id : 0,
+                        ParentId = part.ParentId != null ? (int?)part.ParentId : null,
+                        PartName = part.PartName?.ToString() ?? "",
+                        Path = part.Path?.ToString() ?? "",
+                        VariablesJson = part.VariablesJson?.ToString() ?? "[]",
+                        ParentName = part.ParentName?.ToString() ?? "",
+                        Replace = part.Replace != null ? (bool)part.Replace : false,
+                        OldPartName = part.OldPartName?.ToString() ?? ""
+                    };
+
+                    // 查找对应的编辑后的零件（在界面上显示的）
+                    var editedPart = PartSelections.FirstOrDefault(p => p.PartName == partInfo.PartName);
+                    
+                    if (editedPart != null && !string.IsNullOrEmpty(editedPart.EditableParameters))
+                    {
+                        // 无论用户是否修改，都保存当前编辑框的值到 VariablesJson_modify
+                        partInfo.VariablesJson_modify = ParseEditableParametersToJson(
+                            editedPart.EditableParameters, 
+                            partInfo.VariablesJson);
+                        updatedCount++;
+                    }
+                    else
+                    {
+                        // 界面上没有这个零件，保持现有的 VariablesJson_modify 或使用 VariablesJson
+                        partInfo.VariablesJson_modify = part.VariablesJson_modify?.ToString() ?? partInfo.VariablesJson;
+                    }
+
+                    parts.Add(partInfo);
+                }
+
+                // 保存更新后的MTresult.json
+                var updatedData = new
+                {
+                    MachineToolName = mtResult.MachineToolName?.ToString() ?? "",
+                    Parameter2Info = mtResult.Parameter2Info?.ToString() ?? "",
+                    SavePath = mtResult.SavePath?.ToString() ?? "",
+                    Parts = parts,
+                    SaveTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+                };
+
+                string updatedJson = JsonConvert.SerializeObject(updatedData, Formatting.Indented);
+                File.WriteAllText(mtResultPath, updatedJson);
+
+                AddLog($"尺寸修改完成，更新了 {updatedCount} 个零件，已生成 VariablesJson_modify 字段");
+            }
+            catch (Exception ex)
+            {
+                AddLog($"尺寸修改失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 将编辑后的参数字符串转换为VariablesJson格式
+        /// </summary>
+        private string ParseEditableParametersToJson(string editableParams, string originalJson)
+        {
+            try
+            {
+                // 解析原始JSON获取变量结构
+                var originalVars = JsonConvert.DeserializeObject<List<dynamic>>(originalJson);
+                if (originalVars == null || originalVars.Count == 0) return originalJson;
+
+                // 解析编辑后的参数：格式为 "参数名:值、参数名2:值2"
+                var paramPairs = editableParams.Split('、');
+                var paramDict = new Dictionary<string, string>();
+
+                foreach (var pair in paramPairs)
+                {
+                    var parts = pair.Split(':');
+                    if (parts.Length == 2)
+                    {
+                        paramDict[parts[0].Trim()] = parts[1].Trim();
+                    }
+                }
+
+                // 更新值
+                foreach (var variable in originalVars)
+                {
+                    string displayName = variable.DisplayName?.ToString();
+                    if (!string.IsNullOrEmpty(displayName) && paramDict.ContainsKey(displayName))
+                    {
+                        variable.Value = paramDict[displayName];
+                    }
+                }
+
+                return JsonConvert.SerializeObject(originalVars);
+            }
+            catch
+            {
+                return originalJson;
+            }
         }
 
         // 添加日志
@@ -152,186 +403,45 @@ namespace MainPage.ViewModels
             }
         }
 
-        /// <summary>
-        /// 从JSON文件加载机床配置并查询数据库
-        /// </summary>
-        private void LoadMachineConfigurationFromJson()
-        {
-            try
-            {
-                AddLog($"开始加载配置文件: {Configs.PathConfig.ChooseResultJson}");
 
-                // 检查文件是否存在
-                if (!File.Exists(Configs.PathConfig.ChooseResultJson))
-                {
-                    AddLog($"配置文件不存在: {Configs.PathConfig.ChooseResultJson}");
-                    AddLog("请确保选型结果已保存到该路径");
-                    return;
-                }
-
-                // 检查数据库服务是否可用
-                if (_database == null)
-                {
-                    AddLog("数据库服务未初始化");
-                    return;
-                }
-
-                // 读取JSON配置
-                string jsonContent = File.ReadAllText(Configs.PathConfig.ChooseResultJson);
-                AddLog($"读取到JSON内容: {jsonContent}");
-
-                var config = JsonConvert.DeserializeObject<MachineConfig>(jsonContent);
-
-                if (config == null || string.IsNullOrEmpty(config.AssemblyType) || string.IsNullOrEmpty(config.Specification))
-                {
-                    AddLog("配置文件格式错误，解析结果为null或缺少字段");
-                    return;
-                }
-
-                // 更新界面显示
-                MachineToolName = config.AssemblyType;
-                Parameter2Info = config.Specification;
-                AddLog($"从JSON加载配置 - 机床类型: {config.AssemblyType}, 规格: {config.Specification}");
-
-                // 查询数据库获取零件信息
-                LoadPartsFromDatabase(config.AssemblyType, config.Specification);
-            }
-            catch (Exception ex)
-            {
-                AddLog($"加载配置失败: {ex.Message}");
-                AddLog($"异常堆栈: {ex.StackTrace}");
-            }
-        }
-
-        /// <summary>
-        /// 从数据库加载零件信息
-        /// </summary>
-        private void LoadPartsFromDatabase(string assemblyType, string specification)
-        {
-            try
-            {
-                string tableName = $"{assemblyType}_{specification}";
-                AddLog($"开始查询数据库表: {tableName}");
-
-                int result = _database.LoadAssemblyTableAndSpecificationTable(
-                    tableName, out List<OccurrenceSqlModel> occurrenceSqlModels, out string resultInfo);
-
-                AddLog($"数据库查询返回代码: {result}");
-
-                if (result != 0)
-                {
-                    AddLog($"数据库查询失败: {resultInfo}");
-                    return;
-                }
-
-                PartSelections = new ObservableCollection<PartSelectionInfo>();
-                
-                if (occurrenceSqlModels == null || occurrenceSqlModels.Count == 0)
-                {
-                    AddLog("数据库返回空结果");
-                    return;
-                }
-
-                AddLog($"查询到 {occurrenceSqlModels.Count} 条记录");
-
-                foreach (var occ in occurrenceSqlModels)
-                {
-                    if (occ.Variables == null || occ.Variables.Count == 0)
-                        continue;
-
-                    var part = CreatePartFromOccurrence(occ);
-                    if (part != null)
-                    {
-                        PartSelections.Add(part);
-                        AddLog($"添加零件: {part.PartName}, 参数: {part.Parameters}");
-                    }
-                }
-
-                AddLog($"成功加载 {PartSelections.Count} 个零件信息");
-            }
-            catch (Exception ex)
-            {
-                AddLog($"数据库查询异常: {ex.Message}");
-            }
-        }
-
-        /// <summary>
-        /// 从数据库记录创建零件信息
-        /// </summary>
-        private PartSelectionInfo CreatePartFromOccurrence(OccurrenceSqlModel occ)
-        {
-            try
-            {
-                var paramsList = new List<string>();
-
-                foreach (var v in occ.Variables)
-                {
-                    var result = ExtractVariableProperties(v);
-                    if (!string.IsNullOrEmpty(result.Item1))
-                    {
-                        paramsList.Add($"{result.Item1}:{result.Item2}");
-                    }
-                }
-
-                if (paramsList.Count == 0)
-                    return null;
-
-                return new PartSelectionInfo
-                {
-                    PartName = occ.OccurrenceName ?? "未命名零件",
-                    Parameters = string.Join("、", paramsList)
-                };
-            }
-            catch (Exception ex)
-            {
-                AddLog($"处理零件 {occ.OccurrenceName} 失败: {ex.Message}");
-                return null;
-            }
-        }
-
-        /// <summary>
-        /// 提取变量属性（DisplayName和Value）
-        /// </summary>
-        private (string displayName, string value) ExtractVariableProperties(dynamic variable)
-        {
-            try
-            {
-                // 尝试直接访问动态属性
-                string displayName = variable.DisplayName?.ToString() ?? "";
-                string value = variable.Value?.ToString() ?? "";
-                return (displayName, value);
-            }
-            catch
-            {
-                // 如果失败，尝试通过反射访问
-                try
-                {
-                    var type = variable.GetType();
-                    var displayName = type.GetProperty("DisplayName")?.GetValue(variable)?.ToString() ?? "";
-                    var value = type.GetProperty("Value")?.GetValue(variable)?.ToString() ?? "";
-                    return (displayName, value);
-                }
-                catch
-                {
-                    return ("", "");
-                }
-            }
-        }
-    }
-
-    // 机床配置类（用于JSON反序列化）
-    public class MachineConfig
-    {
-        public string AssemblyType { get; set; }
-        public string Specification { get; set; }
     }
 
     // 零件选型信息
-    public class PartSelectionInfo
+    public class PartSelectionInfo : ViewModelBase
     {
-        public string PartName { get; set; }       // 零件名称
-        public string Parameters { get; set; }      // 参数
-        public string Model { get; set; }          // 名款
-        public string ModelParameters { get; set; } // 名款参数
+        private string _editableParameters;
+        
+        public int Id { get; set; }
+        public int? ParentId { get; set; }
+        public string PartName { get; set; }
+        public string Path { get; set; }
+        public string VariablesJson { get; set; }
+        public string VariablesJson_modify { get; set; } // 修改后的实际值
+        public string ParentName { get; set; }
+        public bool Replace { get; set; }
+        public string OldPartName { get; set; } // 被替换前的旧零件名
+        
+        // 可编辑参数（用于尺寸修改）
+        public string EditableParameters
+        {
+            get => _editableParameters;
+            set => SetProperty(ref _editableParameters, value);
+        }
+        
+        // 自动从MTresult.json解析，不存储
+        // 优先使用 VariablesJson_modify，如果不存在则使用 VariablesJson
+        [Newtonsoft.Json.JsonIgnore]
+        public string Parameters => ParseParameters(VariablesJson_modify ?? VariablesJson);
+        
+        private static string ParseParameters(string json)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(json)) return "";
+                var vars = JsonConvert.DeserializeObject<List<dynamic>>(json);
+                return vars == null ? "" : string.Join("、", vars.Select(v => $"{v.DisplayName}:{v.Value}"));
+            }
+            catch { return ""; }
+        }
     }
 }
