@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
-//using System.Linq;
-//using System.Windows;
+using System.Linq;
+using System.Windows;
 using System.Windows.Input;
 //using System.Windows.Media.Media3D;
 using Newtonsoft.Json;
@@ -11,6 +11,7 @@ using SqlHelper.Models;
 using SqlHelper.Services;
 using MainPage.Services;
 using MainPage.Models;
+
 
 namespace MainPage.ViewModels
 {
@@ -85,7 +86,7 @@ namespace MainPage.ViewModels
         {
             try
             {
-                string mtResultPath = Configs.PathConfig.MTResultJson;
+                string mtResultPath = PathConfig.MTResultJson;
                 string directory = Path.GetDirectoryName(mtResultPath);
                 string fileName = Path.GetFileName(mtResultPath);
 
@@ -270,7 +271,7 @@ namespace MainPage.ViewModels
         {
             try
             {
-                string mtResultPath = Configs.PathConfig.MTResultJson;
+                string mtResultPath = PathConfig.MTResultJson;
                 if (!File.Exists(mtResultPath))
                 {
                     AddLog("错误：MTresult.json文件不存在");

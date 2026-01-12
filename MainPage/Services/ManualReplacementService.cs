@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Windows;
-using MainPage.Configs;
+using MainPage.Models;
 using Newtonsoft.Json;
 
 namespace MainPage.Services

@@ -29,7 +29,6 @@ namespace MainPage.ViewModels
         private const int AI_INFERENCE_DELAY_MS = 3000;
         private const int TOTAL_STEPS = 8;
         private const int STEP_USER_INPUT = 1;
-        private const int STEP_USER_INPUT = 1;
         private const int STEP_KNOWLEDGE_DRIVEN = 2;
         private const string TEMP_FOLDER_NAME = "data";
         private const string AI_INFERENCE_FILE = "aiinf.ini";
@@ -537,8 +536,7 @@ namespace MainPage.ViewModels
             {
                 IsInferring = false;
             }
-        }        
-        }        
+        }       
         // 更新状态消息
         private void UpdateStatusMessage()
         {

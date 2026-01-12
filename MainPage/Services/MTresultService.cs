@@ -7,6 +7,7 @@ using Newtonsoft.Json;
 using SqlHelper.Models;
 using SqlHelper.Services;
 using MainPage.ViewModels;
+using MainPage.Models;
 
 namespace MainPage.Services
 {
@@ -30,13 +31,13 @@ namespace MainPage.Services
         {
             try
             {
-                if (!File.Exists(Configs.PathConfig.MTResultJson))
+                if (!File.Exists(PathConfig.MTResultJson))
                 {
                     AddLog($"MTresult.json不存在");
                     return (null, null, new ObservableCollection<PartSelectionInfo>());
                 }
 
-                string jsonContent = File.ReadAllText(Configs.PathConfig.MTResultJson);
+                string jsonContent = File.ReadAllText(PathConfig.MTResultJson);
                 var data = JsonConvert.DeserializeObject<dynamic>(jsonContent);
 
                 if (data?.Parts == null)
@@ -69,14 +70,14 @@ namespace MainPage.Services
         {
             try
             {
-                if (!File.Exists(Configs.PathConfig.ChooseResultJson))
+                if (!File.Exists(PathConfig.ChooseResultJson))
                 {
                     AddLog("chooseresult.json不存在");
                     return;
                 }
 
                 var config = JsonConvert.DeserializeObject<MachineConfig>(
-                    File.ReadAllText(Configs.PathConfig.ChooseResultJson));
+                    File.ReadAllText(PathConfig.ChooseResultJson));
 
                 if (config == null || string.IsNullOrEmpty(config.AssemblyType) || 
                     string.IsNullOrEmpty(config.Specification))
@@ -168,7 +169,7 @@ namespace MainPage.Services
                     SaveTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
                 };
 
-                File.WriteAllText(Configs.PathConfig.MTResultJson, 
+                File.WriteAllText(PathConfig.MTResultJson, 
                     JsonConvert.SerializeObject(jsonData, Formatting.Indented));
 
                 AddLog($"已保存到 MTresult.json");
