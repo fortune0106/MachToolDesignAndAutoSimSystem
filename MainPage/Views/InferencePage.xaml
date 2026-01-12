@@ -90,38 +90,38 @@
                             <!-- 第二行：全部改为范围输入 -->
                             <TextBlock Grid.Row="1" Grid.Column="0" Text="模数范围：" Style="{StaticResource LabelStyle}"/>
                             <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
-                                <TextBox Text="{Binding ModulusMax, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,5,0"/>
+                                <TextBox Text="{Binding ModulusMin, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,5,0"/>
                                 <TextBlock Text="~" VerticalAlignment="Center"/>
-                                <TextBox Text="{Binding ModulusMin, UpdateSourceTrigger=PropertyChanged}" Margin="5,0,0,0"/>
+                                <TextBox Text="{Binding ModulusMax, UpdateSourceTrigger=PropertyChanged}" Margin="5,0,0,0"/>
                             </StackPanel>
 
                             <TextBlock Grid.Row="1" Grid.Column="2" Text="齿数范围：" Style="{StaticResource LabelStyle}"/>
                             <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal">
-                                <TextBox Text="{Binding TeethCountMax, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,5,0"/>
+                                <TextBox Text="{Binding TeethCountMin, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,5,0"/>
                                 <TextBlock Text="~" VerticalAlignment="Center"/>
-                                <TextBox Text="{Binding TeethCountMin, UpdateSourceTrigger=PropertyChanged}" Margin="5,0,0,0"/>
+                                <TextBox Text="{Binding TeethCountMax , UpdateSourceTrigger=PropertyChanged}" Margin="5,0,0,0"/>
                             </StackPanel>
 
                             <TextBlock Grid.Row="1" Grid.Column="4" Text="压力角范围：" Style="{StaticResource LabelStyle}"/>
                             <StackPanel Grid.Row="1" Grid.Column="5" Orientation="Horizontal">
-                                <TextBox Text="{Binding PressureAngleMax, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,5,0"/>
+                                <TextBox Text="{Binding PressureAngleMin , UpdateSourceTrigger=PropertyChanged}" Margin="0,0,5,0"/>
                                 <TextBlock Text="~" VerticalAlignment="Center"/>
-                                <TextBox Text="{Binding PressureAngleMin, UpdateSourceTrigger=PropertyChanged}" Margin="5,0,0,0"/>
+                                <TextBox Text="{Binding PressureAngleMax, UpdateSourceTrigger=PropertyChanged}" Margin="5,0,0,0"/>
                             </StackPanel>
 
                             <!-- 第三行：全部改为范围输入 -->
                             <TextBlock Grid.Row="2" Grid.Column="0" Text="切削深度范围(mm)：" Style="{StaticResource LabelStyle}"/>
                             <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
-                                <TextBox Text="{Binding CuttingDepthMax, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Margin="0,0,5,0"/>
+                                <TextBox Text="{Binding CuttingDepthMin, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Margin="0,0,5,0"/>
                                 <TextBlock Text="~" VerticalAlignment="Center"/>
-                                <TextBox Text="{Binding CuttingDepthMin, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Margin="5,0,0,0"/>
+                                <TextBox Text="{Binding CuttingDepthMax , UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Margin="5,0,0,0"/>
                             </StackPanel>
 
                             <TextBlock Grid.Row="2" Grid.Column="2" Text="进给量范围(mm/r)：" Style="{StaticResource LabelStyle}"/>
                             <StackPanel Grid.Row="2" Grid.Column="3" Orientation="Horizontal">
-                                <TextBox Text="{Binding FeedRateMax, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Margin="0,0,5,0"/>
+                                <TextBox Text="{Binding FeedRateMin, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Margin="0,0,5,0"/>
                                 <TextBlock Text="~" VerticalAlignment="Center"/>
-                                <TextBox Text="{Binding FeedRateMin, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Margin="5,0,0,0"/>
+                                <TextBox Text="{Binding FeedRateMax , UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Margin="5,0,0,0"/>
                             </StackPanel>
                         </Grid>
 

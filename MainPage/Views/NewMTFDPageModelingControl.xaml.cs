@@ -8,11 +8,13 @@ using Microsoft.Win32;
 using HelixToolkit.Wpf;
 using MainPage.ViewModels;
 using System.IO;
+using MainPage.Models;
 
 namespace MainPage.Views
 {
     /// <summary>
     /// NewMTFDPageModelingControl.xaml 的交互逻辑
+    /// 模型加载
     /// </summary>
     public partial class NewMTFDPageModelingControl : UserControl
     {
@@ -58,7 +60,7 @@ namespace MainPage.Views
             };
             
             // 设置建议数据
-            if (dialog.DataContext is ViewModels.ConfigurationSuggestionDialogViewModel vm)
+            if (dialog.DataContext is ConfigurationSuggestionDialogViewModel vm)
             {
                 vm.Suggestions.Clear();
                 foreach (var item in suggestions)
@@ -101,7 +103,7 @@ namespace MainPage.Views
                         viewModel.AddLog("用户选择：手动替换 - 双立柱➡️单立柱");
                         
                         // 打开手动替换窗口
-                        var manualReplaceService = new MainPage.Services.ManualReplacementService();
+                        var manualReplaceService = new Services.ManualReplacementService();
                         manualReplaceService.OpenReplacementWindow();
                     }
                 }
@@ -162,10 +164,8 @@ namespace MainPage.Views
             var importer = new ModelImporter();
             var model3D = importer.Load(filePath);
 
-            var modelVisual = new ModelVisual3D
-            {
-                Content = model3D
-            };
+            var modelVisual = new
+                ModelVisual3D{Content = model3D};
 
             viewport3D.Children.Add(modelVisual);
             loadedModels.Add(modelVisual);
@@ -334,7 +334,7 @@ namespace MainPage.Views
         /// </summary>
         private List<Models.SuggestionItem> LoadSuggestionsFromJson()
         {
-            string jsonPath = Configs.PathConfig.ModifySuggestionsJson;
+            string jsonPath = PathConfig.ModifySuggestionsJson;
 
             try
             {

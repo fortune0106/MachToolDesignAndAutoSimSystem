@@ -1,0 +1,40 @@
+<Window x:Class="test_ax.AsmModelLoaderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wf="clr-namespace:System.Windows.Forms;assembly=System.Windows.Forms"
+        xmlns:wfi="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
+        Title="ASM模型加载器" Height="450" Width="800">
+    <Grid>
+        <StackPanel Margin="12">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <Button Content="选择ASM文件" Command="{Binding SelectAsmFileCommand}" Width="140" Height="30" Margin="0,0,8,0" />
+                <TextBlock Text="{Binding SelectedFilePath}" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <Button Content="加载模型" Command="{Binding LoadModelCommand}" Width="120" Height="30" Margin="0,0,8,0"/>
+                <Button Content="嵌入并显示ASM" Width="140" Height="30" Click="BtnEmbedAsm_Click" Margin="0,0,8,0"/>
+                <Button Content="解除嵌入" Width="100" Height="30" Click="BtnUnembedAsm_Click" Margin="0,0,8,0"/>
+                <Button Content="隐藏UI" Width="80" Height="30" Click="BtnHideUI_Click" Margin="0,0,8,0"/>
+                <Button Content="恢复UI" Width="80" Height="30" Click="BtnRestoreUI_Click" Margin="0,0,8,0"/>
+                <Button Content="诊断窗口" Width="100" Height="30" Click="BtnDiagnose_Click"/> 
+            </StackPanel>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="3*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="1">
+
+                    <!-- WindowsFormsHost 用于嵌入 Solid Edge 窗口 -->
+                    <wfi:WindowsFormsHost x:Name="winFormsHost" Margin="0,10,0,0" Height="500" VerticalAlignment="Stretch">
+                        <wf:Panel x:Name="panelHost"/>
+                    </wfi:WindowsFormsHost>
+                </StackPanel>
+            </Grid>
+            <!-- 可扩展模型预览控件 -->
+        </StackPanel>
+    </Grid>
+</Window>

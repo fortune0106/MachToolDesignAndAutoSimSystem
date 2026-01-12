@@ -101,6 +101,7 @@
     <Compile Include="Models\ProjectPageBase.cs" />
     <Compile Include="Models\RecentProjectItem.cs" />
     <Compile Include="Models\SuggestionItem.cs" />
+    <Compile Include="Models\Utils.cs" />
     <Compile Include="Services\AppConfigService.cs" />
     <Compile Include="Services\AutoReplaceService.cs" />
     <Compile Include="Services\Logger.cs" />

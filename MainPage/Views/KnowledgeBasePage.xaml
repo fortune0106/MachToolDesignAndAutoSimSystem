@@ -16,17 +16,44 @@
 
         <!-- 工具栏 -->
         <ToolBar Grid.Row="0" Background="#EEEEEE">
-            <Button Content="连接" ToolTip="连接到数据库" Style="{StaticResource ToolBarButtonStyle}"/>
-            <Button Content="断开" ToolTip="断开数据库连接" Style="{StaticResource ToolBarButtonStyle}"/>
+            <Button Content="连接" ToolTip="连接到数据库" Margin="2" Command="{Binding ConnectCommand}"/>
+            <Button Content="断开" ToolTip="断开数据库连接" Margin="2" Command="{Binding DisconnectCommand}"/>
             <Separator/>
-            <Button Content="刷新" ToolTip="刷新数据" Style="{StaticResource ToolBarButtonStyle}"/>
+            <ComboBox Width="180" Margin="2" ItemsSource="{Binding TableNames}" SelectedItem="{Binding SelectedTable}" IsEditable="False" />
+            <Button Content="刷新" ToolTip="刷新数据" Margin="2" Command="{Binding RefreshCommand}"/>
+            <Separator/>
+            <Button Content="新增" ToolTip="添加新行" Margin="2" Command="{Binding AddRowCommand}"/>
+            <Button Content="删除" ToolTip="删除选中行" Margin="2" Command="{Binding DeleteRowCommand}"/>
+            <Button Content="编辑" ToolTip="编辑选中行" Margin="2" Command="{Binding EditRowCommand}"/>
+            <Separator/>
+            <Button Content="保存" ToolTip="保存修改到数据库" Margin="2" Command="{Binding SaveCommand}" Background="#4CAF50" Foreground="White" FontWeight="Bold"/>
             <Separator/>
             <Button Content="开始AI推理" ToolTip="开始使用AI推理" Style="{StaticResource ToolBarButtonStyle}" Command="{Binding OpenInferencePage}"/>
             <Button Content="开始CLIPS规则推理" ToolTip="开始使用AI推理" Style="{StaticResource ToolBarButtonStyle}"/>
             <Button Content="开始AI+CLIPS推理" ToolTip="开始使用AI推理" Style="{StaticResource ToolBarButtonStyle}"/>
+            <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding Status}" Foreground="#444"/>
         </ToolBar>
 
-        <!-- 主内容区（占位） -->
-        <Grid Grid.Row="1" Margin="10"/>
+        <!-- 主内容区：数据表格 -->
+        <Grid Grid.Row="1" Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <DataGrid Grid.Row="0"
+                      Name="DataGridControl"
+                      ItemsSource="{Binding TableView}"
+                      AutoGenerateColumns="True"
+                      IsReadOnly="False"
+                      Margin="0,0,0,6"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      SelectionMode="Single"/>
+            <!-- 操作提示 -->
+            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                <TextBlock Text="提示：" FontWeight="Bold" Margin="0,0,8,0"/>
+                <TextBlock Text="双击单元格编辑 | 编辑后点保存提交 | 新增/删除前选中行" Foreground="#666" FontSize="12"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Page>

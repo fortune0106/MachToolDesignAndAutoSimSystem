@@ -1,4 +1,4 @@
-﻿using MainPage.Models;
+﻿using static MainPage.Models.Utils;
 using MainPage.Services;
 using Microsoft.Win32;
 using System;
@@ -10,13 +10,12 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 
+
 namespace MainPage.ViewModels
 {
     /// 齿轮机床参数推理窗口 ViewModel
     public class InferenceViewModel : ViewModelBase
     {
-        #region 私有字段
-
         private readonly AppConfigService _configService;// 配置文件
         private readonly DeepSeekApiService _deepSeekApi;// ai接口
 
@@ -48,9 +47,6 @@ namespace MainPage.ViewModels
         private string _inferenceResult = string.Empty; // 推理结果文本
         private bool _useDeepSeekApi = true; // 是否使用 DeepSeek API
         private bool _isInferenceEnabled = true;// 推理按钮是否可用
-        #endregion
-
-        #region 构造函数
 
         public InferenceViewModel()
         {
@@ -79,28 +75,6 @@ namespace MainPage.ViewModels
             ResetInputCommand = new RelayCommand(_ => ResetInput());
             ExitCommand = new RelayCommand(_ => OnCloseRequested());
         }
-
-        #endregion
-
-        #region 辅助方法
-
-        /// 将值限制在指定范围内（替代 Math.Clamp）
-        private static int Clamp(int value, int min, int max)
-        {
-            if (value < min) return min;
-            if (value > max) return max;
-            return value;
-        }
-
-        // 将值限制在指定范围内（替代 Math.Clamp）
-        private static double Clamp(double value, double min, double max)
-        {
-            if (value < min) return min;
-            if (value > max) return max;
-            return value;
-        }
-
-        #endregion
         #region 集合属性
         public ObservableCollection<string> PartTypes { get; }
         public ObservableCollection<string> PartMaterials { get; }

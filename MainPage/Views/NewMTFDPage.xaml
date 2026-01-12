@@ -504,39 +504,92 @@
                             </TextBlock.Effect>
                         </TextBlock>
 
-                        <!-- 优化后的DataGrid，带圆角边框 -->
-                        <Border Grid.Row="1" BorderBrush="#2196F3" BorderThickness="2" CornerRadius="8" Background="White" ClipToBounds="True">
-                            <DataGrid ItemsSource="{Binding RequirementParameters}"
-                                      SelectedItem="{Binding SelectedParameter, Mode=TwoWay}"
-                                      Style="{StaticResource ModernDataGridStyle}"
-                                      ColumnHeaderStyle="{StaticResource ModernDataGridHeaderStyle}"
-                                      CellStyle="{StaticResource ModernDataGridCellStyle}"
-                                      RowStyle="{StaticResource ModernDataGridRowStyle}">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="参数名称" Width="*" Binding="{Binding ParameterName}">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock" BasedOn="{StaticResource CenteredTextBlockStyle}">
-                                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                                <Setter Property="Foreground" Value="#37474F"/>
-                                            </Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                        <DataGridTextColumn.EditingElementStyle>
-                                            <Style TargetType="TextBox" BasedOn="{StaticResource CenteredTextBoxStyle}"/>
-                                        </DataGridTextColumn.EditingElementStyle>
-                                    </DataGridTextColumn>
-                                    <DataGridTextColumn Header="参数值" Width="1.3*" Binding="{Binding ParameterValue}">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock" BasedOn="{StaticResource CenteredTextBlockStyle}">
-                                                <Setter Property="Foreground" Value="#424242"/>
-                                            </Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                        <DataGridTextColumn.EditingElementStyle>
-                                            <Style TargetType="TextBox" BasedOn="{StaticResource CenteredTextBoxStyle}"/>
-                                        </DataGridTextColumn.EditingElementStyle>
-                                    </DataGridTextColumn>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </Border>
+                        <!-- 用户需求参数表单 -->
+                        <Border Grid.Row="1" BorderBrush="#2196F3" BorderThickness="2" CornerRadius="8" Background="White" ClipToBounds="True" Padding="5">
+                                <Grid>
+                                    <!-- 列定义：标签-输入-标签-输入-标签-输入 -->
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                        <!--<ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="1.2*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="1.2*"/>-->
+                                    </Grid.ColumnDefinitions>
+
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- 第一行：零件类型、材质、加工方式 -->
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="零件类型：" Style="{StaticResource LabelStyle}" VerticalAlignment="Center" Margin="0,15,10,0"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding PartTypes}" SelectedItem="{Binding SelectedPartType, Mode=TwoWay}" Width="210" Height="32" HorizontalAlignment="Left" Margin="0,15,0,0"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="零件材质：" Style="{StaticResource LabelStyle}" VerticalAlignment="Center" Margin="0,15,10,0"/>
+                                    <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding PartMaterials}" SelectedItem="{Binding SelectedPartMaterial}" Width="210" Height="32" HorizontalAlignment="Left" Margin="0,15,0,0"/>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="加工方式：" Style="{StaticResource LabelStyle}" VerticalAlignment="Center" Margin="0,15,10,0"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding ProcessMethods}" SelectedItem="{Binding SelectedProcessMethod}" Width="210" Height="32" HorizontalAlignment="Left" Margin="0,15,0,0"/>
+
+                                    <!-- 第二行：模数范围、齿数范围、压力角范围 -->
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="模数范围：" Style="{StaticResource LabelStyle}" VerticalAlignment="Center" Margin="0,15,10,0"/>
+                                    <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,15,0,0">
+                                        <TextBox Text="{Binding ModulusMin, UpdateSourceTrigger=PropertyChanged}" Width="80" Height="32" Padding="8"/>
+                                        <TextBlock Text="~" VerticalAlignment="Center" Margin="8,0"/>
+                                        <TextBox Text="{Binding ModulusMax, UpdateSourceTrigger=PropertyChanged}" Width="80" Height="32" Padding="8"/>
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="齿数范围：" Style="{StaticResource LabelStyle}" VerticalAlignment="Center" Margin="0,15,10,0"/>
+                                    <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,15,0,0">
+                                        <TextBox Text="{Binding TeethCountMin, UpdateSourceTrigger=PropertyChanged}" Width="80" Height="32" Padding="8"/>
+                                        <TextBlock Text="~" VerticalAlignment="Center" Margin="8,0"/>
+                                        <TextBox Text="{Binding TeethCountMax, UpdateSourceTrigger=PropertyChanged}" Width="80" Height="32" Padding="8"/>
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="压力角范围：" Style="{StaticResource LabelStyle}" VerticalAlignment="Center" Margin="0,15,10,0"/>
+                                    <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,15,0,0">
+                                        <TextBox Text="{Binding PressureAngleMin, UpdateSourceTrigger=PropertyChanged}" Width="80" Height="32" Padding="8"/>
+                                        <TextBlock Text="~" VerticalAlignment="Center" Margin="8,0"/>
+                                        <TextBox Text="{Binding PressureAngleMax, UpdateSourceTrigger=PropertyChanged}" Width="80" Height="32" Padding="8"/>
+                                    </StackPanel>
+
+                                    <!-- 第三行：切削深度、进给量 -->
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="切削深度(mm)：" Style="{StaticResource LabelStyle}" VerticalAlignment="Center" Margin="0,15,10,0"/>
+                                    <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,15,0,0">
+                                        <TextBox Text="{Binding CuttingDepthMin, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="80" Height="32" Padding="8"/>
+                                        <TextBlock Text="~" VerticalAlignment="Center" Margin="8,0"/>
+                                        <TextBox Text="{Binding CuttingDepthMax, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="80" Height="32" Padding="8"/>
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Row="7" Grid.Column="0" Text="进给量(mm/r)：" Style="{StaticResource LabelStyle}" VerticalAlignment="Center" Margin="0,15,10,0"/>
+                                    <StackPanel Grid.Row="7" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,15,0,0">
+                                        <TextBox Text="{Binding FeedRateMin, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="80" Height="32" Padding="8"/>
+                                        <TextBlock Text="~" VerticalAlignment="Center" Margin="8,0"/>
+                                        <TextBox Text="{Binding FeedRateMax, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="80" Height="32" Padding="8"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Row="8" Grid.Column="0" Style="{StaticResource LabelStyle}" VerticalAlignment="Center">
+                                            尺寸公差精度等级
+                                            <LineBreak/>
+                                            （GB/T 1800.2，IT等级）：
+                                    </TextBlock>
+                                    <ComboBox Grid.Row="8" Grid.Column="1" ItemsSource="{Binding DimensionToleranceGrades}" SelectedItem="{Binding SelectedDimensionToleranceGrade}" Width="210" Height="32" HorizontalAlignment="Left"/>
+                                    <TextBlock Grid.Row="9" Grid.Column="0" Style="{StaticResource LabelStyle}" VerticalAlignment="Center">
+                                    形状和位置公差精度等级
+                                        <LineBreak/>
+                                    （GB/T 1184，0-12级）：
+                                    </TextBlock>
+                                    <ComboBox Grid.Row="9" Grid.Column="1" ItemsSource="{Binding ShapePositionToleranceGrades}" SelectedItem="{Binding SelectedShapePositionToleranceGrade}" Width="210" Height="32" HorizontalAlignment="Left"/>
+                                </Grid>
+                            </Border>
 
                         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,15,0,0" HorizontalAlignment="Center">
                             <Button Content="+ 添加参数" Padding="20,10" Background="#2196F3" Foreground="White" FontWeight="SemiBold" 
@@ -702,35 +755,13 @@
                         </TextBlock>
 
                         <!-- 优化后的DataGrid，带圆角边框 -->
-                        <Border Grid.Row="1" BorderBrush="#2196F3" BorderThickness="2" CornerRadius="8" Background="White" ClipToBounds="True">
-                            <DataGrid ItemsSource="{Binding RequirementParameters}"
-                                      SelectedItem="{Binding SelectedParameter, Mode=TwoWay}"
-                                      IsReadOnly="True"
-                                      Style="{StaticResource ModernDataGridStyle}"
-                                      ColumnHeaderStyle="{StaticResource ModernDataGridHeaderStyle}"
-                                      CellStyle="{StaticResource ModernDataGridCellStyle}"
-                                      RowStyle="{StaticResource ModernDataGridRowStyle}">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="参数名称" Width="*" Binding="{Binding ParameterName}">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock" BasedOn="{StaticResource CenteredTextBlockStyle}">
-                                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                                <Setter Property="Foreground" Value="#37474F"/>
-                                            </Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                    </DataGridTextColumn>
-                                    <DataGridTextColumn Header="参数值" Width="1.3*" Binding="{Binding ParameterValue}">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock" BasedOn="{StaticResource CenteredTextBlockStyle}">
-                                                <Setter Property="Foreground" Value="#424242"/>
-                                            </Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                    </DataGridTextColumn>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </Border>
+                            <Border Grid.Row="1" BorderBrush="#2196F3" BorderThickness="2" CornerRadius="8" Background="White" ClipToBounds="True">
+                                <TextBox Text="{Binding UserParam, UpdateSourceTrigger=PropertyChanged}" 
+                                FontSize="17" FontWeight="Normal" Background="Transparent" AcceptsReturn="True" IsReadOnly="True" Padding="5">
+                                </TextBox>
+                            </Border>
 
-                        <!-- 占位按钮区域（保持布局一致，但不显示） -->
+                            <!-- 占位按钮区域（保持布局一致，但不显示） -->
                         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15,0,0" Visibility="Collapsed">
                             <Button Content="+ 新增行" Padding="18,8" Background="#2196F3" Foreground="White" FontWeight="Bold" 
                                     BorderThickness="0" Cursor="Hand" FontSize="15" Margin="0,0,20,0">

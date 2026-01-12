@@ -63,7 +63,7 @@ namespace SqlHelper.ViewModels
             }
         }
         public RelayCommand SqlConnectTestCommand { get; }
-
+        // ISqlSettingService IDatabase app 依赖注入
         public SqlSettingViewModel(ISqlSettingService sqlSettingService,IDatabase mysqlDatabase)
         {
             SqlConnectTestCommand = new RelayCommand(SqlConnectTest);
