@@ -217,7 +217,7 @@ namespace SqlHelper.Services
             }
             return 0;
         }
-
+        // 加载SQL中的模型和部件名称 返回 0 -1 
         public int LoadAssemblyTableAndSpecificationTable(string tableName, out List<OccurrenceSqlModel> occurrenceSqlModels, out string resultInfo)
         {
             occurrenceSqlModels = new List<OccurrenceSqlModel>();
@@ -284,7 +284,6 @@ namespace SqlHelper.Services
             try
             {
                 string dbName = conn.Database;
-
                 // 1. 检查表是否存在
                 string checkTableSql = @"SELECT COUNT(*) 
                                  FROM information_schema.tables 
@@ -338,6 +337,135 @@ namespace SqlHelper.Services
                 return false;
             }
             return false;
+        }
+
+        /// <summary>
+        /// 获取指定表中某字段的所有值
+        /// </summary>
+        /// <param name="tableName">表名</param>
+        /// <param name="fieldName">字段名</param>
+        /// <param name="distinct">是否去重</param>
+        /// <param name="values">返回的值集合</param>
+        /// <param name="resultInfo">返回的信息</param>
+        /// <returns>0 成功；-1 错误</returns>
+        public int GetFieldValues(string tableName, string fieldName, bool distinct, out List<string> values, out string resultInfo)
+        {
+            values = new List<string>();
+            resultInfo = "";
+            try
+            {
+                using (var conn = new MySqlConnection(DbConfig.ConnectionString))
+                {
+                    conn.Open();
+                    if (!CheckExistTable(conn, tableName))
+                    {
+                        resultInfo = "表不存在";
+                        return -1;
+                    }
+                    string dbName = conn.Database;
+                    string checkColumnSql = @"SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=@db AND table_name=@table AND column_name=@column";
+                    using (var cmdCheck = new MySqlCommand(checkColumnSql, conn))
+                    {
+                        cmdCheck.Parameters.AddWithValue("@db", dbName);
+                        cmdCheck.Parameters.AddWithValue("@table", tableName);
+                        cmdCheck.Parameters.AddWithValue("@column", fieldName);
+                        if (Convert.ToInt32(cmdCheck.ExecuteScalar()) == 0)
+                        {
+                            resultInfo = "字段不存在";
+                            return -1;
+                        }
+                    }
+                    string distinctClause = distinct ? "DISTINCT " : "";
+                    string sql = $@"SELECT {distinctClause}`{fieldName}` FROM `{tableName}`";
+                    using (var cmd = new MySqlCommand(sql, conn))
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            var val = reader.IsDBNull(0) ? "" : reader.GetValue(0).ToString();
+                            values.Add(val);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                resultInfo = $"获取字段值错误:{ex.Message}";
+                return -1;
+            }
+            return 0;
+        }
+
+        /// <summary>
+        /// 获取指定表中多个字段的值（按行返回，每行为字段名->值 映射）
+        /// </summary>
+        /// <param name="tableName">表名</param>
+        /// <param name="fieldNames">字段名集合（按顺序）</param>
+        /// <param name="distinct">是否对整行去重</param>
+        /// <param name="rows">返回的行集合，每行为 字段->值 的字典</param>
+        /// <param name="resultInfo">返回的信息</param>
+        /// <returns>0 成功；-1 错误</returns>
+        public int GetFieldValues(string tableName, IEnumerable<string> fieldNames, bool distinct, out List<Dictionary<string, string>> rows, out string resultInfo)
+        {
+            rows = new List<Dictionary<string, string>>();
+            resultInfo = "";
+            try
+            {
+                if (fieldNames == null || !fieldNames.Any())
+                {
+                    resultInfo = "字段列表为空";
+                    return -1;
+                }
+                var fieldsList = fieldNames.ToList();
+                using (var conn = new MySqlConnection(DbConfig.ConnectionString))
+                {
+                    conn.Open();
+                    if (!CheckExistTable(conn, tableName))
+                    {
+                        resultInfo = $"{tableName}表不存在";
+                        return -1;
+                    }
+                    string dbName = conn.Database;
+                    string checkColumnSql = @"SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=@db AND table_name=@table AND column_name=@column";
+                    foreach (var f in fieldsList)
+                    {
+                        using (var cmdCheck = new MySqlCommand(checkColumnSql, conn))
+                        {
+                            cmdCheck.Parameters.AddWithValue("@db", dbName);
+                            cmdCheck.Parameters.AddWithValue("@table", tableName);
+                            cmdCheck.Parameters.AddWithValue("@column", f);
+                            if (Convert.ToInt32(cmdCheck.ExecuteScalar()) == 0)
+                            {
+                                resultInfo = $"字段不存在:{f}";
+                                return -1;
+                            }
+                        }
+                    }
+                    string distinctClause = distinct ? "DISTINCT " : "";
+                    string selectFields = string.Join(", ", fieldsList.Select(f => $"`{f}`"));
+                    string sql = $@"SELECT {distinctClause}{selectFields} FROM `{tableName}`";
+                    using (var cmd = new MySqlCommand(sql, conn))
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            var row = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                            for (int i = 0; i < fieldsList.Count; i++)
+                            {
+                                var val = reader.IsDBNull(i) ? "" : reader.GetValue(i).ToString();
+                                row[fieldsList[i]] = val;
+                            }
+                            rows.Add(row);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                resultInfo = $"获取字段值错误:{ex.Message}";
+                return -1;
+            }
+            return 0;
         }
 
         /// <summary>
@@ -564,5 +692,6 @@ namespace SqlHelper.Services
                 return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
             }
         }
+
     }
 }

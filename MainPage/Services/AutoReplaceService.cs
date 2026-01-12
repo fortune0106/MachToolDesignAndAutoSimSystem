@@ -6,11 +6,10 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using Newtonsoft.Json;
-using MainPage.Configs;
 using DesignManager;
 using SolidEdgeFramework;
 using SolidEdgeAssembly;
-
+using MainPage.Models;
 // 别名解决命名空间冲突
 using IOPath = System.IO.Path;
 using SEApp = SolidEdgeFramework.Application;
@@ -22,7 +21,6 @@ namespace MainPage.Services
     /// </summary>
     public class AutoReplaceService
     {
-
         /// <summary>
         /// 执行自动替换
         /// </summary>

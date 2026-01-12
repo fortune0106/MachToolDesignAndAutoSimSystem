@@ -61,6 +61,8 @@ namespace MainPage
             services.AddTransient<NewCAEPageViewModel>();
             services.AddTransient<NewAccuracyPageViewModel>();
             services.AddTransient<NewModelingPageViewModel>();
+            services.AddTransient<NewMTFDPageModelingViewModel>();
+
 
             // 注册 Views
             services.AddSingleton<MainWindow>(provider =>

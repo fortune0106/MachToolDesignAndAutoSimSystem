@@ -1,11 +1,18 @@
+using MainPage.Models;
+using MainPage.Services;
+using Newtonsoft.Json.Linq;
+using SqlHelper.Services;
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Collections.ObjectModel;
+using System.Windows;
 using System.Windows.Input;
-using MainPage.Models;
+using static MainPage.Models.Utils;
+using static MainPage.Services.Logger;
 
 namespace MainPage.ViewModels
 {
@@ -21,6 +28,8 @@ namespace MainPage.ViewModels
         // 常量定义
         private const int AI_INFERENCE_DELAY_MS = 3000;
         private const int TOTAL_STEPS = 8;
+        private const int STEP_USER_INPUT = 1;
+        private const int STEP_USER_INPUT = 1;
         private const int STEP_KNOWLEDGE_DRIVEN = 2;
         private const string TEMP_FOLDER_NAME = "data";
         private const string AI_INFERENCE_FILE = "aiinf.ini";
@@ -32,43 +41,200 @@ namespace MainPage.ViewModels
         private bool _isInferring;
         private string _inferenceResult;
         private RequirementParameter _selectedParameter;
+        private string _userParam;
+
+        // 推理服务
+        private readonly AppConfigService _configService;// 配置文件
+        private readonly DeepSeekApiService _deepSeekApi;// ai接口
+        private readonly IDatabase _database;
+
+
+        // 推理参数
+        private string _selectedPartType = string.Empty; // 选中的零件类型
+        private string _selectedPartMaterial = string.Empty; // 选中的零件材质
+        private string _selectedProcessMethod = string.Empty;// 选中的加工方式
+        private string _selectedDimensionToleranceGrades = string.Empty; // 选中的尺寸公差等级
+        private string _selectedShapePositionToleranceGrades = string.Empty; // 选中的形位公差等级
+
+        // 模数1-50
+        private int _modulus_max = 50;
+        private int _modulus_min = 1;
+
+        // 齿数
+        private int _teethCount_max = 17;
+        private int _teethCount_min = 10;
+
+        // 压力角
+        private double _pressureAngle_max = 20;
+        private double _pressureAngle_min = 15;
+
+        // 切削深度
+        private double _cuttingDepth_max = 3;
+        private double _cuttingDepth_min = 1.5;
+
+        // 进给量
+        private double _feedRate_max = 0.20;
+        private double _feedRate_min = 0.10;
 
         public NewMTFDPageViewModel()
         {
             _projectData = new MTFDProjectData();
-            
+
+
             // 初始化需求参数（只显示参数名，值为空）
-            RequirementParameters = new ObservableCollection<RequirementParameter>
-            {
-                new RequirementParameter { ParameterName = "加工对象", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "法向模数", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "精度等级", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "材料", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "", ParameterValue = "" },
-                new RequirementParameter { ParameterName = "", ParameterValue = "" }
-            };
-            
+            _configService = new AppConfigService();
+            _deepSeekApi = new DeepSeekApiService(_configService.ApiKey);
+            _database = new MySqlDatabase();
+
+            // 初始化集合
+            PartTypes = new ObservableCollection<string>(); // 零件类型
+            PartMaterials = new ObservableCollection<string>(); // 零件材质
+            ProcessMethods = new ObservableCollection<string>(); // 加工方式
+            //PrecisionGrades = new ObservableCollection<string>(); // 精度等级
+
+            // 精度等级
+            DimensionToleranceGrades = new ObservableCollection<string>(); // 尺寸公差等级
+            ShapePositionToleranceGrades = new ObservableCollection<string>(); // 形位公差等级
+
+            // 初始化需求参数集合
+            //RequirementParameters = new ObservableCollection<RequirementParameter>();
+
+            // 其他集合初始化
+            InitializeCollections();
+            // 初始化命令
+            //StartInferenceCommand = new RelayCommand(async _ => await StartInferenceAsync(), _ => IsInferenceEnabled);
             PreviousCommand = new RelayCommand(_ => GoPrevious(), _ => CanGoPrevious);
             NextCommand = new RelayCommand(async _ => await GoNextAsync(), _ => CanGoNext);
-            AddParameterCommand = new RelayCommand(_ => AddParameter());
-            DeleteParameterCommand = new RelayCommand(_ => DeleteParameter(), _ => CanDeleteParameter);
+            //AddParameterCommand = new RelayCommand(_ => AddParameter());
+            //DeleteParameterCommand = new RelayCommand(_ => DeleteParameter(), _ => CanDeleteParameter);
+            //AddParameterCommand = new RelayCommand(_ => AddParameter());
+            //DeleteParameterCommand = new RelayCommand(_ => DeleteParameter(), _ => CanDeleteParameter);
             UpdateStatusMessage();
         }
+        #region
+        public ObservableCollection<string> PartTypes { get; }
+        public ObservableCollection<string> PartMaterials { get; }
+        public ObservableCollection<string> ProcessMethods { get; }
 
+        // 精度等级集合
+        public ObservableCollection<string> DimensionToleranceGrades { get; }// 尺寸公差等级
+        public ObservableCollection<string> ShapePositionToleranceGrades { get; }// 形位公差等级
+
+        /// 选中的零件类型
+        public string SelectedPartType
+        {
+            get => _selectedPartType;
+            set => SetProperty(ref _selectedPartType, value);
+        }
+        public string UserParam
+        {
+            get => _userParam;
+            set => SetProperty(ref _userParam, value);
+        }
+        /// 选中的零件材质
+        public string SelectedPartMaterial
+        {
+            get => _selectedPartMaterial;
+            set => SetProperty(ref _selectedPartMaterial, value);
+        }
+
+        /// 选中的加工方式
+        public string SelectedProcessMethod
+        {
+            get => _selectedProcessMethod;
+            set => SetProperty(ref _selectedProcessMethod, value);
+        }
+
+        public int ModulusMax
+        {
+            get => _modulus_max;
+            set => SetProperty(ref _modulus_max, Clamp(value, 1, 50));
+        }
+        public int ModulusMin
+        {
+            get => _modulus_min;
+            set => SetProperty(ref _modulus_min, Clamp(value, 1, 50));
+        }
+        public int TeethCountMax
+        {
+            get => _teethCount_max;
+            set => SetProperty(ref _teethCount_max, Clamp(value, 10, 100));
+        }
+
+        public int TeethCountMin
+        {
+            get => _teethCount_min;
+            set => SetProperty(ref _teethCount_min, Clamp(value, 10, 100));
+        }
+
+        public double PressureAngleMax
+        {
+            get => _pressureAngle_max;
+            set => SetProperty(ref _pressureAngle_max, Clamp(value, 0, 90));
+        }
+
+        public double PressureAngleMin
+        {
+            get => _pressureAngle_min;
+            set => SetProperty(ref _pressureAngle_min, Clamp(value, 0, 90));
+        }
+        public double CuttingDepthMax
+        {
+            get => _cuttingDepth_max;
+            set => SetProperty(ref _cuttingDepth_max, Clamp(value, 0.01, 10.0));
+        }
+
+        public double CuttingDepthMin
+        {
+            get => _cuttingDepth_min;
+            set => SetProperty(ref _cuttingDepth_min, Clamp(value, 0.01, 10.0));
+        }
+        public double FeedRateMax
+        {
+            get => _feedRate_max;
+            set => SetProperty(ref _feedRate_max, Clamp(value, 0.01, 1.0));
+        }
+
+        public double FeedRateMin
+        {
+            get => _feedRate_min;
+            set => SetProperty(ref _feedRate_min, Clamp(value, 0.01, 1.0));
+        }
+        /// 选中的精度等级
+        /// 
+        public string SelectedDimensionToleranceGrade
+        {
+            get => _selectedDimensionToleranceGrades;
+            set => SetProperty(ref _selectedDimensionToleranceGrades, value);
+        }
+        public string SelectedShapePositionToleranceGrade
+        {
+            get => _selectedShapePositionToleranceGrades;
+            set => SetProperty(ref _selectedShapePositionToleranceGrades, value);
+        }
+        #endregion
+        private void InitializeCollections()
+        {
+            // 初始化零件类型集合
+            _configService.GetSectionValues("PARTTYPE", PartTypes);
+            SelectedPartType = PartTypes.FirstOrDefault() ?? string.Empty;
+
+            _configService.GetSectionValues("PARTMATERIAL", PartMaterials);
+            SelectedPartMaterial = PartMaterials.FirstOrDefault() ?? string.Empty;
+
+            _configService.GetSectionValues("PROCESSING_METHOD", ProcessMethods);
+            SelectedProcessMethod = ProcessMethods.FirstOrDefault() ?? string.Empty;
+
+            // 初始化其他精度等级集合
+            _configService.GetSubSectionValues("PRECISION_GRADE", "尺寸公差精度等级", DimensionToleranceGrades);
+            SelectedDimensionToleranceGrade = DimensionToleranceGrades.FirstOrDefault() ?? string.Empty;
+
+            _configService.GetSubSectionValues("PRECISION_GRADE", "形状和位置公差精度等级", ShapePositionToleranceGrades);
+            SelectedShapePositionToleranceGrade = ShapePositionToleranceGrades.FirstOrDefault() ?? string.Empty;
+
+        }
         // 需求参数集合
-        public ObservableCollection<RequirementParameter> RequirementParameters { get; set; }
+        //public ObservableCollection<RequirementParameter> RequirementParameters { get; set; }
 
         // 选中的参数
         public RequirementParameter SelectedParameter
@@ -76,10 +242,16 @@ namespace MainPage.ViewModels
             get => _selectedParameter;
             set
             {
-                if (SetProperty(ref _selectedParameter, value))
-                {
-                    OnPropertyChanged(nameof(CanDeleteParameter));
-                }
+                SetProperty(ref _selectedParameter, value);
+                //if (SetProperty(ref _selectedParameter, value))
+                //{
+                //    OnPropertyChanged(nameof(CanDeleteParameter));
+                //}
+                SetProperty(ref _selectedParameter, value);
+                //if (SetProperty(ref _selectedParameter, value))
+                //{
+                //    OnPropertyChanged(nameof(CanDeleteParameter));
+                //}
             }
         }
 
@@ -157,20 +329,21 @@ namespace MainPage.ViewModels
         // 导航命令
         public ICommand PreviousCommand { get; }
         public ICommand NextCommand { get; }
-        
+
+
         // 参数管理命令
-        public ICommand AddParameterCommand { get; }
-        public ICommand DeleteParameterCommand { get; }
+        //public ICommand AddParameterCommand { get; }
+        //public ICommand DeleteParameterCommand { get; }
+        //public bool CanDeleteParameter => SelectedParameter != null;
+        //public ICommand AddParameterCommand { get; }
+        //public ICommand DeleteParameterCommand { get; }
+        //public bool CanDeleteParameter => SelectedParameter != null;
 
         // 是否可以后退
         public bool CanGoPrevious => CurrentStep > 1;
 
         // 是否可以前进
         public bool CanGoNext => ValidateCurrentStep();
-        
-        // 是否可以删除参数
-        public bool CanDeleteParameter => SelectedParameter != null;
-
         private void GoPrevious()
         {
             if (CanGoPrevious)
@@ -182,7 +355,6 @@ namespace MainPage.ViewModels
         private async Task GoNextAsync()
         {
             if (!CanGoNext) return;
-
             // 在离开步骤2时，保存修改后的AI推理结果
             if (CurrentStep == STEP_KNOWLEDGE_DRIVEN)
             {
@@ -207,16 +379,11 @@ namespace MainPage.ViewModels
                 try
                 {
                     var folderPath = GetTempFolderPath();
-                    
-                    // 确保目录存在
                     if (!Directory.Exists(folderPath))
                     {
                         Directory.CreateDirectory(folderPath);
                     }
-                    
                     var filePath = Path.Combine(folderPath, AI_INFERENCE_MODIFIED_FILE);
-                    
-                    // 保存修改后的内容
                     File.WriteAllText(filePath, InferenceResult ?? string.Empty, Encoding.UTF8);
                 }
                 catch (Exception ex)
@@ -229,26 +396,45 @@ namespace MainPage.ViewModels
         }
         
         // 新增参数行
-        private void AddParameter()
-        {
-            var newParam = new RequirementParameter 
-            { 
-                ParameterName = "", 
-                ParameterValue = "" 
-            };
-            RequirementParameters.Add(newParam);
-            // 选中新添加的行
-            SelectedParameter = newParam;
-        }
+        //private void AddParameter()
+        //{
+        //    var newParam = new RequirementParameter 
+        //    { 
+        //        ParameterName = "", 
+        //        ParameterValue = "" 
+        //    };
+        //    RequirementParameters.Add(newParam);
+        //    // 选中新添加的行
+        //    SelectedParameter = newParam;
+        //}
+        //private void AddParameter()
+        //{
+        //    var newParam = new RequirementParameter 
+        //    { 
+        //        ParameterName = "", 
+        //        ParameterValue = "" 
+        //    };
+        //    RequirementParameters.Add(newParam);
+        //    // 选中新添加的行
+        //    SelectedParameter = newParam;
+        //}
         
-        // 删除选中的参数行
-        private void DeleteParameter()
-        {
-            if (SelectedParameter != null && RequirementParameters.Contains(SelectedParameter))
-            {
-                RequirementParameters.Remove(SelectedParameter);
-            }
-        }
+        //// 删除选中的参数行
+        //private void DeleteParameter()
+        //{
+        //    if (SelectedParameter != null && RequirementParameters.Contains(SelectedParameter))
+        //    {
+        //        RequirementParameters.Remove(SelectedParameter);
+        //    }
+        //}
+        //// 删除选中的参数行
+        //private void DeleteParameter()
+        //{
+        //    if (SelectedParameter != null && RequirementParameters.Contains(SelectedParameter))
+        //    {
+        //        RequirementParameters.Remove(SelectedParameter);
+        //    }
+        //}
 
         // 验证当前步骤
         private bool ValidateCurrentStep()
@@ -256,10 +442,16 @@ namespace MainPage.ViewModels
             switch (CurrentStep)
             {
                 case 1:
-                    // 检查是否至少有一个参数有值
-                    return RequirementParameters.Any(p => 
-                        !string.IsNullOrWhiteSpace(p.ParameterName) || 
-                        !string.IsNullOrWhiteSpace(p.ParameterValue));
+                    return true;
+                    //// 检查是否至少有一个参数有值
+                    //return RequirementParameters.Any(p => 
+                    //    !string.IsNullOrWhiteSpace(p.ParameterName) || 
+                    //    !string.IsNullOrWhiteSpace(p.ParameterValue));
+                    return true;
+                    //// 检查是否至少有一个参数有值
+                    //return RequirementParameters.Any(p => 
+                    //    !string.IsNullOrWhiteSpace(p.ParameterName) || 
+                    //    !string.IsNullOrWhiteSpace(p.ParameterValue));
                 case 2:
                 case 3:
                 case 4:
@@ -284,7 +476,24 @@ namespace MainPage.ViewModels
                     break;
                     
                 case STEP_KNOWLEDGE_DRIVEN:
-                    // 步骤2：启动推理状态，读取AI推理结果
+                    // update user param for inference
+                    UserParam = $"用户参数：" +
+                   $"\r 零件类型:{_selectedPartType} \r 零件材质：{_selectedPartMaterial} \r 加工方式：{_selectedProcessMethod} \r " +
+                   $"\r 模数：{_modulus_min}~{_modulus_max} \r 齿数：{_teethCount_min}~{_teethCount_max} " +
+                   $" \r 压力角{_pressureAngle_min}~{_pressureAngle_max} \r 切削深度：{_cuttingDepth_min}~{_cuttingDepth_max}" +
+                   $"\r 进给量 {_feedRate_max}~{_feedRate_min}" +
+                   $"\r 尺寸公差等级：{_selectedDimensionToleranceGrades} " +
+                   $"\r形位公差等级:{_selectedShapePositionToleranceGrades}";
+
+                    // update user param for inference
+                    UserParam = $"用户参数：" +
+                   $"\r 零件类型:{_selectedPartType} \r 零件材质：{_selectedPartMaterial} \r 加工方式：{_selectedProcessMethod} \r " +
+                   $"\r 模数：{_modulus_min}~{_modulus_max} \r 齿数：{_teethCount_min}~{_teethCount_max} " +
+                   $" \r 压力角{_pressureAngle_min}~{_pressureAngle_max} \r 切削深度：{_cuttingDepth_min}~{_cuttingDepth_max}" +
+                   $"\r 进给量 {_feedRate_max}~{_feedRate_min}" +
+                   $"\r 尺寸公差等级：{_selectedDimensionToleranceGrades} " +
+                   $"\r形位公差等级:{_selectedShapePositionToleranceGrades}";
+
                     await LoadInferenceResultAsync();
                     break;
                     
@@ -304,12 +513,12 @@ namespace MainPage.ViewModels
         {
             IsInferring = true;
             await Task.Delay(AI_INFERENCE_DELAY_MS);
-            
             try
             {
                 var folderPath = GetTempFolderPath();
                 var filePath = Path.Combine(folderPath, AI_INFERENCE_FILE);
-                
+                await StartInferenceAsync();
+                await StartInferenceAsync();
                 if (File.Exists(filePath))
                 {
                     // .NET Framework 4.8 不支持 ReadAllTextAsync，使用 Task.Run 包装
@@ -328,15 +537,8 @@ namespace MainPage.ViewModels
             {
                 IsInferring = false;
             }
-        }
-
-        // 获取temp文件夹路径
-        private static string GetTempFolderPath()
-        {
-            // 使用统一的 data 目录（exe 所在目录的 data 文件夹）
-            return Configs.PathConfig.DataDirectory;
-        }
-
+        }        
+        }        
         // 更新状态消息
         private void UpdateStatusMessage()
         {
@@ -353,7 +555,58 @@ namespace MainPage.ViewModels
                 _ => ""
             };
         }
+        private async Task StartInferenceAsync()
+        {
+            var filePath = Path.Combine(GetTempFolderPath(), AI_INFERENCE_FILE);
+            var chooseResultPath = Path.Combine(GetTempFolderPath(), "chooseresult.json");
 
+            try
+            {
+
+                var prompt = UserParam + $"生成对应的机床参数报告";
+                // 先遍历总表数据库告诉ai有哪些类型的机床可以选择。
+                string tableName = "StandardAssembliesTable";
+                IEnumerable<string> fieldNames = new List<string> { "Type", "Spec"}; 
+                bool distinct = true; // 是否去重
+                List<Dictionary<string, string>> rows;
+                string resultInfo;
+                int resultCode = _database.GetFieldValues(tableName, fieldNames, distinct, out rows, out resultInfo);
+                string machToolInfo = string.Join(",",rows.Select(row => $"{{Type:{row["Type"]},Spec:{row["Spec"]}}}"));
+                var aiResponse = await _deepSeekApi.ChatCompletionAsync(
+                    $"你是一个专业的机床设计师，现在根据以下参数：{prompt}找到合适的机床模型",
+                    $"然后在这个机床库中选择机床,以下是数据库中的机床模型列表{machToolInfo}。若找到合适机床" +
+                    $"则在报告中输出：{{\"AssemblyType\": \"\", \"Specification\": \"\"}}。输出的值必须和数据库中的数据对应不然无法用于后续搜索",
+                    temperature: 0.5
+                );
+                var mechToolOut = await _deepSeekApi.ChatCompletionAsync
+                    (
+                        $"分析以下AI分析报告：{aiResponse}",
+                        $"如果未找到合适机床请返回\"未找到合适机床\"，如果返回了推荐的机床型号则按照以下格式返回：" +
+                        "{\"AssemblyType\": \"Type\", \"Specification\": \"Spec\"},不要有多余的文字",
+                        temperature: 0.7
+                    );
+                if (mechToolOut == "未找到合适机床" || mechToolOut == "\"未找到合适机床\"")
+                {
+                    MessageBox.Show("未找到合适机床模型");
+                }
+                else
+                {
+                    File.WriteAllText(chooseResultPath, mechToolOut ?? string.Empty, Encoding.UTF8);
+                }
+                    Logger.Log(mechToolOut);
+                if (!string.IsNullOrEmpty(aiResponse))
+                {
+                    InferenceResult += $"\n\n=== AI生成的专业建议 ===\n{aiResponse}";
+                    InferenceResult += "\n注意：以上包含AI生成内容，仅供参考";
+                }
+            }
+            catch (Exception ex)
+            {
+                InferenceResult += $"\n\nAI调用失败: {ex.Message}";
+                InferenceResult += "请检查网络连接和API配置";
+            }
+            File.WriteAllText(filePath, InferenceResult ?? string.Empty, Encoding.UTF8);
+        }
         public MTFDProjectData ProjectData => _projectData;
     }
 }

@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
-using System.Linq;
-using System.Windows;
+//using System.Linq;
+//using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media.Media3D;
+//using System.Windows.Media.Media3D;
 using Newtonsoft.Json;
 using SqlHelper.Models;
 using SqlHelper.Services;
+using MainPage.Models;
 
 namespace MainPage.ViewModels
 {
@@ -27,11 +28,10 @@ namespace MainPage.ViewModels
 
         // 优化建议对话框打开委托（由 View 层注入）
         public Action ShowOptimizationSuggestion { get; set; }
-
-        public NewMTFDPageModelingViewModel() : this(null)
-        {
-        }
-
+        // 在app.xaml.cs中通过依赖注入传递,不需要无参构造函数
+        //public NewMTFDPageModelingViewModel() : this(null)
+        //{
+        //}
         public NewMTFDPageModelingViewModel(IDatabase database)
         {
             _database = database;
@@ -159,12 +159,12 @@ namespace MainPage.ViewModels
         {
             try
             {
-                AddLog($"开始加载配置文件: {Configs.PathConfig.ChooseResultJson}");
+                AddLog($"开始加载配置文件: {PathConfig.ChooseResultJson}");
 
                 // 检查文件是否存在
-                if (!File.Exists(Configs.PathConfig.ChooseResultJson))
+                if (!File.Exists(PathConfig.ChooseResultJson))
                 {
-                    AddLog($"配置文件不存在: {Configs.PathConfig.ChooseResultJson}");
+                    AddLog($"配置文件不存在: {PathConfig.ChooseResultJson}");
                     AddLog("请确保选型结果已保存到该路径");
                     return;
                 }
@@ -177,7 +177,7 @@ namespace MainPage.ViewModels
                 }
 
                 // 读取JSON配置
-                string jsonContent = File.ReadAllText(Configs.PathConfig.ChooseResultJson);
+                string jsonContent = File.ReadAllText(PathConfig.ChooseResultJson);
                 AddLog($"读取到JSON内容: {jsonContent}");
 
                 var config = JsonConvert.DeserializeObject<MachineConfig>(jsonContent);
@@ -202,7 +202,7 @@ namespace MainPage.ViewModels
                 AddLog($"异常堆栈: {ex.StackTrace}");
             }
         }
-
+        /// specification 这个参数有什么具体意义嘛？
         /// <summary>
         /// 从数据库加载零件信息
         /// </summary>

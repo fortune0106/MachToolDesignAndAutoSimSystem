@@ -61,5 +61,27 @@ namespace SqlHelper.Services
         /// <param name="resultInfo">加载结果</param>
         /// <returns></returns>
          int LoadAssemblyTableAndSpecificationTable(string tableName, out List<OccurrenceSqlModel> occurrenceSqlModels, out string resultInfo);
+
+        /// <summary>
+        /// 获取指定表中某字段的所有值
+        /// </summary>
+        /// <param name="tableName">表名</param>
+        /// <param name="fieldName">字段名</param>
+        /// <param name="distinct">是否去重</param>
+        /// <param name="values">返回的值集合</param>
+        /// <param name="resultInfo">返回的信息</param>
+        /// <returns>0 成功；-1 错误</returns>
+        int GetFieldValues(string tableName, string fieldName, bool distinct, out List<string> values, out string resultInfo);
+
+        /// <summary>
+        /// 获取指定表中多个字段的值（按行返回，每行为字段名->值 映射）
+        /// </summary>
+        /// <param name="tableName">表名</param>
+        /// <param name="fieldNames">字段名集合（按顺序）</param>
+        /// <param name="distinct">是否对整行去重</param>
+        /// <param name="rows">返回的行集合，每行为 字段->值 的字典</param>
+        /// <param name="resultInfo">返回的信息</param>
+        /// <returns>0 成功；-1 错误</returns>
+        int GetFieldValues(string tableName, IEnumerable<string> fieldNames, bool distinct, out List<Dictionary<string, string>> rows, out string resultInfo);
     }
 }

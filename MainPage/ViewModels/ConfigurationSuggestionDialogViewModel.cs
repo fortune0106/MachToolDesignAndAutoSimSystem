@@ -141,7 +141,7 @@ namespace MainPage.ViewModels
         /// </summary>
         private void SaveRemainingToJson()
         {
-            string jsonPath = Configs.PathConfig.ModifySuggestionsModifyJson;
+            string jsonPath = PathConfig.ModifySuggestionsModifyJson;
             
             try
             {
