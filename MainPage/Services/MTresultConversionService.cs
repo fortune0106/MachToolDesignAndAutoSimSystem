@@ -100,6 +100,7 @@ namespace MainPage.Services
         /// 构建 sizechangeparts 数组：
         /// 1. 替换（Replace=true）：添加 "旧零件名(remove)", "新零件名(replace)"
         /// 2. 尺寸修改（VariablesJson != VariablesJson_modify）：添加零件名
+        /// 3. 自动添加变更零件的上级装配（排除顶层总装）
         /// </summary>
         private static List<string> BuildSizeChangeParts(dynamic parts)
         {
@@ -109,6 +110,7 @@ namespace MainPage.Services
             foreach (var part in parts)
             {
                 bool replace = part.Replace != null && (bool)part.Replace;
+                string parentName = part.ParentName?.ToString() ?? "";
                 
                 // 处理替换件
                 if (replace)
@@ -120,6 +122,8 @@ namespace MainPage.Services
                     {
                         result.Add($"{oldPartName}(remove)");
                         result.Add($"{newPartName}(replace)");
+                        // 添加上级装配
+                        AddParentAssemblies(result, parentName);
                     }
                 }
                 // 处理尺寸修改件（非替换但尺寸被修改）
@@ -129,11 +133,37 @@ namespace MainPage.Services
                     if (!string.IsNullOrEmpty(partName))
                     {
                         result.Add(partName);
+                        // 添加上级装配
+                        AddParentAssemblies(result, parentName);
                     }
                 }
             }
             
             return result;
+        }
+
+        /// <summary>
+        /// 添加上级装配到 sizechangeparts（排除顶层总装，避免重复）
+        /// </summary>
+        /// <param name="result">结果列表</param>
+        /// <param name="parentName">父级路径，格式：ass11.asm\\ass-gongzuotai.asm</param>
+        private static void AddParentAssemblies(List<string> result, string parentName)
+        {
+            if (string.IsNullOrEmpty(parentName)) return;
+            
+            // 按 \ 分割父级路径（ParentName中是单个反斜杠）
+            var levels = parentName.Split(new[] { '\\' }, StringSplitOptions.RemoveEmptyEntries);
+            
+            // 跳过第一级（顶层总装），从第二级开始添加
+            for (int i = 1; i < levels.Length; i++)
+            {
+                string asm = levels[i].Trim();
+                // 只添加 .asm 文件且避免重复
+                if (asm.EndsWith(".asm", StringComparison.OrdinalIgnoreCase) && !result.Contains(asm))
+                {
+                    result.Add(asm);
+                }
+            }
         }
 
         private static string BuildOccurrence(string path, List<dynamic> vars)

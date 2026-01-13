@@ -300,7 +300,10 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <!-- data文件夹：仅保留在项目中，不复制到输出目录（运行时自动生成）-->
-    <None Include="data\**\*">
+    <None Include="data\aiinf.ini">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </None>
+    <None Include="data\ModifySuggestions.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>
   </ItemGroup>
