@@ -26,104 +26,68 @@ namespace VariableEditor.Services
             _loadVariableListService = loadVariableListService;
         }
 
-        public bool CreateNewSpectification(string replacePath, OccurrenceModel oldOccurrence, string specificationName, string specificationPath,
-            string specificationFormula)
+   
+
+        public string CreateNewSpecification( string topDocumentFileName, string newTopDocumentName)
         {
-            bool isSuccess = false;
+
+            DesignManager.Application dmApplication = null;
             try
             {
-                string newSpecificationFullname = Path.Combine(specificationPath, specificationName);
-                TreeGridNode treeGridElement = oldOccurrence.ParentNode;
-                oldOccurrence.Occurrence.Replace(replacePath, true);
-                int oldIndex = treeGridElement.ChildNodes.IndexOf(oldOccurrence);
-                oldOccurrence.SqlModel.OccurrenceName = Path.GetFileName(replacePath);
-                oldOccurrence.SqlModel.ImageExtension = Path.GetExtension(replacePath);
-                OccurrenceModel newOccurrence = new OccurrenceModel()
+                dmApplication = new DesignManager.Application(); 
+                dmApplication.DisplayAlerts =0;
+                dmApplication.Visible =0;
+                DesignManager.Document document = dmApplication.OpenFileInDesignManager(topDocumentFileName);
+                string savePath = GetIncrementedFolderPath( Path.Combine(Path.GetDirectoryName(topDocumentFileName), Path.GetFileNameWithoutExtension(newTopDocumentName)));
+                dmApplication.SetActionForAllFiles(DesignManager.DesignManagerAction.SaveAsAllAction, savePath);
+                if (dmApplication.PerformAction() == 0)
                 {
-                    Name = Path.GetFileName(replacePath),
-                    ImageExtension = Path.GetExtension(replacePath),
-                    Document = oldOccurrence.Occurrence.OccurrenceDocument,
-                    HasChildNodes = true,
-                    Occurrence = oldOccurrence.Occurrence,
-                    CopyLinkedVariableFromClipboard = oldOccurrence.CopyLinkedVariableFromClipboard,
-                    TopOccurrenceModel = oldOccurrence.TopOccurrenceModel,
-                    SqlModel = oldOccurrence.SqlModel
-                };
-
-                //删除旧部件的变量表名称
-                UpdateVariables(oldOccurrence, oldOccurrence.TopOccurrenceModel.AllVariableNames, false);
-                _loadVariableListService.LoadVariables(newOccurrence);
-                treeGridElement.ChildNodes[oldIndex] = newOccurrence;
-                newOccurrence.TopOccurrenceModel.Document.SaveAs(newSpecificationFullname);
-                newOccurrence.TopOccurrenceModel.ExistTable = false;
-                newOccurrence.TopOccurrenceModel.Name = newOccurrence.TopOccurrenceModel.Document.Name;
-                newOccurrence.TopOccurrenceModel.SqlModel.OccurrenceName = newOccurrence.TopOccurrenceModel.Name;
-                if (!newOccurrence.ParentNode.Equals(newOccurrence.TopOccurrenceModel))
-                {
-                    UpdateVariables((OccurrenceModel)newOccurrence.ParentNode, oldOccurrence.TopOccurrenceModel.AllVariableNames, true);
+                    document.Close();
+                    string oldTopDocumentFileName = Path.Combine(savePath, Path.GetFileName(topDocumentFileName));
+                    string newTopDocumentFileName = Path.Combine(savePath, newTopDocumentName);
+                    dmApplication.OpenFileInDesignManager(oldTopDocumentFileName);
+                    object[] inputFileNames = new object[1] { oldTopDocumentFileName };
+                    object[] inputActions = new object[1] { DesignManager.DesignManagerAction.RenameAction };
+                    object[] listOfNewFileNames = new object[1] { newTopDocumentFileName };
+                    dmApplication.SetAction(1, inputFileNames, inputActions, listOfNewFileNames);
+                    if (dmApplication.PerformAction() == 0)
+                    {
+                        if (File.Exists(newTopDocumentFileName))
+                            return newTopDocumentFileName;
+                    }
                 }
-                UpdateVariables(oldOccurrence.TopOccurrenceModel, oldOccurrence.TopOccurrenceModel.AllVariableNames, true);
-                var variableModles = Tools.GetAllVariables(oldOccurrence.TopOccurrenceModel.ChildNodes);
-                _loadVariableListService.LoadKeyVariables(variableModles);
-                newOccurrence.TopOccurrenceModel.SpecificationRule=specificationFormula;
-                isSuccess = true;
+
             }
-            catch
+            catch (Exception ex)
             {
 
             }
-            return isSuccess;
-
+            finally
+            {
+                if (dmApplication != null) dmApplication.Quit();
+            }
+            return "";
         }
 
         /// <summary>
-        /// 更新变量
+        /// 获取保存路径
         /// </summary>
-        /// <param name="uppdateOccurrence"></param>
-        /// <param name="allVariableNames"></param>
-        private void UpdateVariables(OccurrenceModel uppdateOccurrence, List<string> allVariableNames, bool removeVariableTypeModel)
+        /// <param name="basePath">基础路径</param>
+        /// <returns></returns>
+        private string GetIncrementedFolderPath(string basePath)
         {
-            List<VariableTypeModel> variableTypeModels = new List<VariableTypeModel>();
-            if (uppdateOccurrence?.ChildNodes?.Count > 0)
+            if (!Directory.Exists(basePath)) return basePath;
+            int counter = 1;
+            string newPath;
+            do
             {
-                foreach (TreeGridNode treeGridElement in uppdateOccurrence.ChildNodes)
-                {
-                    if (treeGridElement is VariableTypeModel variableType)
-                    {
-                        if(variableType.ChildNodes?.Count > 0)
-                        {
-                            foreach (var variable in variableType.ChildNodes)
-                            {
-                                VariableModel variableModel = variable as VariableModel;
-                                if (variableModel != null && variableType.Name != "物理属性" && variableType.Name != "材料变量" && variableType.Name != "仿真变量"
-                            && variableModel.VariableName != "PhysicalProperties_Density" && variableModel.VariableName != "PhysicalProperties_Accuracy")
-                                {
-                                    if (allVariableNames.Contains(variableModel.DisplayName))
-                                        allVariableNames.Remove(variableModel.DisplayName);
-                                    OccurrenceSqlModel occurrenceSqlModel = uppdateOccurrence.SqlModel;
-                                    if (occurrenceSqlModel != null)
-                                    {
-                                        if (occurrenceSqlModel.Variables.Contains(variableModel))
-                                            occurrenceSqlModel.Variables.Remove(variableModel);
-                                    }
-                                }
-                            }
-                        }
-                        if (removeVariableTypeModel) //删除原有分类
-                            variableTypeModels.Add(variableType);
-
-                    }
-                }
-                if (removeVariableTypeModel)
-                {
-                    foreach (var item in variableTypeModels)
-                    {
-                        uppdateOccurrence.ChildNodes.Remove(item);
-                    }
-                    _loadVariableListService.LoadVariables(uppdateOccurrence);
-                }
-            }
+                newPath = $"{basePath}_{counter}";
+                counter++;
+            } while (Directory.Exists(newPath));
+            return newPath;
         }
+
+        
 
 
     }

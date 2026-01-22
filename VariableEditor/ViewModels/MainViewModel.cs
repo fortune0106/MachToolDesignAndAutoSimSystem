@@ -68,6 +68,8 @@ namespace VariableEditor.ViewModels
         /// </summary>
         public RelayCommand SaveToSqlCommand { get; }
 
+        public RelayCommand<Window> ReplaceSelectedOccurrenceCommand { get; }
+
         /// <summary>
         /// datagrid中当前选中对象
         /// </summary>
@@ -206,6 +208,7 @@ namespace VariableEditor.ViewModels
             VariableCheckCommand = new RelayCommand(VariableCheck);
             SaveToSqlCommand = new RelayCommand(SaveToSql);
             SqlSettingCommand = new RelayCommand<Window>(SqlSetting);
+            ReplaceSelectedOccurrenceCommand = new RelayCommand<Window>(ReplaceSelectedOccurrence);
             string server, port, database, userName, password;
             _sqlSettingService.LoadSqlSetting(out server, out port, out database, out userName, out password);
             DbConfig.ConnectionString = $"Server={server};Port={port};Database={database};" +
@@ -382,49 +385,147 @@ namespace VariableEditor.ViewModels
         {
             try
             {
+                string currentAssemblyFullName = assemblyDocument.FullName;
                 if (string.IsNullOrEmpty(AssemblyType)) //该型号不存在
                 {
                     MessageBox.Show($"模型型号未设置，请先设置模型型号", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
-                OccurrenceModel occurrenceModel = selectedModel as OccurrenceModel;
-                if (occurrenceModel != null && !occurrenceModel.IsTopAssembly)
+                if (assemblyDocument.Dirty)
                 {
-                    if (occurrenceModel.Occurrence.Subassembly)
-                    {
-                        MessageBox.Show($"请选择有效的部件对象!", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                    if (MessageBox.Show($"新增规格前需要先保存当前模型，是否进行保存？", "提示", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+                        assemblyDocument.Save();
+                    else
                         return;
-                    }
-                    var _createSpecificationViewModel = _serviceProvider.GetRequiredService<CreateSpecificationViewModel>();
-                    _createSpecificationViewModel.OldOccurrenceModel = occurrenceModel;
-                    _createSpecificationViewModel.ToReplaceModelPath = _createSpecificationViewModel.OldOccurrenceModel.Name;
-                    _createSpecificationViewModel.AssemblyNewName = occurrenceModel.TopOccurrenceModel.Name;
-                    _createSpecificationViewModel.AssemblyType = AssemblyType;
-                    var _createSpecificationWindow = _serviceProvider.GetRequiredService<CreateSpecificationWindow>();
-                    _createSpecificationWindow.DataContext = _createSpecificationViewModel;
-                    _createSpecificationWindow.Owner = currentWindow;
-                    _createSpecificationWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-                    _createSpecificationWindow.ShowDialog();
-                    if (_createSpecificationViewModel.Success)  //新建规格成功
-                    {
-                        AssemblySpecification = _createSpecificationViewModel.NewSpecificationName;
-                        LeftSpecificationRule = _createSpecificationViewModel.LeftSpecificationRule;
-                        RightSpecificationRule = _createSpecificationViewModel.RightSpecificationRule;
-                        SelectedOperation = _createSpecificationViewModel.SelectedOperation;
-                        _propertyHandlerService.SetPropertyValue(assemblyDocument, "AssemblyType", AssemblyType);
-                        _propertyHandlerService.SetPropertyValue(assemblyDocument, "AssemblySpec", AssemblySpecification);
-                    }
                 }
-                else
+                List<string> allKeyVariables = new List<string>();
+                GetAllKeyVariables(flatModel[0].ChildNodes, allKeyVariables);
+                TreeViewModel.Clear();
+                var _createSpecificationViewModel = _serviceProvider.GetRequiredService<CreateSpecificationViewModel>();
+                _createSpecificationViewModel.AssemblyOldFullName = currentAssemblyFullName;
+                _createSpecificationViewModel.AllVariableNames = (RootModel[0] as OccurrenceModel)?.AllVariableNames;
+                _createSpecificationViewModel.AssemblyNewName = Path.GetFileName(currentAssemblyFullName);
+                _createSpecificationViewModel.AssemblyType = AssemblyType;
+                var _createSpecificationWindow = _serviceProvider.GetRequiredService<CreateSpecificationWindow>();
+                _createSpecificationWindow.DataContext = _createSpecificationViewModel;
+                _createSpecificationWindow.Owner = currentWindow;
+                _createSpecificationWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                _createSpecificationWindow.ShowDialog();
+                if (_createSpecificationViewModel.Success)  //新建规格成功
                 {
-                    MessageBox.Show($"请选择有效的替换部件对象!", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                    string newSpecificationFileName = _createSpecificationViewModel.NewSpecificationPath;
+                    assemblyDocument = assemblyDocument.Application.Documents.Open(newSpecificationFileName);
+                    AssemblySpecification = _createSpecificationViewModel.NewSpecificationName;
+                    AssemblyType = _createSpecificationViewModel.AssemblyType;
+                    _propertyHandlerService.SetPropertyValue(assemblyDocument, "AssemblyType", AssemblyType);
+                    _propertyHandlerService.SetPropertyValue(assemblyDocument, "AssemblySpec", AssemblySpecification);
+                    LoadVariableTable();
+                    AssemblySpecification = _createSpecificationViewModel.NewSpecificationName;
+                    AssemblyType = _createSpecificationViewModel.AssemblyType;
+                    LeftSpecificationRule = _createSpecificationViewModel.LeftSpecificationRule;
+                    RightSpecificationRule = _createSpecificationViewModel.RightSpecificationRule;
+                    SelectedOperation = _createSpecificationViewModel.SelectedOperation;
+                    AddKeyVariables((OccurrenceModel)flatModel[0], flatModel[0].ChildNodes, allKeyVariables);
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"新建规格错误:{ex.Message}", "提示", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
 
+        /// <summary>
+        /// 获取所有的关键变量
+        /// </summary>
+        /// <param name="childNodes">总装子部件集合</param>
+        /// <param name="allKeyVariables">所有关键变量集合</param>
+        private void GetAllKeyVariables(ObservableCollection<TreeGridNode> childNodes, List<string> allKeyVariables)
+        {
+            foreach (var childNode in childNodes)
+            {
+                if (childNode is VariableTypeModel variableType)
+                {
+                    if (variableType.ChildNodes?.Count > 0)
+                    {
+                        foreach (var variable in variableType.ChildNodes)
+                        {
+                            VariableModel variableModel = variable as VariableModel;
+                            if (variableModel.IsKeyVariable && !allKeyVariables.Contains(variableModel.DisplayName))
+                                allKeyVariables.Add(variableModel.DisplayName);
+                        }
+                    }
+                }
+                else
+                {
+                    OccurrenceModel occurrenceModel = childNode as OccurrenceModel;
+                    if (occurrenceModel != null)
+                    {
+                        GetAllKeyVariables(occurrenceModel.ChildNodes, allKeyVariables);
+                    }
+                }
+            }
+        }
+        /// <summary>
+        /// 添加关键变量
+        /// </summary>
+        /// <param name="parentOccurrence">副部件对象</param>
+        /// <param name="childNodes">子节点集合</param>
+        /// <param name="allKeyVariables">所有关键变量集合</param>
+        private void AddKeyVariables(OccurrenceModel parentOccurrence, ObservableCollection<TreeGridNode> childNodes, List<string> allKeyVariables)
+        {
+
+            foreach (var childNode in childNodes)
+            {
+                if (childNode is VariableTypeModel variableType)
+                {
+                    if (variableType.ChildNodes?.Count > 0)
+                    {
+                        foreach (var variable in variableType.ChildNodes)
+                        {
+                            VariableModel variableModel = variable as VariableModel;
+                            if (allKeyVariables.Contains(variableModel.DisplayName))
+                                variableModel.IsKeyVariable = true;
+
+                        }
+                    }
+                }
+                else
+                {
+                    OccurrenceModel occurrenceModel = childNode as OccurrenceModel;
+                    if (occurrenceModel != null)
+                    {
+                        AddKeyVariables(occurrenceModel, occurrenceModel.ChildNodes, allKeyVariables);
+                    }
+                }
+            }
+        }
+
+        public void ReplaceSelectedOccurrence(Window currentWindow)
+        {
+            try
+            {
+                OccurrenceModel occurrenceModel = selectedModel as OccurrenceModel;
+                if (occurrenceModel != null && !occurrenceModel.IsTopAssembly)
+                {
+                    var _replaceOccurrenceViewModel = _serviceProvider.GetRequiredService<ReplaceOccurrenceViewModel>();
+                    var _replaceOccurrenceWindow = _serviceProvider.GetRequiredService<ReplaceOccurrenceWindow>();
+                    _replaceOccurrenceViewModel.ToReplaceModelName = occurrenceModel.Name;
+                    _replaceOccurrenceViewModel.SelectedOccurrenceModel = occurrenceModel;
+
+                    _replaceOccurrenceWindow.Owner = currentWindow;
+                    _replaceOccurrenceWindow.DataContext = _replaceOccurrenceViewModel;
+                    _replaceOccurrenceWindow.ShowDialog();
+                }
+                else
+                {
+                    MessageBox.Show($"请选择正确的替换部件", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"替换模型错误:{ex.Message}", "提示", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+           
         }
 
         /// <summary>
@@ -531,7 +632,7 @@ namespace VariableEditor.ViewModels
                                     }
                                 }
                             }
-                            var variableModles =Tools.GetAllVariables(flatModel);
+                            var variableModles = Tools.GetAllVariables(flatModel);
                             _loadVariableListService.LoadKeyVariables(variableModles);
                         }
                         else
@@ -562,7 +663,7 @@ namespace VariableEditor.ViewModels
         private bool CopyLinkedVariableToClipboard(string variableName, out string sourcePath)
         {
             bool hasCopyToClipboard = false;
-            var variableModles =Tools. GetAllVariables(flatModel);
+            var variableModles = Tools.GetAllVariables(flatModel);
             var linkedModels = variableModles.Where((v) => ((VariableModel)v).VariableName == variableName);
             sourcePath = "";
             foreach (VariableModel variable in linkedModels)

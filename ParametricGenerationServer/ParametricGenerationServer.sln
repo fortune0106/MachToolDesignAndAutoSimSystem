@@ -1,0 +1,33 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.1.11312.151
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParametricGenerationServer", "ParametricGenerationServer.csproj", "{9AF25898-24F7-6736-D731-C5720233DBBC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9AF25898-24F7-6736-D731-C5720233DBBC}.Debug|Any CPU.ActiveCfg = Release|x64
+		{9AF25898-24F7-6736-D731-C5720233DBBC}.Debug|Any CPU.Build.0 = Release|x64
+		{9AF25898-24F7-6736-D731-C5720233DBBC}.Debug|x64.ActiveCfg = Debug|x64
+		{9AF25898-24F7-6736-D731-C5720233DBBC}.Debug|x64.Build.0 = Debug|x64
+		{9AF25898-24F7-6736-D731-C5720233DBBC}.Release|Any CPU.ActiveCfg = Release|x64
+		{9AF25898-24F7-6736-D731-C5720233DBBC}.Release|Any CPU.Build.0 = Release|x64
+		{9AF25898-24F7-6736-D731-C5720233DBBC}.Release|x64.ActiveCfg = Release|x64
+		{9AF25898-24F7-6736-D731-C5720233DBBC}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {4E356FFB-F6A3-48BD-9E91-2BB6D99829E8}
+	EndGlobalSection
+	GlobalSection(StartupProjects) = preSolution
+		{9AF25898-24F7-6736-D731-C5720233DBBC} = {9AF25898-24F7-6736-D731-C5720233DBBC}
+	EndGlobalSection
+EndGlobal

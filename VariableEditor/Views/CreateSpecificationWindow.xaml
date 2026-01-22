@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:VariableEditor.Views"
         mc:Ignorable="d"
-        Title="新增规格" Height="380" Width="500"  ResizeMode="NoResize" WindowStyle="ToolWindow" WindowStartupLocation="CenterOwner">
+        Title="新增规格" Height="240" Width="500"  ResizeMode="NoResize" WindowStyle="ToolWindow" WindowStartupLocation="CenterOwner">
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="120"></ColumnDefinition>
@@ -13,9 +13,6 @@
             <ColumnDefinition Width="90"></ColumnDefinition>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
-            <RowDefinition></RowDefinition>
-            <RowDefinition></RowDefinition>
-            <RowDefinition></RowDefinition>
             <RowDefinition></RowDefinition>
             <RowDefinition></RowDefinition>
             <RowDefinition></RowDefinition>
@@ -33,27 +30,18 @@
         </Grid.Resources>
         <TextBlock Text="机床型号：" Style="{StaticResource TextBlockStyle}"></TextBlock>
         <TextBox Grid.Column="1" Text="{Binding AssemblyType}"  IsReadOnly="True" Style="{StaticResource TextBoxStyle}"></TextBox>
-        <TextBlock Grid.Row="1" Text="规格名称：" Style="{StaticResource TextBlockStyle}"></TextBlock>
+        <TextBlock Grid.Row="1" Text="新增规格名称：" Style="{StaticResource TextBlockStyle}"></TextBlock>
         <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding NewSpecificationName}" Style="{StaticResource TextBoxStyle}"></TextBox>
         <TextBlock Grid.Row="2" Text="总装新名称：" Style="{StaticResource TextBlockStyle}"></TextBlock>
         <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding AssemblyNewName}" Style="{StaticResource TextBoxStyle}"></TextBox>
-        <TextBlock Grid.Row="3" Text="总装路径：" Style="{StaticResource TextBlockStyle}"></TextBlock>
-        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding NewSpecificationPath,UpdateSourceTrigger=PropertyChanged}"  Style="{StaticResource TextBoxStyle}"></TextBox>
-        <Button Grid.Row="3" Grid.Column="2" Content=" 选择路径" VerticalAlignment="Center" Width="60" Margin="10,0,0,0" Command="{Binding SelectNewSpacifiactionPathCommand}"></Button>
-        <TextBlock Grid.Row="4" Text="当前替换模型：" Style="{StaticResource TextBlockStyle}"></TextBlock>
-        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding ToReplaceModelPath ,UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}"></TextBox>
-        <TextBlock Grid.Row="5" Text="替换为：" Style="{StaticResource TextBlockStyle}"></TextBlock>
-        <TextBox Grid.Row="5"  Grid.Column="1" Text="{Binding SelectedReplaceModelPath , UpdateSourceTrigger=PropertyChanged}"  Style="{StaticResource TextBoxStyle}"></TextBox>
-        <Button Grid.Column="2" Grid.Row="5" Content=" 选择模型" Margin="10,0,0,0" VerticalAlignment="Center" Width=" 60" Command="{Binding SelectReplaceModelPathCommand}"></Button>
-
-        <TextBlock Grid.Row="6"   Text="变量规则：" Style="{StaticResource TextBlockStyle}"></TextBlock>
-        <StackPanel Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+        <TextBlock Grid.Row="3"   Text="变量规则：" Style="{StaticResource TextBlockStyle}"></TextBlock>
+        <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
             <TextBox Text="{Binding LeftSpecificationRule}" Width="145" VerticalAlignment="Center"></TextBox>
             <ComboBox VerticalAlignment="Center" Margin="10,0,0,0"  Width="50" ItemsSource="{Binding Operations}" SelectedItem="{Binding SelectedOperation ,UpdateSourceTrigger=PropertyChanged}">
             </ComboBox>
-            <TextBox Text="{Binding RightSpecificationRule}" Width="145" Margin="10,14,0,14" VerticalAlignment="Center"></TextBox>
+            <TextBox Text="{Binding RightSpecificationRule}" Width="145" Margin="10,0,0,0" VerticalAlignment="Center"></TextBox>
         </StackPanel>
-        <StackPanel Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
+        <StackPanel Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
             <Button Content="确定" Width="50" Command="{Binding CreateNewSpecifiactionCommand}"></Button>
             <Button Content="取消" Width="50" Command="{Binding CancelCommand}"  Margin="5,0,0,0"></Button>
         </StackPanel>

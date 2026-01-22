@@ -2,9 +2,11 @@
 using System.Linq;
 using VariableEditor.Models;
 using AdvancedWpfTreeGrid;
+using System;
 
 namespace VariableEditor
 {
+    //工具类
     public static class Tools
     {
         /// <summary>
@@ -31,5 +33,7 @@ namespace VariableEditor
                 }
             });
         }
+
+     
     }
 }

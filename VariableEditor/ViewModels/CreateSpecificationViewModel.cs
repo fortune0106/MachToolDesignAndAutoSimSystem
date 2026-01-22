@@ -35,8 +35,6 @@ namespace VariableEditor.ViewModels
         /// </summary>
         public  string[] Operations { get; } = { ">", ">=", "=", "<", "<=" };
 
-        private string selectedReplaceModelPath;
-        private string toReplaceModelPath;
         private string newSpecificationPath;
         private string newSpecificationName;
         private string leftSpecificationRule;
@@ -53,30 +51,16 @@ namespace VariableEditor.ViewModels
         /// 是否新建成功
         /// </summary>
         public bool Success { get;private set; }
-        /// <summary>
-        /// 复制链接变量委托
-        /// </summary>
-        public CopyLinkedVariable CopyLinkedVariable { get; set; }
-        /// <summary>
-        /// 新增规格命令
-        /// </summary>
-        public RelayCommand AddNewSpecificationCommand { get; }
+  
+     
         /// <summary>
         /// 取消命令
         /// </summary>
         public RelayCommand CancelCommand { get; }
         /// <summary>
-        /// 选择的替换模型路径
-        /// </summary>
-        public string SelectedReplaceModelPath { get => selectedReplaceModelPath; set { selectedReplaceModelPath = value; OnPropertyChanged(); } }
-        /// <summary>
-        /// 总装模型路径
-        /// </summary>
-        public string ToReplaceModelPath { get => toReplaceModelPath; set { toReplaceModelPath = value; OnPropertyChanged(); } }
-        /// <summary>
         /// 新规格路径
         /// </summary>
-        public string NewSpecificationPath { get => newSpecificationPath; set { newSpecificationPath = value; OnPropertyChanged(); } }
+        public string NewSpecificationPath { get => newSpecificationPath; }
         /// <summary>
         /// 新规格名称
         /// </summary>
@@ -85,23 +69,23 @@ namespace VariableEditor.ViewModels
         /// 左规则
         /// </summary>
         public string LeftSpecificationRule { get => leftSpecificationRule; set { leftSpecificationRule = value; OnPropertyChanged(); } }
-        /// <summary>
-        /// 选择替换模型路径
-        /// </summary>
-        public RelayCommand SelectReplaceModelPathCommand { get; }
-        /// <summary>
-        /// 选择新规格总装保存路径
-        /// </summary>
-        public RelayCommand SelectNewSpacifiactionPathCommand { get; }
+
         /// <summary>
         /// 创建新规格
         /// </summary>
         public RelayCommand CreateNewSpecifiactionCommand { get; }
 
         /// <summary>
-        /// 旧部件模型
+        /// 总装所有变量名称集合
         /// </summary>
-        internal OccurrenceModel OldOccurrenceModel { get; set; }
+        public List<string> AllVariableNames { get; set; }
+
+        /// <summary>
+        /// 旧规格总装文件路径
+        /// </summary>
+        public string AssemblyOldFullName { get; set; }
+
+
         /// <summary>
         /// 总装新名称
         /// </summary>
@@ -129,8 +113,6 @@ namespace VariableEditor.ViewModels
             _serviceProvider = serviceProvider;
             _createNewSpecificationService = createNewSpecificationService;
             _formulaAnalysisService = formulaAnalysisService;
-            SelectReplaceModelPathCommand = new RelayCommand(SelectReplaceModelPath);
-            SelectNewSpacifiactionPathCommand = new RelayCommand(SelectNewSpacifiactionPath);
             CreateNewSpecifiactionCommand = new RelayCommand(CreateNewSpecification);
             CancelCommand = new RelayCommand(CancelWindow);
         }
@@ -151,7 +133,7 @@ namespace VariableEditor.ViewModels
         {
             bool checkResult = true;
             string result;
-            checkResult = _formulaAnalysisService.FormulaCheck(formula,formulaName, OldOccurrenceModel.TopOccurrenceModel.AllVariableNames,out result);
+            checkResult = _formulaAnalysisService.FormulaCheck(formula,formulaName, AllVariableNames, out result);
             if(!checkResult)
             MessageBox.Show(result, "提示", MessageBoxButton.OK, MessageBoxImage.Error);
             return checkResult;
@@ -164,24 +146,15 @@ namespace VariableEditor.ViewModels
         {
             try
             {
-                if (!File.Exists(selectedReplaceModelPath))
-                {
-                    MessageBox.Show("替换模型不存在，请重新选择", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
-                if (string.IsNullOrEmpty(NewSpecificationPath) || string.IsNullOrEmpty(AssemblyNewName) || !Directory.Exists(NewSpecificationPath))
-                {
-                    MessageBox.Show("新规格保存路径不存在，请重新选择", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
-                if (File.Exists(Path.Combine(NewSpecificationPath, AssemblyNewName)))
-                {
-                    MessageBox.Show("新规格文件已存在，请重新选择", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
                 if (string.IsNullOrEmpty(NewSpecificationName))
                 {
                     MessageBox.Show("规格名称不存在，请修改", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                else if (Path.GetExtension(assemblyNewName).ToLower()!=".asm"||
+                    Path.GetFileNameWithoutExtension(AssemblyOldFullName).Equals (Path.GetFileNameWithoutExtension(assemblyNewName), StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show("规格名称错误或重复，请修改", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
                 if (string.IsNullOrEmpty(LeftSpecificationRule) || string.IsNullOrEmpty(LeftSpecificationRule))
@@ -193,14 +166,18 @@ namespace VariableEditor.ViewModels
                     return;
                 if (!FormulaCheck(RightSpecificationRule, "右公式"))
                     return;
-
                 SpecificationRule = $"({LeftSpecificationRule}) {SelectedOperation} ({RightSpecificationRule})";
-                if (OldOccurrenceModel != null)
+                newSpecificationPath = _createNewSpecificationService.CreateNewSpecification(AssemblyOldFullName,assemblyNewName);
+                if (File.Exists(NewSpecificationPath))
                 {
-                    Success = _createNewSpecificationService.CreateNewSpectification(SelectedReplaceModelPath, OldOccurrenceModel,
-                          AssemblyNewName, NewSpecificationPath, SpecificationRule);
+                    Success = true;
                     _messenger.Send(new CloseWindowMessage(WindowId));
                 }
+                else
+                {
+                    MessageBox.Show($"新规格创建错误", "提示", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                   
             }
             catch (Exception ex)
             {
@@ -209,48 +186,6 @@ namespace VariableEditor.ViewModels
            
 
         }
-        /// <summary>
-        /// 选择替换模型
-        /// </summary>
-        public void SelectReplaceModelPath()
-        {
-            try
-            {
-                var openFileDialog = new System.Windows.Forms.OpenFileDialog();
-                openFileDialog.Filter = "PAR files (*.par)|*.par|ASM files (*.asm)|*.asm|PSM files (*.psm)|*.psm";
-                if (openFileDialog.ShowDialog() == DialogResult.OK)
-                {
-                    SelectedReplaceModelPath = openFileDialog.FileName;
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"选择替换模型错误,{ex.Message}", "提示", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-
-        }
-
-
-        /// <summary>
-        /// 选择新建规格
-        /// </summary>
-        public void SelectNewSpacifiactionPath()
-        {
-            try
-            {
-                using (var dialog = new FolderBrowserDialog())
-                {
-                    if (dialog.ShowDialog() == DialogResult.OK)
-                    {
-                        NewSpecificationPath = dialog.SelectedPath;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"选择新建规格路径错误,{ex.Message}", "提示", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-           
-        }
+       
     }
 }

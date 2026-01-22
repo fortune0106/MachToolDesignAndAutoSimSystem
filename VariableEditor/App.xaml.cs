@@ -47,6 +47,8 @@ namespace VariableEditor
             services.AddTransient<ProgressViewModel>();
             services.AddTransient<SqlHelper.Views.SqlSettingWindow>();
             services.AddTransient<SqlHelper.ViewModels.SqlSettingViewModel>();
+            services.AddTransient<ReplaceOccurrenceViewModel>();
+            services.AddTransient<ReplaceOccurrenceWindow>();
 
             services.AddTransient<MainViewModel>();
             services.AddTransient<CreateSpecificationWindow>();
@@ -63,9 +65,11 @@ namespace VariableEditor
             services.AddTransient<IDatabase, SqlHelper.Services.MySqlDatabase>();
             services.AddTransient<ISpecificationRuleAnalysisService, SpecificationRuleAnalysisService>();
             services.AddTransient<IPropertyHandlerService, PropertyHandlerService>();
+            services.AddTransient<IReplaceOccurrenceService, ReplaceOccurrenceService>();
 
             services.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
             services.AddSingleton<IRegisterMessageService, RegisterMessageService>();
+           
         }
     }
 }

@@ -7,14 +7,15 @@ namespace VariableEditor.Services
     /// </summary>
     interface ICreateNewSpecificationService
     {
+        
         /// <summary>
-        /// 替换模型新建规格
+        /// 创新新规格
         /// </summary>
-        /// <param name="replacePath">替换模型路径</param>
-        /// <param name="oldOccurrence">原有模型</param>
-        /// <param name="specificationName">规格名称</param>
-        /// <param name="specificationPath">新规格路径</param>
-        /// <param name="specificationFormula">规格规则</param>
-        bool CreateNewSpectification(string replacePath, OccurrenceModel oldOccurrence, string specificationName, string specificationPath, string specificationFormula);
+        /// <param name="topDocumentFileName">总装文档名称</param>
+        /// <param name="newTopDocumentName">新规格总装文档名称</param>
+        /// <returns></returns>
+        string CreateNewSpecification( string topDocumentFileName,string newTopDocumentName);
+
+
     }
 }

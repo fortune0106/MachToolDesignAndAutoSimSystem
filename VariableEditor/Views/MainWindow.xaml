@@ -98,6 +98,7 @@
                 <Button Content="范围设置" Margin=" 10,0,0,0" Command="{Binding VariableRangeSettingCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}"></Button>
                 <Button Content="函数向导" Margin=" 10,0,0,0" Command="{Binding FunctionWizardCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}"></Button>
                 <Button Content="新增规格" Margin=" 10,0,0,0" Command="{Binding CreateSpecificationCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}"></Button>
+                <Button Content="替换部件" Margin="10,0,0,0" Command="{Binding ReplaceSelectedOccurrenceCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}"></Button>
                 <CheckBox Content="选择尺寸变量时模型中高亮尺寸对象" IsChecked="{Binding IsHighLightVariable}" VerticalAlignment="Center" Margin=" 10,0,0,0"></CheckBox>
             </StackPanel>
             <DataGrid
@@ -156,7 +157,7 @@
                                     IsChecked="{Binding IsNodeExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                     Visibility="{Binding HasChildNodes, Converter={StaticResource TreeToggleConverter}}" 
                                      ClickMode="Press"/>
-                                    <ItemsControl Grid.Column="0" ItemsSource="{Binding Level, Converter={StaticResource LevelToCountConverter}}">
+                                    <ItemsControl Grid.Column="0" ItemsSource="{Binding NodeLevel, Converter={StaticResource LevelToCountConverter}}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
                                                 <StackPanel Orientation="Horizontal" Margin="10,-11,0,7"   />
