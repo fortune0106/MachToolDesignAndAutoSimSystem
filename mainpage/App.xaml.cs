@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using MainPage.Views;
 using MainPage.ViewModels;
+using MainPage.ViewModels.NewProject;
 using MainPage.Services;
 using Microsoft.Extensions.DependencyInjection;
 using SqlHelper.Services;

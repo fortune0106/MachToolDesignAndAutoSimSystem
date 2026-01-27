@@ -319,7 +319,14 @@
   "DataBase_Confige": {
     "mysql": "10.1.31.190",
     "port": "3306",
-    "data_base": "",
+    "data_base": "07_knowledgebase",
+    "id": "root",
+    "password": "yili12345"
+  },
+  "RuleBase_Confige": {
+    "mysql": "10.1.31.190",
+    "port": "3306",
+    "data_base": "07_Rule_Base",
     "id": "root",
     "password": "yili12345"
   }

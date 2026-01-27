@@ -21,7 +21,11 @@ namespace MainPage.Services
             _configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "configs", "app_config.json");
             if (!File.Exists(_configPath))
             {
-                MessageBox.Show($"配置文件不存在:{_configPath}", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                System.Diagnostics.Debug.WriteLine($"配置文件不存在:{_configPath}");
+                // 创建空配置，避免后续null引用
+                var builder = new ConfigurationBuilder();
+                _configuration = builder.Build();
+                return;
             }
             _configuration = BuildConfiguration(_configPath);
             LoadApiKey();

@@ -1,0 +1,9 @@
+﻿<Application x:Class="MachToolDesign.Viewer3D.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:MachToolDesign.Viewer3D"
+    StartupUri="ViewWindow3D.xaml">
+    <Application.Resources>
+        
+    </Application.Resources>
+</Application>

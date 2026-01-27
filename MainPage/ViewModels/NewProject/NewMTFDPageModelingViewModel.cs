@@ -13,7 +13,7 @@ using MainPage.Services;
 using MainPage.Models;
 
 
-namespace MainPage.ViewModels
+namespace MainPage.ViewModels.NewProject
 {
     public class NewMTFDPageModelingViewModel : ViewModelBase
     {

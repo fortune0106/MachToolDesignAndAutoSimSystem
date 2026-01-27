@@ -6,192 +6,9 @@
       xmlns:local="clr-namespace:MainPage.Views"
       mc:Ignorable="d" 
       d:DesignHeight="600" d:DesignWidth="900"
-      Background="#FAFAFA">
+      Background="White">
 
     <Page.Resources>
-        <!-- 步骤圆圈基础样式 -->
-        <Style x:Key="StepCircle" TargetType="Ellipse">
-            <Setter Property="Width" Value="32"/>
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="Fill" Value="#E0E0E0"/>
-        </Style>
-
-        <!-- 步骤圆圈统一动态样式 - 通过Tag属性标识步骤号 -->
-        <Style x:Key="StepCircleDynamic" TargetType="Ellipse" BasedOn="{StaticResource StepCircle}">
-            <Style.Triggers>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="1"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="1"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect Color="#2196F3" BlurRadius="20" ShadowDepth="0" Opacity="1"/>
-                        </Setter.Value>
-                    </Setter>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="2"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="2"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect Color="#2196F3" BlurRadius="20" ShadowDepth="0" Opacity="1"/>
-                        </Setter.Value>
-                    </Setter>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="3"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="3"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect Color="#2196F3" BlurRadius="20" ShadowDepth="0" Opacity="1"/>
-                        </Setter.Value>
-                    </Setter>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="4"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="4"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect Color="#2196F3" BlurRadius="20" ShadowDepth="0" Opacity="1"/>
-                        </Setter.Value>
-                    </Setter>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="5"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="5"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect Color="#2196F3" BlurRadius="20" ShadowDepth="0" Opacity="1"/>
-                        </Setter.Value>
-                    </Setter>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="6"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="6"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect Color="#2196F3" BlurRadius="20" ShadowDepth="0" Opacity="1"/>
-                        </Setter.Value>
-                    </Setter>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="7"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="7"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect Color="#2196F3" BlurRadius="20" ShadowDepth="0" Opacity="1"/>
-                        </Setter.Value>
-                    </Setter>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="8"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="8"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect Color="#2196F3" BlurRadius="20" ShadowDepth="0" Opacity="1"/>
-                        </Setter.Value>
-                    </Setter>
-                </MultiDataTrigger>
-            </Style.Triggers>
-        </Style>
-
-        <!-- 步骤数字统一动态样式 - 通过Tag属性标识步骤号 -->
-        <Style x:Key="StepTextDynamic" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Margin" Value="0,3,0,0"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Style.Triggers>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="1"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="1"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Foreground" Value="#2196F3"/>
-                    <Setter Property="FontSize" Value="16"/>
-                    <Setter Property="FontWeight" Value="ExtraBold"/>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="2"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="2"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Foreground" Value="#2196F3"/>
-                    <Setter Property="FontSize" Value="16"/>
-                    <Setter Property="FontWeight" Value="ExtraBold"/>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="3"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="3"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Foreground" Value="#2196F3"/>
-                    <Setter Property="FontSize" Value="16"/>
-                    <Setter Property="FontWeight" Value="ExtraBold"/>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="4"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="4"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Foreground" Value="#2196F3"/>
-                    <Setter Property="FontSize" Value="16"/>
-                    <Setter Property="FontWeight" Value="ExtraBold"/>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="5"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="5"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Foreground" Value="#2196F3"/>
-                    <Setter Property="FontSize" Value="16"/>
-                    <Setter Property="FontWeight" Value="ExtraBold"/>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="6"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="6"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Foreground" Value="#2196F3"/>
-                    <Setter Property="FontSize" Value="16"/>
-                    <Setter Property="FontWeight" Value="ExtraBold"/>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="7"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="7"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Foreground" Value="#2196F3"/>
-                    <Setter Property="FontSize" Value="16"/>
-                    <Setter Property="FontWeight" Value="ExtraBold"/>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CurrentStep}" Value="8"/>
-                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="8"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Foreground" Value="#2196F3"/>
-                    <Setter Property="FontSize" Value="16"/>
-                    <Setter Property="FontWeight" Value="ExtraBold"/>
-                </MultiDataTrigger>
-            </Style.Triggers>
-        </Style>
 
         <!-- 导航按钮样式 -->
         <Style x:Key="NavButton" TargetType="Button">
@@ -376,112 +193,15 @@
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="80"/>  <!-- 步骤指示器 -->
             <RowDefinition Height="*"/>   <!-- 主内容 -->
             <RowDefinition Height="60"/>  <!-- 导航按钮 -->
         </Grid.RowDefinitions>
 
-        <!-- 步骤指示器 -->
-        <Border Grid.Row="0" Background="#37474F" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
-            <Grid Margin="30,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- 步骤1-8 -->
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                    <Ellipse Style="{StaticResource StepCircleDynamic}" Tag="1">
-                        <Ellipse.Fill>
-                            <SolidColorBrush Color="{Binding CurrentStep, Converter={StaticResource StepColorConverter}, ConverterParameter=1, FallbackValue=#E0E0E0}"/>
-                        </Ellipse.Fill>
-                    </Ellipse>
-                    <TextBlock Text="用户需求" Style="{StaticResource StepTextDynamic}" Tag="1"/>
-                </StackPanel>
-                <Rectangle Grid.Column="1" Height="2" Fill="#E0E0E0" VerticalAlignment="Center" Margin="0,0,0,15"/>
-
-                <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                    <Ellipse Style="{StaticResource StepCircleDynamic}" Tag="2">
-                        <Ellipse.Fill>
-                            <SolidColorBrush Color="{Binding CurrentStep, Converter={StaticResource StepColorConverter}, ConverterParameter=2, FallbackValue=#E0E0E0}"/>
-                        </Ellipse.Fill>
-                    </Ellipse>
-                    <TextBlock Text="知识驱动" Style="{StaticResource StepTextDynamic}" Tag="2"/>
-                </StackPanel>
-                <Rectangle Grid.Column="3" Height="2" Fill="#E0E0E0" VerticalAlignment="Center" Margin="0,0,0,15"/>
-
-                <StackPanel Grid.Column="4" VerticalAlignment="Center">
-                    <Ellipse Style="{StaticResource StepCircleDynamic}" Tag="3">
-                        <Ellipse.Fill>
-                            <SolidColorBrush Color="{Binding CurrentStep, Converter={StaticResource StepColorConverter}, ConverterParameter=3, FallbackValue=#E0E0E0}"/>
-                        </Ellipse.Fill>
-                    </Ellipse>
-                    <TextBlock Text="结构建模" Style="{StaticResource StepTextDynamic}" Tag="3"/>
-                </StackPanel>
-                <Rectangle Grid.Column="5" Height="2" Fill="#E0E0E0" VerticalAlignment="Center" Margin="0,0,0,15"/>
-
-                <StackPanel Grid.Column="6" VerticalAlignment="Center">
-                    <Ellipse Style="{StaticResource StepCircleDynamic}" Tag="4">
-                        <Ellipse.Fill>
-                            <SolidColorBrush Color="{Binding CurrentStep, Converter={StaticResource StepColorConverter}, ConverterParameter=4, FallbackValue=#E0E0E0}"/>
-                        </Ellipse.Fill>
-                    </Ellipse>
-                    <TextBlock Text="精度分配" Style="{StaticResource StepTextDynamic}" Tag="4"/>
-                </StackPanel>
-                <Rectangle Grid.Column="7" Height="2" Fill="#E0E0E0" VerticalAlignment="Center" Margin="0,0,0,15"/>
-
-                <StackPanel Grid.Column="8" VerticalAlignment="Center">
-                    <Ellipse Style="{StaticResource StepCircleDynamic}" Tag="5">
-                        <Ellipse.Fill>
-                            <SolidColorBrush Color="{Binding CurrentStep, Converter={StaticResource StepColorConverter}, ConverterParameter=5, FallbackValue=#E0E0E0}"/>
-                        </Ellipse.Fill>
-                    </Ellipse>
-                    <TextBlock Text="静动热分析" Style="{StaticResource StepTextDynamic}" Tag="5"/>
-                </StackPanel>
-                <Rectangle Grid.Column="9" Height="2" Fill="#E0E0E0" VerticalAlignment="Center" Margin="0,0,0,15"/>
-
-                <StackPanel Grid.Column="10" VerticalAlignment="Center">
-                    <Ellipse Style="{StaticResource StepCircleDynamic}" Tag="6">
-                        <Ellipse.Fill>
-                            <SolidColorBrush Color="{Binding CurrentStep, Converter={StaticResource StepColorConverter}, ConverterParameter=6, FallbackValue=#E0E0E0}"/>
-                        </Ellipse.Fill>
-                    </Ellipse>
-                    <TextBlock Text="刚度" Style="{StaticResource StepTextDynamic}" Tag="6"/>
-                </StackPanel>
-                <Rectangle Grid.Column="11" Height="2" Fill="#E0E0E0" VerticalAlignment="Center" Margin="0,0,0,15"/>
-
-                <StackPanel Grid.Column="12" VerticalAlignment="Center">
-                    <Ellipse Style="{StaticResource StepCircleDynamic}" Tag="7">
-                        <Ellipse.Fill>
-                            <SolidColorBrush Color="{Binding CurrentStep, Converter={StaticResource StepColorConverter}, ConverterParameter=7, FallbackValue=#E0E0E0}"/>
-                        </Ellipse.Fill>
-                    </Ellipse>
-                    <TextBlock Text="多体动力学" Style="{StaticResource StepTextDynamic}" Tag="7"/>
-                </StackPanel>
-                <Rectangle Grid.Column="13" Height="2" Fill="#E0E0E0" VerticalAlignment="Center" Margin="0,0,0,15"/>
-
-                <StackPanel Grid.Column="14" VerticalAlignment="Center">
-                    <Ellipse Style="{StaticResource StepCircleDynamic}" Tag="8">
-                        <Ellipse.Fill>
-                            <SolidColorBrush Color="{Binding CurrentStep, Converter={StaticResource StepColorConverter}, ConverterParameter=8, FallbackValue=#E0E0E0}"/>
-                        </Ellipse.Fill>
-                    </Ellipse>
-                    <TextBlock Text="完成" Style="{StaticResource StepTextDynamic}" Tag="8"/>
-                </StackPanel>
-            </Grid>
-        </Border>
-
         <!-- 主内容 -->
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="0">
             <!-- 步骤1：用户需求 -->
             <Border Visibility="{Binding IsStep1, Converter={StaticResource BoolToVisibilityConverter}}" 
-                    Background="#37474F" CornerRadius="0">
+                    Background="White" CornerRadius="0">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="2*"/>
@@ -498,7 +218,7 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Text="用户需求参数" FontSize="28" FontWeight="Bold" Margin="0,0,0,15" HorizontalAlignment="Center" Foreground="White">
+                        <TextBlock Grid.Row="0" Text="用户需求参数" FontSize="28" FontWeight="Bold" Margin="0,0,0,15" HorizontalAlignment="Center" Foreground="#37474F">
                             <TextBlock.Effect>
                                 <DropShadowEffect Color="#2196F3" BlurRadius="15" ShadowDepth="0" Opacity="0.8"/>
                             </TextBlock.Effect>
@@ -669,7 +389,7 @@
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Text="AI推理结果" FontSize="28" FontWeight="Bold" Margin="0,0,0,15" HorizontalAlignment="Center" Foreground="White">
+                        <TextBlock Grid.Row="0" Text="AI推理结果" FontSize="28" FontWeight="Bold" Margin="0,0,0,15" HorizontalAlignment="Center" Foreground="#37474F">
                             <TextBlock.Effect>
                                 <DropShadowEffect Color="#2196F3" BlurRadius="15" ShadowDepth="0" Opacity="0.8"/>
                             </TextBlock.Effect>
@@ -731,7 +451,7 @@
 
             <!-- 步骤2：知识驱动（和步骤1布局相同） -->
             <Border Visibility="{Binding IsStep2, Converter={StaticResource BoolToVisibilityConverter}}" 
-                    Background="#37474F" CornerRadius="0">
+                    Background="White" CornerRadius="0">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="2*"/>
@@ -748,7 +468,7 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Text="用户需求参数" FontSize="28" FontWeight="Bold" Margin="0,0,0,15" HorizontalAlignment="Center" Foreground="White">
+                        <TextBlock Grid.Row="0" Text="用户需求参数" FontSize="28" FontWeight="Bold" Margin="0,0,0,15" HorizontalAlignment="Center" Foreground="#37474F">
                             <TextBlock.Effect>
                                 <DropShadowEffect Color="#2196F3" BlurRadius="15" ShadowDepth="0" Opacity="0.8"/>
                             </TextBlock.Effect>
@@ -800,7 +520,7 @@
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Text="AI推理结果" FontSize="28" FontWeight="Bold" Margin="0,0,0,15" HorizontalAlignment="Center" Foreground="White">
+                        <TextBlock Grid.Row="0" Text="AI推理结果" FontSize="28" FontWeight="Bold" Margin="0,0,0,15" HorizontalAlignment="Center" Foreground="#37474F">
                             <TextBlock.Effect>
                                 <DropShadowEffect Color="#2196F3" BlurRadius="15" ShadowDepth="0" Opacity="0.8"/>
                             </TextBlock.Effect>
@@ -838,7 +558,7 @@
                         </Border>
 
                         <!-- 推理结果显示 -->
-                        <Border Grid.Row="1" Background="#37474F" BorderBrush="#E0E0E0" BorderThickness="0,1,0,1" CornerRadius="0" Padding="15">
+                        <Border Grid.Row="1" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,1,0,1" CornerRadius="0" Padding="15">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Visibility" Value="Visible"/>
@@ -882,66 +602,25 @@
 
             <!-- 步骤3：结构建模 -->
             <Border Visibility="{Binding IsStep3, Converter={StaticResource BoolToVisibilityConverter}}" 
-                    Background="#37474F" CornerRadius="0">
+                    Background="White" CornerRadius="0">
                 <local:NewMTFDPageModelingControl/>
             </Border>
 
-            <!-- 步骤4-7：占位界面 -->
+            <!-- 步骤4：知识驱动参数配置（延迟加载） -->
             <Border Visibility="{Binding IsStep4, Converter={StaticResource BoolToVisibilityConverter}}" 
-                    Background="#37474F" CornerRadius="0" Padding="40">
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="步骤 4：精度分配" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,15"/>
-                    <TextBlock Text="基于设计要求进行精度分配分析..." Foreground="#B0B0B0" FontSize="14" HorizontalAlignment="Center" Margin="0,0,0,30"/>
-                    <TextBlock Text="（待实现：精度分配参数设置与结果）" Foreground="#909090" FontSize="13" HorizontalAlignment="Center"/>
-                </StackPanel>
-            </Border>
-
-            <Border Visibility="{Binding IsStep5, Converter={StaticResource BoolToVisibilityConverter}}" 
-                    Background="#37474F" CornerRadius="0" Padding="40">
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="步骤 5：静动热仿真" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,15"/>
-                    <TextBlock Text="正在进行静态、动态、热力学仿真分析..." Foreground="#B0B0B0" FontSize="14" HorizontalAlignment="Center" Margin="0,0,0,30"/>
-                    <TextBlock Text="（待实现：静态/动态/热分析结果展示）" Foreground="#909090" FontSize="13" HorizontalAlignment="Center"/>
-                </StackPanel>
-            </Border>
-
-            <Border Visibility="{Binding IsStep6, Converter={StaticResource BoolToVisibilityConverter}}" 
-                    Background="#37474F" CornerRadius="0" Padding="40">
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="步骤 6：刚度分析" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,15"/>
-                    <TextBlock Text="正在分析机床结构刚度..." Foreground="#B0B0B0" FontSize="14" HorizontalAlignment="Center" Margin="0,0,0,30"/>
-                    <TextBlock Text="（待实现：刚度分析数据与图表）" Foreground="#909090" FontSize="13" HorizontalAlignment="Center"/>
-                </StackPanel>
-            </Border>
-
-            <Border Visibility="{Binding IsStep7, Converter={StaticResource BoolToVisibilityConverter}}" 
-                    Background="#37474F" CornerRadius="0" Padding="40">
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="步骤 7：多体动力学仿真" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,15"/>
-                    <TextBlock Text="正在进行多体系统动力学仿真..." Foreground="#B0B0B0" FontSize="14" HorizontalAlignment="Center" Margin="0,0,0,30"/>
-                    <TextBlock Text="（待实现：多体动力学仿真结果）" Foreground="#909090" FontSize="13" HorizontalAlignment="Center"/>
-                </StackPanel>
-            </Border>
-
-            <!-- 步骤8：完成 -->
-            <Border Visibility="{Binding IsStep8, Converter={StaticResource BoolToVisibilityConverter}}" 
-                    Background="#37474F" CornerRadius="0" Padding="40">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="✓ 项目创建成功" FontSize="32" FontWeight="Bold" Foreground="#4CAF50" HorizontalAlignment="Center" Margin="0,0,0,20"/>
-                    <TextBlock Text="您的机床正向设计项目已完成全流程分析" FontSize="16" Foreground="#B0B0B0" HorizontalAlignment="Center" Margin="0,0,0,30"/>
-                    <TextBlock Text="所有设计、仿真和分析步骤均已完成" FontSize="14" Foreground="#909090" HorizontalAlignment="Center"/>
-                </StackPanel>
+                    Background="White" CornerRadius="0">
+                <ContentControl x:Name="Step4ContentPlaceholder"/>
             </Border>
         </Grid>
 
         <!-- 操作按钮 -->
-        <Border Grid.Row="2" Background="#37474F" BorderBrush="#E0E0E0" BorderThickness="0,1,0,0">
+        <Border Grid.Row="1" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,1,0,0">
             <Grid Margin="20,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" VerticalAlignment="Center" Foreground="White" FontSize="17"/>
+                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" VerticalAlignment="Center" Foreground="#37474F" FontSize="17"/>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <Button Content="上一步" Style="{StaticResource PrevButton}" FontWeight="Bold" Command="{Binding PreviousCommand}"/>
                     <Button Content="下一步" Style="{StaticResource NavButton}" FontWeight="Bold" Command="{Binding NextCommand}"/>

@@ -7,6 +7,7 @@ using System.Windows.Media.Media3D;
 using Microsoft.Win32;
 using HelixToolkit.Wpf;
 using MainPage.ViewModels;
+using MainPage.ViewModels.NewProject;
 using System.IO;
 using MainPage.Models;
 

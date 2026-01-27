@@ -14,7 +14,7 @@ using System.Windows.Input;
 using static MainPage.Models.Utils;
 using static MainPage.Services.Logger;
 
-namespace MainPage.ViewModels
+namespace MainPage.ViewModels.NewProject
 {
     // 需求参数模型
     public class RequirementParameter
@@ -27,7 +27,7 @@ namespace MainPage.ViewModels
     {
         // 常量定义
         private const int AI_INFERENCE_DELAY_MS = 3000;
-        private const int TOTAL_STEPS = 8;
+        private const int TOTAL_STEPS = 4;
         private const int STEP_USER_INPUT = 1;
         private const int STEP_KNOWLEDGE_DRIVEN = 2;
         private const string TEMP_FOLDER_NAME = "data";
@@ -43,9 +43,9 @@ namespace MainPage.ViewModels
         private string _userParam;
 
         // 推理服务
-        private readonly AppConfigService _configService;// 配置文件
-        private readonly DeepSeekApiService _deepSeekApi;// ai接口
-        private readonly IDatabase _database;
+        private AppConfigService _configService;// 配置文件
+        private DeepSeekApiService _deepSeekApi;// ai接口
+        private IDatabase _database;
 
 
         // 推理参数
@@ -79,35 +79,33 @@ namespace MainPage.ViewModels
         {
             _projectData = new MTFDProjectData();
 
-
-            // 初始化需求参数（只显示参数名，值为空）
-            _configService = new AppConfigService();
-            _deepSeekApi = new DeepSeekApiService(_configService.ApiKey);
-            _database = new MySqlDatabase();
-
             // 初始化集合
             PartTypes = new ObservableCollection<string>(); // 零件类型
             PartMaterials = new ObservableCollection<string>(); // 零件材质
             ProcessMethods = new ObservableCollection<string>(); // 加工方式
-            //PrecisionGrades = new ObservableCollection<string>(); // 精度等级
-
-            // 精度等级
             DimensionToleranceGrades = new ObservableCollection<string>(); // 尺寸公差等级
             ShapePositionToleranceGrades = new ObservableCollection<string>(); // 形位公差等级
 
-            // 初始化需求参数集合
-            //RequirementParameters = new ObservableCollection<RequirementParameter>();
-
-            // 其他集合初始化
-            InitializeCollections();
             // 初始化命令
-            //StartInferenceCommand = new RelayCommand(async _ => await StartInferenceAsync(), _ => IsInferenceEnabled);
             PreviousCommand = new RelayCommand(_ => GoPrevious(), _ => CanGoPrevious);
             NextCommand = new RelayCommand(async _ => await GoNextAsync(), _ => CanGoNext);
-            //AddParameterCommand = new RelayCommand(_ => AddParameter());
-            //DeleteParameterCommand = new RelayCommand(_ => DeleteParameter(), _ => CanDeleteParameter);
-            //AddParameterCommand = new RelayCommand(_ => AddParameter());
-            //DeleteParameterCommand = new RelayCommand(_ => DeleteParameter(), _ => CanDeleteParameter);
+
+            // 延迟初始化服务（避免构造函数阻塞）
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    _configService = new AppConfigService();
+                    _deepSeekApi = new DeepSeekApiService(_configService.ApiKey);
+                    _database = new MySqlDatabase();
+                    InitializeCollections();
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"NewMTFDPageViewModel Init Error: {ex.Message}");
+                }
+            }), System.Windows.Threading.DispatcherPriority.Background);
+
             UpdateStatusMessage();
         }
         #region
@@ -214,23 +212,30 @@ namespace MainPage.ViewModels
         #endregion
         private void InitializeCollections()
         {
-            // 初始化零件类型集合
-            _configService.GetSectionValues("PARTTYPE", PartTypes);
-            SelectedPartType = PartTypes.FirstOrDefault() ?? string.Empty;
+            try
+            {
+                // 初始化零件类型集合
+                _configService.GetSectionValues("PARTTYPE", PartTypes);
+                SelectedPartType = PartTypes.FirstOrDefault() ?? string.Empty;
 
-            _configService.GetSectionValues("PARTMATERIAL", PartMaterials);
-            SelectedPartMaterial = PartMaterials.FirstOrDefault() ?? string.Empty;
+                _configService.GetSectionValues("PARTMATERIAL", PartMaterials);
+                SelectedPartMaterial = PartMaterials.FirstOrDefault() ?? string.Empty;
 
-            _configService.GetSectionValues("PROCESSING_METHOD", ProcessMethods);
-            SelectedProcessMethod = ProcessMethods.FirstOrDefault() ?? string.Empty;
+                _configService.GetSectionValues("PROCESSING_METHOD", ProcessMethods);
+                SelectedProcessMethod = ProcessMethods.FirstOrDefault() ?? string.Empty;
 
-            // 初始化其他精度等级集合
-            _configService.GetSubSectionValues("PRECISION_GRADE", "尺寸公差精度等级", DimensionToleranceGrades);
-            SelectedDimensionToleranceGrade = DimensionToleranceGrades.FirstOrDefault() ?? string.Empty;
+                // 初始化其他精度等级集合
+                _configService.GetSubSectionValues("PRECISION_GRADE", "尺寸公差精度等级", DimensionToleranceGrades);
+                SelectedDimensionToleranceGrade = DimensionToleranceGrades.FirstOrDefault() ?? string.Empty;
 
-            _configService.GetSubSectionValues("PRECISION_GRADE", "形状和位置公差精度等级", ShapePositionToleranceGrades);
-            SelectedShapePositionToleranceGrade = ShapePositionToleranceGrades.FirstOrDefault() ?? string.Empty;
-
+                _configService.GetSubSectionValues("PRECISION_GRADE", "形状和位置公差精度等级", ShapePositionToleranceGrades);
+                SelectedShapePositionToleranceGrade = ShapePositionToleranceGrades.FirstOrDefault() ?? string.Empty;
+            }
+            catch (Exception ex)
+            {
+                // 如果配置文件读取失败，添加默认值
+                System.Diagnostics.Debug.WriteLine($"InitializeCollections Error: {ex.Message}");
+            }
         }
         // 需求参数集合
         //public ObservableCollection<RequirementParameter> RequirementParameters { get; set; }
@@ -282,10 +287,6 @@ namespace MainPage.ViewModels
                     OnPropertyChanged(nameof(IsStep2));
                     OnPropertyChanged(nameof(IsStep3));
                     OnPropertyChanged(nameof(IsStep4));
-                    OnPropertyChanged(nameof(IsStep5));
-                    OnPropertyChanged(nameof(IsStep6));
-                    OnPropertyChanged(nameof(IsStep7));
-                    OnPropertyChanged(nameof(IsStep8));
                     OnPropertyChanged(nameof(CanGoPrevious));
                     OnPropertyChanged(nameof(CanGoNext));
                     UpdateStatusMessage();
@@ -298,10 +299,6 @@ namespace MainPage.ViewModels
         public bool IsStep2 => CurrentStep == 2;
         public bool IsStep3 => CurrentStep == 3;
         public bool IsStep4 => CurrentStep == 4;
-        public bool IsStep5 => CurrentStep == 5;
-        public bool IsStep6 => CurrentStep == 6;
-        public bool IsStep7 => CurrentStep == 7;
-        public bool IsStep8 => CurrentStep == 8;
 
         // 用户需求输入
         public string UserRequirement
@@ -511,7 +508,6 @@ namespace MainPage.ViewModels
         private async Task LoadInferenceResultAsync()
         {
             IsInferring = true;
-            await Task.Delay(AI_INFERENCE_DELAY_MS);
             try
             {
                 var folderPath = GetTempFolderPath();
@@ -545,11 +541,7 @@ namespace MainPage.ViewModels
                 1 => "请输入机床需求描述，包括加工类型、精度要求等",
                 2 => "AI将根据您的需求生成设计参数，点击下一步自动进行机床构型设计",
                 3 => "系统将生成机床3D结构模型",
-                4 => "配置精度分配参数",
-                5 => "设置静态、动态、热力学仿真参数",
-                6 => "配置刚度分析参数",
-                7 => "设置多体动力学仿真参数",
-                8 => "项目创建完成，可以开始使用",
+                4 => "配置知识驱动参数，进行AI推理",
                 _ => ""
             };
         }
@@ -583,15 +575,11 @@ namespace MainPage.ViewModels
                         "{\"AssemblyType\": \"Type\", \"Specification\": \"Spec\"},不要有多余的文字",
                         temperature: 0.7
                     );
-                if (mechToolOut == "未找到合适机床" || mechToolOut == "\"未找到合适机床\"")
-                {
-                    MessageBox.Show("未找到合适机床模型");
-                }
-                else
+                if (mechToolOut != "未找到合适机床" && mechToolOut != "\"未找到合适机床\"")
                 {
                     File.WriteAllText(chooseResultPath, mechToolOut ?? string.Empty, Encoding.UTF8);
                 }
-                    Logger.Log(mechToolOut);
+                Logger.Log(mechToolOut);
                 if (!string.IsNullOrEmpty(aiResponse))
                 {
                     InferenceResult += $"\n\n=== AI生成的专业建议 ===\n{aiResponse}";

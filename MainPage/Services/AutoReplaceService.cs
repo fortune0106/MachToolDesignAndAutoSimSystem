@@ -12,6 +12,7 @@ using SolidEdgeFramework;
 using SolidEdgeAssembly;
 using MySqlConnector;
 using MainPage.Models;
+using MainPage.ViewModels.NewProject;
 // 别名解决命名空间冲突
 using IOPath = System.IO.Path;
 using SEApp = SolidEdgeFramework.Application;
@@ -654,10 +655,10 @@ namespace MainPage.Services
                 }
 
                 // 转换为PartSelectionInfo列表
-                var parts = new List<ViewModels.PartSelectionInfo>();
+                var parts = new List<ViewModels.NewProject.PartSelectionInfo>();
                 foreach (var part in mtResult.Parts)
                 {
-                    parts.Add(new ViewModels.PartSelectionInfo
+                    parts.Add(new ViewModels.NewProject.PartSelectionInfo
                     {
                         Id = part.Id != null ? (int)part.Id : 0,
                         ParentId = part.ParentId != null ? (int?)part.ParentId : null,

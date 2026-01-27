@@ -53,7 +53,7 @@ namespace SqlHelper.Services
                 if (File.Exists(iniPath))
                 {
                     serverPath = ReadValue(iniPath, IniDbName, "server");
-                    port = ReadValue(iniPath, IniDbName, "Port");
+                    port = ReadValue(iniPath, IniDbName, "port");
                     database = ReadValue(iniPath, IniDbName, "database");
                     userName = ReadValue(iniPath, IniDbName, "userName");
                     password = ReadValue(iniPath, IniDbName, "password");
