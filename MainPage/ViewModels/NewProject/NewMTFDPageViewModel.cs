@@ -27,9 +27,9 @@ namespace MainPage.ViewModels.NewProject
     {
         // 常量定义
         private const int AI_INFERENCE_DELAY_MS = 3000;
-        private const int TOTAL_STEPS = 4;
-        private const int STEP_USER_INPUT = 1;
-        private const int STEP_KNOWLEDGE_DRIVEN = 2;
+        private const int TOTAL_STEPS = 2;  // 只保留2个步骤
+        private const int STEP_KNOWLEDGE_CONFIG = 1;  // 步骤1：知识驱动参数配置（原步骤4）
+        private const int STEP_STRUCTURE_MODELING = 2;  // 步骤2：结构建模（原步骤3）
         private const string TEMP_FOLDER_NAME = "data";
         private const string AI_INFERENCE_FILE = "aiinf.ini";
         private const string AI_INFERENCE_MODIFIED_FILE = "aiinf_modify.ini";
@@ -285,8 +285,6 @@ namespace MainPage.ViewModels.NewProject
                     OnPropertyChanged(nameof(CurrentStep));
                     OnPropertyChanged(nameof(IsStep1));
                     OnPropertyChanged(nameof(IsStep2));
-                    OnPropertyChanged(nameof(IsStep3));
-                    OnPropertyChanged(nameof(IsStep4));
                     OnPropertyChanged(nameof(CanGoPrevious));
                     OnPropertyChanged(nameof(CanGoNext));
                     UpdateStatusMessage();
@@ -295,10 +293,8 @@ namespace MainPage.ViewModels.NewProject
         }
 
         // 步骤可见性绑定
-        public bool IsStep1 => CurrentStep == 1;
-        public bool IsStep2 => CurrentStep == 2;
-        public bool IsStep3 => CurrentStep == 3;
-        public bool IsStep4 => CurrentStep == 4;
+        public bool IsStep1 => CurrentStep == STEP_KNOWLEDGE_CONFIG;  // 步骤1：参数配置
+        public bool IsStep2 => CurrentStep == STEP_STRUCTURE_MODELING;  // 步骤2：结构建模
 
         // 用户需求输入
         public string UserRequirement
@@ -335,26 +331,106 @@ namespace MainPage.ViewModels.NewProject
         //public ICommand DeleteParameterCommand { get; }
         //public bool CanDeleteParameter => SelectedParameter != null;
 
-        // 是否可以后退
-        public bool CanGoPrevious => CurrentStep > 1;
+        // 是否可以后退（步骤1也允许点击，会弹出确认框）
+        public bool CanGoPrevious => true;
 
         // 是否可以前进
         public bool CanGoNext => ValidateCurrentStep();
         private void GoPrevious()
         {
-            if (CanGoPrevious)
+            // 步骤1（参数配置）点击上一步，弹出确认对话框
+            if (CurrentStep == STEP_KNOWLEDGE_CONFIG)
+            {
+                var result = System.Windows.MessageBox.Show(
+                    "是否确定重新输入参数需求？\n\n当前配置的参数将会被清空。",
+                    "确认返回",
+                    System.Windows.MessageBoxButton.YesNo,
+                    System.Windows.MessageBoxImage.Question);
+                
+                if (result == System.Windows.MessageBoxResult.Yes)
+                {
+                    // 用户确认，清空参数并关闭页面或返回上级
+                    ClearParameters();
+                    // 可以触发关闭页面的事件
+                    OnRequestClose?.Invoke();
+                }
+                return;
+            }
+            
+            // 步骤2（结构建模）返回步骤1
+            if (CurrentStep == STEP_STRUCTURE_MODELING)
+            {
+                var result = System.Windows.MessageBox.Show(
+                    "是否确定返回上一步？\n\n当前的推理结果将会被清空。",
+                    "确认返回",
+                    System.Windows.MessageBoxButton.YesNo,
+                    System.Windows.MessageBoxImage.Question);
+                
+                if (result != System.Windows.MessageBoxResult.Yes)
+                {
+                    return; // 用户取消
+                }
+                
+                // 用户确认，清空推理结果
+                InferenceResult = string.Empty;
+            }
+            
+            if (CurrentStep > 1)
             {
                 CurrentStep--;
             }
         }
+        
+        // 清空参数
+        private void ClearParameters()
+        {
+            SelectedPartType = PartTypes?.FirstOrDefault();
+            SelectedPartMaterial = PartMaterials?.FirstOrDefault();
+            SelectedProcessMethod = ProcessMethods?.FirstOrDefault();
+            // 重置为默认值
+            ModulusMin = 1;
+            ModulusMax = 6;
+            TeethCountMin = 10;
+            TeethCountMax = 17;
+            PressureAngleMin = 15;
+            PressureAngleMax = 20;
+            CuttingDepthMin = 1.5;
+            CuttingDepthMax = 3;
+            FeedRateMin = 0.10;
+            FeedRateMax = 0.20;
+            InferenceResult = string.Empty;
+        }
+        
+        // 请求关闭页面的事件
+        public event Action OnRequestClose;
 
         private async Task GoNextAsync()
         {
             if (!CanGoNext) return;
-            // 在离开步骤2时，保存修改后的AI推理结果
-            if (CurrentStep == STEP_KNOWLEDGE_DRIVEN)
+            // 在步骤1点击下一步时，执行AI推理（推理完成后才切换步骤）
+            if (CurrentStep == STEP_KNOWLEDGE_CONFIG)
             {
-                await SaveInferenceResultAsync();
+                // 如果还没有推理结果，先执行推理
+                if (string.IsNullOrWhiteSpace(InferenceResult))
+                {
+                    // 更新用户参数显示
+                    UserParam = $"用户参数：" +
+                       $"\r 零件类型:{_selectedPartType} \r 零件材质：{_selectedPartMaterial} \r 加工方式：{_selectedProcessMethod} \r " +
+                       $"\r 模数：{_modulus_min}~{_modulus_max} \r 齿数：{_teethCount_min}~{_teethCount_max} " +
+                       $" \r 压力角{_pressureAngle_min}~{_pressureAngle_max} \r 切削深度：{_cuttingDepth_min}~{_cuttingDepth_max}" +
+                       $"\r 进给量 {_feedRate_max}~{_feedRate_min}" +
+                       $"\r 尺寸公差等级：{_selectedDimensionToleranceGrades} " +
+                       $"\r形位公差等级:{_selectedShapePositionToleranceGrades}";
+                       
+                    // 执行AI推理
+                    await LoadInferenceResultAsync();
+                    return;  // 推理完成后不自动切换步骤，等用户再次点击下一步
+                }
+                else
+                {
+                    // 有推理结果了，保存并切换到下一步
+                    await SaveInferenceResultAsync();
+                }
             }
 
             // 切换到下一步
@@ -391,69 +467,14 @@ namespace MainPage.ViewModels.NewProject
             });
         }
         
-        // 新增参数行
-        //private void AddParameter()
-        //{
-        //    var newParam = new RequirementParameter 
-        //    { 
-        //        ParameterName = "", 
-        //        ParameterValue = "" 
-        //    };
-        //    RequirementParameters.Add(newParam);
-        //    // 选中新添加的行
-        //    SelectedParameter = newParam;
-        //}
-        //private void AddParameter()
-        //{
-        //    var newParam = new RequirementParameter 
-        //    { 
-        //        ParameterName = "", 
-        //        ParameterValue = "" 
-        //    };
-        //    RequirementParameters.Add(newParam);
-        //    // 选中新添加的行
-        //    SelectedParameter = newParam;
-        //}
-        
-        //// 删除选中的参数行
-        //private void DeleteParameter()
-        //{
-        //    if (SelectedParameter != null && RequirementParameters.Contains(SelectedParameter))
-        //    {
-        //        RequirementParameters.Remove(SelectedParameter);
-        //    }
-        //}
-        //// 删除选中的参数行
-        //private void DeleteParameter()
-        //{
-        //    if (SelectedParameter != null && RequirementParameters.Contains(SelectedParameter))
-        //    {
-        //        RequirementParameters.Remove(SelectedParameter);
-        //    }
-        //}
 
         // 验证当前步骤
         private bool ValidateCurrentStep()
         {
             switch (CurrentStep)
             {
-                case 1:
-                    return true;
-                    //// 检查是否至少有一个参数有值
-                    //return RequirementParameters.Any(p => 
-                    //    !string.IsNullOrWhiteSpace(p.ParameterName) || 
-                    //    !string.IsNullOrWhiteSpace(p.ParameterValue));
-                    return true;
-                    //// 检查是否至少有一个参数有值
-                    //return RequirementParameters.Any(p => 
-                    //    !string.IsNullOrWhiteSpace(p.ParameterName) || 
-                    //    !string.IsNullOrWhiteSpace(p.ParameterValue));
-                case 2:
-                case 3:
-                case 4:
-                case 5:
-                case 6:
-                case 7:
+                case STEP_KNOWLEDGE_CONFIG:
+                case STEP_STRUCTURE_MODELING:
                     return true;
                 default:
                     return false;
@@ -467,34 +488,12 @@ namespace MainPage.ViewModels.NewProject
 
             switch (CurrentStep)
             {
-                case 1:
-                    // 步骤1：无需初始化
+                case STEP_KNOWLEDGE_CONFIG:
+                    // 步骤1：参数配置页面，无需特殊初始化
                     break;
                     
-                case STEP_KNOWLEDGE_DRIVEN:
-                    // update user param for inference
-                    UserParam = $"用户参数：" +
-                   $"\r 零件类型:{_selectedPartType} \r 零件材质：{_selectedPartMaterial} \r 加工方式：{_selectedProcessMethod} \r " +
-                   $"\r 模数：{_modulus_min}~{_modulus_max} \r 齿数：{_teethCount_min}~{_teethCount_max} " +
-                   $" \r 压力角{_pressureAngle_min}~{_pressureAngle_max} \r 切削深度：{_cuttingDepth_min}~{_cuttingDepth_max}" +
-                   $"\r 进给量 {_feedRate_max}~{_feedRate_min}" +
-                   $"\r 尺寸公差等级：{_selectedDimensionToleranceGrades} " +
-                   $"\r形位公差等级:{_selectedShapePositionToleranceGrades}";
-
-                    // update user param for inference
-                    UserParam = $"用户参数：" +
-                   $"\r 零件类型:{_selectedPartType} \r 零件材质：{_selectedPartMaterial} \r 加工方式：{_selectedProcessMethod} \r " +
-                   $"\r 模数：{_modulus_min}~{_modulus_max} \r 齿数：{_teethCount_min}~{_teethCount_max} " +
-                   $" \r 压力角{_pressureAngle_min}~{_pressureAngle_max} \r 切削深度：{_cuttingDepth_min}~{_cuttingDepth_max}" +
-                   $"\r 进给量 {_feedRate_max}~{_feedRate_min}" +
-                   $"\r 尺寸公差等级：{_selectedDimensionToleranceGrades} " +
-                   $"\r形位公差等级:{_selectedShapePositionToleranceGrades}";
-
-                    await LoadInferenceResultAsync();
-                    break;
-                    
-                case 3:
-                    // 步骤3：调用结构建模模块（预留接口）
+                case STEP_STRUCTURE_MODELING:
+                    // 步骤2：结构建模
                     await Task.Delay(100);
                     break;
                     
@@ -508,12 +507,17 @@ namespace MainPage.ViewModels.NewProject
         private async Task LoadInferenceResultAsync()
         {
             IsInferring = true;
+            StatusMessage = "正在进行AI推理，请稍候...";
+            
             try
             {
                 var folderPath = GetTempFolderPath();
                 var filePath = Path.Combine(folderPath, AI_INFERENCE_FILE);
+                
+                // 执行AI推理（调用两次）
                 await StartInferenceAsync();
                 await StartInferenceAsync();
+                
                 if (File.Exists(filePath))
                 {
                     // .NET Framework 4.8 不支持 ReadAllTextAsync，使用 Task.Run 包装
@@ -523,14 +527,19 @@ namespace MainPage.ViewModels.NewProject
                 {
                     InferenceResult = $"未找到AI推理结果文件：{filePath}";
                 }
+                
+                StatusMessage = "AI推理完成，点击下一步继续";
             }
             catch (Exception ex)
             {
                 InferenceResult = $"读取文件失败：{ex.Message}";
+                StatusMessage = "推理失败，请重试";
+                System.Diagnostics.Debug.WriteLine($"[LoadInferenceResultAsync] 错误: {ex}");
             }
             finally
             {
                 IsInferring = false;
+                System.Diagnostics.Debug.WriteLine($"[LoadInferenceResultAsync] 完成，IsInferring={IsInferring}");
             }
         }       
         // 更新状态消息

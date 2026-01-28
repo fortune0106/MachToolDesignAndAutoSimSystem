@@ -4,6 +4,7 @@ using MainPage.ViewModels.NewProject;
 using MainPage.Models;
 using System.ComponentModel;
 using System;
+using System.Collections.Generic;
 using System.Windows;
 
 namespace MainPage.Views
@@ -12,8 +13,10 @@ namespace MainPage.Views
     {
         public string FilePath { get; set; }
         public MTFDProjectData ProjectData { get; set; }
-        private bool _step4Loaded = false;
         private NewMTFDPageViewModel _viewModel;
+        
+        // 已加载的步骤
+        private readonly HashSet<int> _loadedSteps = new HashSet<int> { 1 }; // 步骤1在XAML中已加载
 
         public NewMTFDPage(NewMTFDPageViewModel viewModel)
         {
@@ -21,30 +24,36 @@ namespace MainPage.Views
             _viewModel = viewModel;
             DataContext = viewModel;
             ProjectData = new MTFDProjectData();
-
-            // 监听步骤变化，延迟加载步骤4
-            viewModel.PropertyChanged += ViewModel_PropertyChanged;
+            
+            // 监听步骤变化
+            _viewModel.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(NewMTFDPageViewModel.CurrentStep))
+                    TryLoadStep(_viewModel.CurrentStep);
+            };
         }
 
-        private void ViewModel_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        /// <summary>
+        /// 按需加载步骤控件
+        /// </summary>
+        private void TryLoadStep(int step)
         {
-            if (e.PropertyName == nameof(NewMTFDPageViewModel.IsStep4) && _viewModel.IsStep4 && !_step4Loaded)
+            if (_loadedSteps.Contains(step)) return;
+            
+            switch (step)
             {
-                try
-                {
-                    _step4Loaded = true;
-                    System.Diagnostics.Debug.WriteLine("[Step4] 开始加载页面");
-                    
-                    var step4Page = new NewMTFDPageknowledgedriven();
-                    Step4ContentPlaceholder.Content = step4Page;
-                    
-                    System.Diagnostics.Debug.WriteLine("[Step4] 页面加载成功");
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[Step4] 加载失败: {ex.Message}");
-                }
+                case 2:
+                    Step2Content.Content = new NewMTFDPageModelingControl { DataContext = _viewModel };
+                    break;
+                // 后续步骤按此模式添加：
+                // case 3: Step3Content.Content = new Step3Control { DataContext = _viewModel }; break;
+                // case 4: Step4Content.Content = new Step4Control { DataContext = _viewModel }; break;
+                default:
+                    return;
             }
+            
+            _loadedSteps.Add(step);
+            System.Diagnostics.Debug.WriteLine($"[延迟加载] 步骤 {step} 已加载");
         }
     }
 }

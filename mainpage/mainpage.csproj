@@ -134,7 +134,7 @@
     <Compile Include="ViewModels\NewProject\NewMTFDPageViewModel.cs" />
     <Compile Include="ViewModels\RelayCommand.cs" />
     <Compile Include="ViewModels\SimulationPageViewModel.cs" />
-    <Compile Include="ViewModels\ViewModelBase.cs" />
+    <Compile Include="Views\NewProject\ViewModelBase.cs" />
     <Compile Include="Views\AccuracyAllocationPage.xaml.cs">
       <DependentUpon>AccuracyAllocationPage.xaml</DependentUpon>
     </Compile>
@@ -488,6 +488,13 @@
       <Isolated>False</Isolated>
       <EmbedInteropTypes>True</EmbedInteropTypes>
     </COMReference>
+  </ItemGroup>
+  <!-- 添加3D项目引用 -->
+  <ItemGroup>
+    <ProjectReference Include="..\3D\3D\3D.csproj">
+      <Project>{1F92B4AB-40FF-4D1A-AFC7-A55B857BDF1A}</Project>
+      <Name>3D</Name>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

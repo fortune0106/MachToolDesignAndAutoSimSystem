@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media.Media3D;
 using Microsoft.Win32;
-using HelixToolkit.Wpf;
 using MainPage.ViewModels;
 using MainPage.ViewModels.NewProject;
 using System.IO;
@@ -15,16 +13,11 @@ namespace MainPage.Views
 {
     /// <summary>
     /// NewMTFDPageModelingControl.xaml 的交互逻辑
-    /// 模型加载
+    /// 模型加载 - 使用View3DControl
     /// </summary>
     public partial class NewMTFDPageModelingControl : UserControl
     {
         private readonly NewMTFDPageModelingViewModel viewModel;
-        private readonly List<ModelVisual3D> loadedModels = new List<ModelVisual3D>();
-        private readonly Dictionary<GeometryModel3D, Material> originalMaterials = new Dictionary<GeometryModel3D, Material>();
-        private bool isWireframeMode;
-        private bool hasLoadedModel; // 标记是否已加载过模型
-        private const string DEFAULT_MODEL_PATH = @"E:\Desktop\ys7232替换01\test.obj";
 
         public NewMTFDPageModelingControl()
         {
@@ -121,9 +114,11 @@ namespace MainPage.Views
             var dialog = new OpenFileDialog
             {
                 Title = "选择3D模型文件",
-                Filter = "3D模型文件|*.obj;*.stl;*.3ds;*.off;*.lwo;*.ply|" +
+                Filter = "3D模型文件|*.obj;*.stl;*.3ds;*.off;*.lwo;*.ply;*.stp;*.step;*.asm;*.par;*.psm|" +
                          "OBJ文件|*.obj|" +
                          "STL文件|*.stl|" +
+                         "STEP文件|*.stp;*.step|" +
+                         "Solid Edge文件|*.asm;*.par;*.psm|" +
                          "所有文件|*.*"
             };
 
@@ -131,7 +126,8 @@ namespace MainPage.Views
             {
                 try
                 {
-                    LoadModel(dialog.FileName);
+                    // 使用View3DControl加载模型
+                    view3DControl.LoadModel(dialog.FileName);
                     viewModel.AddLog($"成功加载模型: {Path.GetFileName(dialog.FileName)}");
                 }
                 catch (Exception ex)
@@ -139,193 +135,6 @@ namespace MainPage.Views
                     MessageBox.Show($"加载模型失败: {ex.Message}", "错误", 
                         MessageBoxButton.OK, MessageBoxImage.Error);
                     viewModel.AddLog($"加载失败: {ex.Message}");
-                }
-            }
-        }
-
-        // 加载3D模型
-        private void LoadModel(string filePath)
-        {
-            // 清除现有模型（保留灯光）
-            for (int i = viewport3D.Children.Count - 1; i >= 0; i--)
-            {
-                if (viewport3D.Children[i] is ModelVisual3D visual && 
-                    !(visual.Content is Model3DGroup))
-                {
-                    viewport3D.Children.RemoveAt(i);
-                }
-            }
-
-            // 清空缓存
-            loadedModels.Clear();
-            originalMaterials.Clear();
-            isWireframeMode = false;
-
-            // 使用 HelixToolkit 导入模型
-            var importer = new ModelImporter();
-            var model3D = importer.Load(filePath);
-
-            var modelVisual = new
-                ModelVisual3D{Content = model3D};
-
-            viewport3D.Children.Add(modelVisual);
-            loadedModels.Add(modelVisual);
-
-            // 保存原始材质
-            SaveOriginalMaterials(model3D);
-            
-            // 自动适配视角
-            viewport3D.ZoomExtents();
-
-            // 隐藏"未加载模型"提示
-            emptyModelHint.Visibility = Visibility.Collapsed;
-
-            // 更新模型信息
-            var fileInfo = new FileInfo(filePath);
-            var fileSizeMB = (fileInfo.Length / 1024.0 / 1024.0).ToString("F2");
-            modelInfoText.Text = $"{fileInfo.Name} ({fileSizeMB} MB)";
-        }
-
-        // 保存原始材质
-        private void SaveOriginalMaterials(Model3D model)
-        {
-            if (model is Model3DGroup group)
-            {
-                foreach (var child in group.Children)
-                {
-                    SaveOriginalMaterials(child);
-                }
-            }
-            else if (model is GeometryModel3D geoModel && geoModel.Material != null)
-            {
-                originalMaterials[geoModel] = geoModel.Material;
-            }
-        }
-
-        // 重置视角
-        private void ResetCameraButton_Click(object sender, RoutedEventArgs e)
-        {
-            viewport3D.Camera.Position = new Point3D(10, 10, 10);
-            viewport3D.Camera.LookDirection = new Vector3D(-10, -10, -10);
-            viewport3D.Camera.UpDirection = new Vector3D(0, 1, 0);
-            viewModel.AddLog("重置视角");
-        }
-
-        // 适配窗口
-        private void ZoomExtentsButton_Click(object sender, RoutedEventArgs e)
-        {
-            viewport3D.ZoomExtents();
-            viewModel.AddLog("适配窗口");
-        }
-
-        // 缩放滑块变化
-        private void ZoomSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (viewport3D != null && viewport3D.Camera is PerspectiveCamera camera)
-            {
-                camera.FieldOfView = 45 / e.NewValue;
-            }
-        }
-
-        // 灯光角度滑块变化
-        private void LightAngleSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (mainLight == null) return;
-
-            // 将角度转换为弧度
-            double angleRad = e.NewValue * Math.PI / 180.0;
-            
-            // 计算新的光源方向（绕Y轴旋转，保持从上方照射）
-            double x = Math.Sin(angleRad);
-            double y = -1; // 保持从上方45度角照射
-            double z = Math.Cos(angleRad);
-            
-            mainLight.Direction = new Vector3D(x, y, z);
-            
-            // 同时调整补光方向（相反方向）
-            if (fillLight != null)
-            {
-                fillLight.Direction = new Vector3D(-x * 0.5, 0.5, -z * 0.5);
-            }
-        }
-
-        // 线框模式开启
-        private void WireframeToggle_Checked(object sender, RoutedEventArgs e)
-        {
-            if (loadedModels.Count == 0) return;
-
-            isWireframeMode = true;
-
-            foreach (var modelVisual in loadedModels)
-            {
-                ApplyWireframeMode(modelVisual.Content);
-            }
-
-            viewModel.AddLog("切换到线框模式");
-        }
-
-        // 线框模式关闭
-        private void WireframeToggle_Unchecked(object sender, RoutedEventArgs e)
-        {
-            if (loadedModels.Count == 0) return;
-
-            isWireframeMode = false;
-
-            foreach (var modelVisual in loadedModels)
-            {
-                RestoreSolidMode(modelVisual.Content);
-            }
-
-            viewModel.AddLog("切换到实体模式");
-        }
-
-        // 应用线框模式
-        private void ApplyWireframeMode(Model3D model)
-        {
-            if (model is Model3DGroup group)
-            {
-                foreach (var child in group.Children)
-                {
-                    ApplyWireframeMode(child);
-                }
-            }
-            else if (model is GeometryModel3D geoModel && geoModel.Geometry is MeshGeometry3D mesh)
-            {
-                // 创建线框材质：半透明 + 边框
-                var wireframeMaterial = new MaterialGroup();
-                
-                // 半透明主体
-                wireframeMaterial.Children.Add(new DiffuseMaterial(
-                    new System.Windows.Media.SolidColorBrush(
-                        System.Windows.Media.Color.FromArgb(30, 100, 150, 200))));
-                
-                // 边框效果（使用发光材质模拟）
-                wireframeMaterial.Children.Add(new EmissiveMaterial(
-                    new System.Windows.Media.SolidColorBrush(
-                        System.Windows.Media.Color.FromRgb(100, 150, 255))));
-
-                geoModel.Material = wireframeMaterial;
-                geoModel.BackMaterial = wireframeMaterial;
-            }
-        }
-
-        // 恢复实体模式
-        private void RestoreSolidMode(Model3D model)
-        {
-            if (model is Model3DGroup group)
-            {
-                foreach (var child in group.Children)
-                {
-                    RestoreSolidMode(child);
-                }
-            }
-            else if (model is GeometryModel3D geoModel)
-            {
-                // 恢复原始材质
-                if (originalMaterials.ContainsKey(geoModel))
-                {
-                    geoModel.Material = originalMaterials[geoModel];
-                    geoModel.BackMaterial = null;
                 }
             }
         }

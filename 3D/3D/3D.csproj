@@ -153,10 +153,10 @@
     </COMReference>
   </ItemGroup>
   <ItemGroup>
-    <ApplicationDefinition Include="Application.xaml">
+    <Page Include="Application.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
-    </ApplicationDefinition>
+    </Page>
     <Page Include="ViewWindow3D.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>

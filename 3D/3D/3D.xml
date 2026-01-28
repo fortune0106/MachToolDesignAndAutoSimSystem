@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
 <doc>
     <assembly>
-        <name>3D</name>
+        <name>MachToolDesign.Viewer3D</name>
     </assembly>
     <members>
-        <member name="T:_3D.App">
+        <member name="T:MachToolDesign.Viewer3D.App">
             <summary>
             Application.xaml 的交互逻辑
             </summary>
@@ -12,17 +12,12 @@
             App
             </summary>
         </member>
-        <member name="M:_3D.App.InitializeComponent">
+        <member name="M:MachToolDesign.Viewer3D.App.InitializeComponent">
             <summary>
             InitializeComponent
             </summary>
         </member>
-        <member name="M:_3D.App.Main">
-            <summary>
-            Application Entry Point.
-            </summary>
-        </member>
-        <member name="T:_3D.ViewWindow3D">
+        <member name="T:MachToolDesign.Viewer3D.ViewWindow3D">
             <summary>
             ViewWindow3D.xaml 的交互逻辑
             </summary>
@@ -30,47 +25,147 @@
             ViewWindow3D
             </summary>
         </member>
-        <member name="T:_3D.ViewWindow3D.RenderEngine">
+        <member name="T:MachToolDesign.Viewer3D.ViewWindow3D.RenderEngine">
             <summary>
             渲染引擎类型
             </summary>
         </member>
-        <member name="M:_3D.ViewWindow3D.InitializeSeControl">
+        <member name="M:MachToolDesign.Viewer3D.ViewWindow3D.InitializeSeControl">
             <summary>
             按需初始化 Solid Edge 控件
             </summary>
         </member>
-        <member name="M:_3D.ViewWindow3D.DetermineEngine(System.String)">
+        <member name="M:MachToolDesign.Viewer3D.ViewWindow3D.DetermineEngine(System.String)">
             <summary>
             根据文件扩展名判断使用哪个引擎
             </summary>
         </member>
-        <member name="M:_3D.ViewWindow3D.SwitchToEngine(_3D.ViewWindow3D.RenderEngine)">
+        <member name="M:MachToolDesign.Viewer3D.ViewWindow3D.SwitchToEngine(MachToolDesign.Viewer3D.ViewWindow3D.RenderEngine)">
             <summary>
             切换渲染引擎视图
             </summary>
         </member>
-        <member name="M:_3D.ViewWindow3D.LoadWithHelixToolkit(System.String)">
+        <member name="M:MachToolDesign.Viewer3D.ViewWindow3D.LoadWithHelixToolkit(System.String)">
             <summary>
             使用 HelixToolkit 加载模型
             </summary>
         </member>
-        <member name="M:_3D.ViewWindow3D.LoadWithSolidEdge(System.String)">
+        <member name="M:MachToolDesign.Viewer3D.ViewWindow3D.LoadWithSolidEdge(System.String)">
             <summary>
             使用 Solid Edge 加载模型
             </summary>
         </member>
-        <member name="M:_3D.ViewWindow3D.InitializeComponent">
+        <member name="M:MachToolDesign.Viewer3D.ViewWindow3D.InitializeComponent">
             <summary>
             InitializeComponent
             </summary>
         </member>
-        <member name="T:_3D.StepConverter">
+        <member name="T:MachToolDesign.Viewer3D.View3DControl">
+            <summary>
+            View3DControl.xaml 的交互逻辑
+            可嵌入的3D查看器控件
+            </summary>
+            <summary>
+            View3DControl
+            </summary>
+        </member>
+        <member name="T:MachToolDesign.Viewer3D.View3DControl.RenderEngine">
+            <summary>
+            渲染引擎类型
+            </summary>
+        </member>
+        <member name="E:MachToolDesign.Viewer3D.View3DControl.ModelLoaded">
+            <summary>
+            模型加载完成事件
+            </summary>
+        </member>
+        <member name="E:MachToolDesign.Viewer3D.View3DControl.ModelLoadError">
+            <summary>
+            模型加载失败事件
+            </summary>
+        </member>
+        <member name="M:MachToolDesign.Viewer3D.View3DControl.InitializeSeControl">
+            <summary>
+            按需初始化 Solid Edge 控件
+            </summary>
+        </member>
+        <member name="M:MachToolDesign.Viewer3D.View3DControl.LoadModel(System.String)">
+            <summary>
+            加载3D模型文件
+            </summary>
+            <param name="filePath">文件完整路径</param>
+        </member>
+        <member name="M:MachToolDesign.Viewer3D.View3DControl.LoadWithHelixToolkit(System.String)">
+            <summary>
+            使用 HelixToolkit 加载模型
+            </summary>
+        </member>
+        <member name="M:MachToolDesign.Viewer3D.View3DControl.LoadWithSolidEdge(System.String)">
+            <summary>
+            使用 Solid Edge 加载模型
+            </summary>
+        </member>
+        <member name="M:MachToolDesign.Viewer3D.View3DControl.ZoomExtents">
+            <summary>
+            自动缩放以适应视口
+            </summary>
+        </member>
+        <member name="M:MachToolDesign.Viewer3D.View3DControl.ClearScene">
+            <summary>
+            清空场景
+            </summary>
+        </member>
+        <member name="M:MachToolDesign.Viewer3D.View3DControl.DetermineEngine(System.String)">
+            <summary>
+            根据文件扩展名判断使用哪个引擎
+            </summary>
+        </member>
+        <member name="M:MachToolDesign.Viewer3D.View3DControl.SwitchToEngine(MachToolDesign.Viewer3D.View3DControl.RenderEngine)">
+            <summary>
+            切换渲染引擎视图
+            </summary>
+        </member>
+        <member name="M:MachToolDesign.Viewer3D.View3DControl.ShowLoading(System.Boolean)">
+            <summary>
+            显示/隐藏加载提示
+            </summary>
+        </member>
+        <member name="M:MachToolDesign.Viewer3D.View3DControl.CleanupTempFiles">
+            <summary>
+            清理临时文件
+            </summary>
+        </member>
+        <member name="M:MachToolDesign.Viewer3D.View3DControl.OnModelLoaded(MachToolDesign.Viewer3D.ModelLoadedEventArgs)">
+            <summary>
+            触发模型加载完成事件
+            </summary>
+        </member>
+        <member name="M:MachToolDesign.Viewer3D.View3DControl.OnModelLoadError(MachToolDesign.Viewer3D.ModelLoadErrorEventArgs)">
+            <summary>
+            触发模型加载失败事件
+            </summary>
+        </member>
+        <member name="M:MachToolDesign.Viewer3D.View3DControl.InitializeComponent">
+            <summary>
+            InitializeComponent
+            </summary>
+        </member>
+        <member name="T:MachToolDesign.Viewer3D.ModelLoadedEventArgs">
+            <summary>
+            模型加载完成事件参数
+            </summary>
+        </member>
+        <member name="T:MachToolDesign.Viewer3D.ModelLoadErrorEventArgs">
+            <summary>
+            模型加载错误事件参数
+            </summary>
+        </member>
+        <member name="T:MachToolDesign.Viewer3D.StepConverter">
             <summary>
             STEP 文件转换器 - 将 STEP 文件转换为 Solid Edge Assembly 文件
             </summary>
         </member>
-        <member name="M:_3D.StepConverter.ConvertToAsm(System.String,System.String@)">
+        <member name="M:MachToolDesign.Viewer3D.StepConverter.ConvertToAsm(System.String,System.String@)">
             <summary>
             将 STEP 文件转换为 Assembly 文件，并返回所有生成的临时文件
             </summary>
@@ -78,54 +173,54 @@
             <param name="errorMessage">如果转换失败，返回错误信息</param>
             <returns>转换后的所有临时文件列表（包括.asm和.par），失败返回 null</returns>
         </member>
-        <member name="M:_3D.StepConverter.IsStepFile(System.String)">
+        <member name="M:MachToolDesign.Viewer3D.StepConverter.IsStepFile(System.String)">
             <summary>
             检查文件是否为 STEP 格式
             </summary>
         </member>
-        <member name="T:_3D.HelixModelLoader">
+        <member name="T:MachToolDesign.Viewer3D.HelixModelLoader">
             <summary>
             HelixToolkit 3D 模型加载器 - 支持 OBJ、STL、3DS、OFF 等格式
             </summary>
         </member>
-        <member name="M:_3D.HelixModelLoader.LoadModel(System.String)">
+        <member name="M:MachToolDesign.Viewer3D.HelixModelLoader.LoadModel(System.String)">
             <summary>
             加载 3D 模型文件
             </summary>
             <param name="filePath">文件完整路径</param>
             <returns>加载是否成功</returns>
         </member>
-        <member name="M:_3D.HelixModelLoader.LoadObjFile(System.String)">
+        <member name="M:MachToolDesign.Viewer3D.HelixModelLoader.LoadObjFile(System.String)">
             <summary>
             加载 OBJ 文件
             </summary>
         </member>
-        <member name="M:_3D.HelixModelLoader.LoadStlFile(System.String)">
+        <member name="M:MachToolDesign.Viewer3D.HelixModelLoader.LoadStlFile(System.String)">
             <summary>
             加载 STL 文件
             </summary>
         </member>
-        <member name="M:_3D.HelixModelLoader.LoadGenericFile(System.String)">
+        <member name="M:MachToolDesign.Viewer3D.HelixModelLoader.LoadGenericFile(System.String)">
             <summary>
             加载通用格式文件
             </summary>
         </member>
-        <member name="M:_3D.HelixModelLoader.AddModelToScene(System.Windows.Media.Media3D.Model3D)">
+        <member name="M:MachToolDesign.Viewer3D.HelixModelLoader.AddModelToScene(System.Windows.Media.Media3D.Model3D)">
             <summary>
             将模型添加到场景
             </summary>
         </member>
-        <member name="M:_3D.HelixModelLoader.ClearScene">
+        <member name="M:MachToolDesign.Viewer3D.HelixModelLoader.ClearScene">
             <summary>
             清空场景（保留灯光和坐标轴）
             </summary>
         </member>
-        <member name="M:_3D.HelixModelLoader.ResetCamera">
+        <member name="M:MachToolDesign.Viewer3D.HelixModelLoader.ResetCamera">
             <summary>
             重置相机到默认视角
             </summary>
         </member>
-        <member name="M:_3D.HelixModelLoader.IsSupportedFormat(System.String)">
+        <member name="M:MachToolDesign.Viewer3D.HelixModelLoader.IsSupportedFormat(System.String)">
             <summary>
             检查文件格式是否被 HelixToolkit 支持
             </summary>

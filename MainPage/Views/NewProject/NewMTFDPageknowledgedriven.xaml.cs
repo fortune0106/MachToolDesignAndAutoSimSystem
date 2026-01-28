@@ -150,23 +150,5 @@ namespace MainPage.Views
                 }
             }
         }
-        
-        /// <summary>
-        /// 切换到加载状态（供外部调用）
-        /// </summary>
-        public void StartLoading()
-        {
-            ReadyStatePanel.Visibility = Visibility.Collapsed;
-            LoadingStatePanel.Visibility = Visibility.Visible;
-        }
-        
-        /// <summary>
-        /// 切换回待机状态（供外部调用）
-        /// </summary>
-        public void StopLoading()
-        {
-            LoadingStatePanel.Visibility = Visibility.Collapsed;
-            ReadyStatePanel.Visibility = Visibility.Visible;
-        }
     }
 }

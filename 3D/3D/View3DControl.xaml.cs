@@ -195,7 +195,9 @@ namespace MachToolDesign.Viewer3D
 
             try
             {
-                _sePreviewCtrl.Open(targetFile);
+                // 使用dynamic调用以兼容不同版本的COM组件
+                dynamic seCtrl = _sePreviewCtrl;
+                seCtrl.Open(targetFile);
                 OnModelLoaded(new ModelLoadedEventArgs(System.IO.Path.GetFileName(filePath), filePath));
             }
             catch (Exception ex)
@@ -229,7 +231,9 @@ namespace MachToolDesign.Viewer3D
             {
                 try
                 {
-                    _sePreviewCtrl.Close();
+                    // 使用dynamic调用以兼容不同版本的COM组件
+                    dynamic seCtrl = _sePreviewCtrl;
+                    seCtrl.Close();
                 }
                 catch { }
             }
