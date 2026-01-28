@@ -30,9 +30,13 @@ namespace MainPage.ViewModels.NewProject
         private FileSystemWatcher _fileWatcher;
         private bool _isEditingSize = false;
         private string _sizeModifyButtonText = "尺寸修改";
+        private Dictionary<string, string> _originalParameters; // 保存编辑前的原始参数
 
         // 优化建议对话框打开委托（由 View 层注入）
         public Action ShowOptimizationSuggestion { get; set; }
+        
+        // 请求重新加载结果模型的委托（由 View 层注入）
+        public Action RequestResultModelReload { get; set; }
 
         // 尺寸修改相关属性
         public bool IsEditingSize
@@ -67,7 +71,8 @@ namespace MainPage.ViewModels.NewProject
             // 初始化命令
             OpenOptimizationSuggestionCommand = new RelayCommand(ExecuteOpenOptimizationSuggestion);
             SizeModifyCommand = new RelayCommand(ExecuteSizeModify);
-            SendToServerCommand = new RelayCommand(async _ => await Services.MTresultConversionService.SendToServerAsync());
+            CancelEditCommand = new RelayCommand(ExecuteCancelEdit);
+            SendToServerCommand = new RelayCommand(ExecuteSendToServer);
 
             // 初次加载：从数据库查询生成MTresult.json
             _mtresultService.InitializeFromDatabase();
@@ -228,6 +233,7 @@ namespace MainPage.ViewModels.NewProject
         
         // 尺寸修改命令
         public ICommand SizeModifyCommand { get; }
+        public ICommand CancelEditCommand { get; }
         public ICommand SendToServerCommand { get; }
 
         // 执行打开优化建议
@@ -243,10 +249,28 @@ namespace MainPage.ViewModels.NewProject
             if (IsEditingSize)
             {
                 // 当前是编辑模式，点击保存
-                SizeModify();
-                SizeModifyButtonText = "尺寸修改";
-                IsEditingSize = false;
-                AddLog("尺寸修改已保存");
+                // 检查是否有实际修改
+                bool hasChanges = HasParameterChanges();
+                
+                if (hasChanges)
+                {
+                    SizeModify();
+                    SizeModifyButtonText = "尺寸修改";
+                    IsEditingSize = false;
+                    _originalParameters = null; // 清空原始参数
+                    AddLog("尺寸修改已保存");
+                    
+                    // 保存后自动触发发送服务器
+                    ExecuteSendToServer(null);
+                }
+                else
+                {
+                    // 没有修改，直接退出编辑模式
+                    SizeModifyButtonText = "尺寸修改";
+                    IsEditingSize = false;
+                    _originalParameters = null;
+                    AddLog("未检测到参数修改，已退出编辑模式");
+                }
             }
             else
             {
@@ -254,13 +278,100 @@ namespace MainPage.ViewModels.NewProject
                 SizeModifyButtonText = "保存";
                 IsEditingSize = true;
                 
-                // 为每个零件初始化可编辑参数
+                // 保存原始参数副本，用于取消时恢复
+                _originalParameters = new Dictionary<string, string>();
                 foreach (var part in PartSelections)
                 {
+                    _originalParameters[part.PartName] = part.Parameters;
                     part.EditableParameters = part.Parameters;
                 }
                 
                 AddLog("进入尺寸修改模式");
+            }
+        }
+
+        // 执行取消编辑
+        private void ExecuteCancelEdit(object parameter)
+        {
+            if (!IsEditingSize) return;
+
+            // 恢复原始参数
+            if (_originalParameters != null)
+            {
+                foreach (var part in PartSelections)
+                {
+                    if (_originalParameters.TryGetValue(part.PartName, out var original))
+                    {
+                        part.EditableParameters = original;
+                    }
+                }
+            }
+
+            // 退出编辑模式
+            SizeModifyButtonText = "尺寸修改";
+            IsEditingSize = false;
+            _originalParameters = null;
+            AddLog("取消尺寸修改");
+        }
+
+        /// <summary>
+        /// 检查参数是否有修改
+        /// </summary>
+        /// <returns>有修改返回 true，否则返回 false</returns>
+        private bool HasParameterChanges()
+        {
+            if (_originalParameters == null) return false;
+            
+            foreach (var part in PartSelections)
+            {
+                if (_originalParameters.TryGetValue(part.PartName, out var original))
+                {
+                    // 比较编辑后的参数和原始参数
+                    if (!string.Equals(part.EditableParameters?.Trim(), original?.Trim(), StringComparison.Ordinal))
+                    {
+                        return true; // 发现修改
+                    }
+                }
+            }
+            
+            return false; // 没有修改
+        }
+
+        /// <summary>
+        /// 执行发送服务器命令 - 显示加载弹窗
+        /// </summary>
+        private async void ExecuteSendToServer(object parameter)
+        {
+            var loadingWindow = new Views.LoadingWindow("正在修改尺寸中......");
+            loadingWindow.Show();
+            
+            try
+            {
+                AddLog("开始发送到服务器...");
+                var (success, message) = await Services.MTresultConversionService.SendToServerAsync();
+                
+                // 关闭加载窗口
+                loadingWindow.Close();
+                
+                if (success)
+                {
+                    // 先显示成功弹窗
+                    System.Windows.MessageBox.Show(message, "成功", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+                    
+                    // 用户点击确定后，触发重新加载
+                    AddLog("服务器请求成功");
+                    RequestResultModelReload?.Invoke();
+                }
+                else
+                {
+                    AddLog("服务器请求失败");
+                    System.Windows.MessageBox.Show(message, "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                loadingWindow.Close();
+                AddLog($"发送服务器失败: {ex.Message}");
             }
         }
 

@@ -18,6 +18,7 @@ namespace MainPage.Views
     public partial class NewMTFDPageModelingControl : UserControl
     {
         private readonly NewMTFDPageModelingViewModel viewModel;
+        private FileSystemWatcher _mtResultSendWatcher;
 
         public NewMTFDPageModelingControl()
         {
@@ -34,6 +35,290 @@ namespace MainPage.Views
             // 注入优化建议对话框打开方法
             viewModel.ShowOptimizationSuggestion = ShowConfigurationSuggestionDialog;
             
+            // 注入结果模型重新加载方法
+            viewModel.RequestResultModelReload = ReloadResultModel;
+            
+            // 订阅3D面板状态变化事件，将状态信息发送到修改日志
+            view3DPanelLeft.StatusChanged += OnView3DPanelStatusChanged;
+            view3DPanelRight.StatusChanged += OnView3DPanelStatusChanged;
+            
+            // 控件加载完成后自动加载初始模型
+            this.Loaded += OnControlLoaded;
+            
+            // 控件卸载时释放资源
+            this.Unloaded += OnControlUnloaded;
+            
+            // 初始化MTresultSend.json文件监听
+            InitializeMTResultSendWatcher();
+        }
+
+        /// <summary>
+        /// 初始化MTresultSend.json文件监听器
+        /// </summary>
+        private void InitializeMTResultSendWatcher()
+        {
+            try
+            {
+                string dataDir = Path.GetDirectoryName(PathConfig.MTResultJson);
+                if (!Directory.Exists(dataDir)) return;
+
+                _mtResultSendWatcher = new FileSystemWatcher(dataDir, "MTresultSend.json")
+                {
+                    NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.CreationTime,
+                    EnableRaisingEvents = true
+                };
+
+                _mtResultSendWatcher.Changed += OnMTResultSendChanged;
+                _mtResultSendWatcher.Created += OnMTResultSendChanged;
+            }
+            catch (Exception ex)
+            {
+                viewModel.AddLog($"文件监听初始化失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// MTresultSend.json文件变化事件处理
+        /// </summary>
+        private void OnMTResultSendChanged(object sender, FileSystemEventArgs e)
+        {
+            // 在UI线程上执行
+            Dispatcher.Invoke(() =>
+            {
+                try
+                {
+                    // 延迟100ms确保文件写入完成
+                    System.Threading.Thread.Sleep(100);
+                    
+                    var resultModelPath = GetResultModelPath();
+                    if (!string.IsNullOrEmpty(resultModelPath) && File.Exists(resultModelPath))
+                    {
+                        view3DPanelRight.LoadModel(resultModelPath);
+                        viewModel.AddLog($"检测到更新，自动加载结果模型: {Path.GetFileName(resultModelPath)}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    viewModel.AddLog($"自动加载结果模型失败: {ex.Message}");
+                }
+            });
+        }
+
+        /// <summary>
+        /// 控件卸载时释放资源
+        /// </summary>
+        private void OnControlUnloaded(object sender, RoutedEventArgs e)
+        {
+            if (_mtResultSendWatcher != null)
+            {
+                _mtResultSendWatcher.EnableRaisingEvents = false;
+                _mtResultSendWatcher.Dispose();
+                _mtResultSendWatcher = null;
+            }
+        }
+
+        /// <summary>
+        /// 控件加载完成后自动加载初始模型
+        /// </summary>
+        private void OnControlLoaded(object sender, RoutedEventArgs e)
+        {
+            // 左侧面板：加载初始模型
+            try
+            {
+                var modelPath = GetInitialModelPath();
+                if (!string.IsNullOrEmpty(modelPath) && File.Exists(modelPath))
+                {
+                    view3DPanelLeft.LoadModel(modelPath);
+                    viewModel.AddLog($"自动加载初始模型: {Path.GetFileName(modelPath)}");
+                }
+            }
+            catch (Exception ex)
+            {
+                viewModel.AddLog($"自动加载初始模型失败: {ex.Message}");
+            }
+            
+            // 右侧面板：从MTresultSend.json加载结果模型
+            try
+            {
+                var resultModelPath = GetResultModelPath();
+                if (!string.IsNullOrEmpty(resultModelPath) && File.Exists(resultModelPath))
+                {
+                    view3DPanelRight.LoadModel(resultModelPath);
+                    viewModel.AddLog($"自动加载结果模型: {Path.GetFileName(resultModelPath)}");
+                }
+            }
+            catch (Exception ex)
+            {
+                viewModel.AddLog($"自动加载结果模型失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 重新加载右侧结果模型（由ViewModel调用）
+        /// </summary>
+        private void ReloadResultModel()
+        {
+            // 确保在UI线程执行
+            Dispatcher.Invoke(() =>
+            {
+                try
+                {
+                    // 延迟100ms确保文件写入完成
+                    System.Threading.Thread.Sleep(100);
+                    
+                    var resultModelPath = GetResultModelPath();
+                    if (!string.IsNullOrEmpty(resultModelPath) && File.Exists(resultModelPath))
+                    {
+                        view3DPanelRight.LoadModel(resultModelPath);
+                        viewModel.AddLog($"加载结果模型: {Path.GetFileName(resultModelPath)}");
+                    }
+                    else
+                    {
+                        viewModel.AddLog("结果模型路径无效或文件不存在");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    viewModel.AddLog($"加载结果模型失败: {ex.Message}");
+                }
+            });
+        }
+
+        /// <summary>
+        /// 获取结果模型路径（从MTresultSend.json的StandardAssemblyPath读取）
+        /// </summary>
+        private string GetResultModelPath()
+        {
+            try
+            {
+                string mtResultSendPath = Path.Combine(Path.GetDirectoryName(PathConfig.MTResultJson), "MTresultSend.json");
+                if (!File.Exists(mtResultSendPath))
+                {
+                    return null;
+                }
+
+                string jsonContent = File.ReadAllText(mtResultSendPath);
+                var data = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, object>>(jsonContent);
+                
+                if (data != null && data.ContainsKey("StandardAssemblyPath"))
+                {
+                    string assemblyPath = data["StandardAssemblyPath"]?.ToString();
+                    if (!string.IsNullOrEmpty(assemblyPath))
+                    {
+                        return assemblyPath;
+                    }
+                }
+                return null;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// 获取初始模型路径
+        /// 读取SaveSetting.ini的StandardAssemblyPath，拼接chooseresult.json的AssemblyType_Specification
+        /// 在该目录下查找第一个不以new.asm结尾的.asm文件
+        /// </summary>
+        private string GetInitialModelPath()
+        {
+            // 1. 读取StandardAssemblyPath
+            string standardAssemblyPath = ReadStandardAssemblyPath();
+            if (string.IsNullOrEmpty(standardAssemblyPath))
+            {
+                viewModel.AddLog("未找到StandardAssemblyPath配置");
+                return null;
+            }
+
+            // 2. 读取chooseresult.json
+            var chooseResult = ReadChooseResult();
+            if (chooseResult == null || 
+                !chooseResult.ContainsKey("AssemblyType") || 
+                !chooseResult.ContainsKey("Specification"))
+            {
+                viewModel.AddLog("chooseresult.json数据不完整");
+                return null;
+            }
+
+            string assemblyType = chooseResult["AssemblyType"];
+            string specification = chooseResult["Specification"];
+
+            // 3. 拼接目标目录: StandardAssemblyPath\{AssemblyType}_{Specification}
+            string targetDir = Path.Combine(standardAssemblyPath, $"{assemblyType}_{specification}");
+            if (!Directory.Exists(targetDir))
+            {
+                viewModel.AddLog($"目录不存在: {targetDir}");
+                return null;
+            }
+
+            // 4. 查找第一个不以new.asm结尾的.asm文件
+            var asmFiles = Directory.GetFiles(targetDir, "*.asm", SearchOption.TopDirectoryOnly)
+                .Where(f => !f.EndsWith("new.asm", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            if (asmFiles.Count == 0)
+            {
+                viewModel.AddLog($"目录下未找到符合条件的.asm文件: {targetDir}");
+                return null;
+            }
+
+            return asmFiles[0];
+        }
+
+        /// <summary>
+        /// 从SaveSetting.ini读取StandardAssemblyPath
+        /// </summary>
+        private string ReadStandardAssemblyPath()
+        {
+            try
+            {
+                if (!File.Exists(PathConfig.SaveSettingFile))
+                    return null;
+
+                var lines = File.ReadAllLines(PathConfig.SaveSettingFile);
+                foreach (var line in lines)
+                {
+                    if (line.StartsWith("StandardAssemblyPath=", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return line.Substring("StandardAssemblyPath=".Length).Trim();
+                    }
+                }
+                return null;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// 读取chooseresult.json
+        /// </summary>
+        private Dictionary<string, string> ReadChooseResult()
+        {
+            try
+            {
+                if (!File.Exists(PathConfig.ChooseResultJson))
+                    return null;
+
+                string jsonContent = File.ReadAllText(PathConfig.ChooseResultJson);
+                return Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(jsonContent);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// 处理3D面板状态变化，将状态信息添加到修改日志
+        /// </summary>
+        private void OnView3DPanelStatusChanged(object sender, MachToolDesign.Viewer3D.View3DPanel.StatusChangedEventArgs e)
+        {
+            var panel = sender as MachToolDesign.Viewer3D.View3DPanel;
+            var panelName = panel == view3DPanelLeft ? "初始模型" : "3D预览";
+            viewModel.AddLog($"[{panelName}] {e.StatusMessage}");
         }
 
         // 显示构型设计建议对话框
@@ -126,8 +411,8 @@ namespace MainPage.Views
             {
                 try
                 {
-                    // 使用View3DControl加载模型
-                    view3DControl.LoadModel(dialog.FileName);
+                    // 使用View3DPanel加载模型（默认加载到左侧面板）
+                    view3DPanelLeft.LoadModel(dialog.FileName);
                     viewModel.AddLog($"成功加载模型: {Path.GetFileName(dialog.FileName)}");
                 }
                 catch (Exception ex)

@@ -308,6 +308,7 @@ namespace MachToolDesign.Viewer3D
         protected virtual void OnModelLoaded(ModelLoadedEventArgs e)
         {
             ModelLoaded?.Invoke(this, e);
+            UpdateStatus($"已加载: {e.FileName}");
         }
 
         /// <summary>
@@ -316,6 +317,40 @@ namespace MachToolDesign.Viewer3D
         protected virtual void OnModelLoadError(ModelLoadErrorEventArgs e)
         {
             ModelLoadError?.Invoke(this, e);
+            UpdateStatus($"加载失败: {e.ErrorMessage}");
+        }
+
+        /// <summary>
+        /// 打开模型按钮点击事件
+        /// </summary>
+        private void BtnOpen_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "选择3D模型文件",
+                Filter = "所有支持的格式|*.obj;*.stl;*.3ds;*.off;*.lwo;*.ply;*.stp;*.step;*.asm;*.par;*.psm|" +
+                         "通用3D格式|*.obj;*.stl;*.3ds;*.off;*.lwo;*.ply|" +
+                         "STEP文件|*.stp;*.step|" +
+                         "Solid Edge文件|*.asm;*.par;*.psm|" +
+                         "所有文件|*.*"
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                UpdateStatus($"正在加载: {System.IO.Path.GetFileName(dialog.FileName)}");
+                LoadModel(dialog.FileName);
+            }
+        }
+
+        /// <summary>
+        /// 更新状态栏文本
+        /// </summary>
+        private void UpdateStatus(string message)
+        {
+            if (statusTxt != null)
+            {
+                statusTxt.Text = message;
+            }
         }
     }
 

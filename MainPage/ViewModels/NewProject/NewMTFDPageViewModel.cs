@@ -514,8 +514,7 @@ namespace MainPage.ViewModels.NewProject
                 var folderPath = GetTempFolderPath();
                 var filePath = Path.Combine(folderPath, AI_INFERENCE_FILE);
                 
-                // 执行AI推理（调用两次）
-                await StartInferenceAsync();
+                // 执行AI推理（只调用一次）
                 await StartInferenceAsync();
                 
                 if (File.Exists(filePath))
@@ -561,7 +560,14 @@ namespace MainPage.ViewModels.NewProject
 
             try
             {
-
+                // ========== 测试用，暂时禁用AI推理 ==========
+                // 强制选择固定的机床型号
+                var mechToolOut = "{\"AssemblyType\": \"YS7232\", \"Specification\": \"TEST\"}";
+                File.WriteAllText(chooseResultPath, mechToolOut, Encoding.UTF8);
+                InferenceResult = "【测试模式】已选择固定机床型号：YS7232 / TEST";
+                Logger.Log($"[测试模式] 强制选择: {mechToolOut}");
+                // ========== 以下为原AI推理代码，暂时注释 ==========
+                /*
                 var prompt = UserParam + $"生成对应的机床参数报告";
                 // 先遍历总表数据库告诉ai有哪些类型的机床可以选择。
                 string tableName = "StandardAssembliesTable";
@@ -594,6 +600,8 @@ namespace MainPage.ViewModels.NewProject
                     InferenceResult += $"\n\n=== AI生成的专业建议 ===\n{aiResponse}";
                     InferenceResult += "\n注意：以上包含AI生成内容，仅供参考";
                 }
+                */
+                // ========== 原AI推理代码结束 ==========
             }
             catch (Exception ex)
             {

@@ -33,6 +33,13 @@ namespace MainPage
             mainWindow.Show();
         }
 
+        protected override void OnExit(ExitEventArgs e)
+        {
+            // 清理临时文件
+            Models.PathConfig.CleanupTempFiles();
+            base.OnExit(e);
+        }
+
         private void ConfigureServices(IServiceCollection services)
         {
             // 注册服务
