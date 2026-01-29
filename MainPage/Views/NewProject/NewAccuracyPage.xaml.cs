@@ -1,5 +1,6 @@
 using System.Windows.Controls;
 using MainPage.ViewModels;
+using MainPage.ViewModels.NewProject;
 using MainPage.Models;
 
 namespace MainPage.Views

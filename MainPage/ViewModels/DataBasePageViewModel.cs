@@ -5,15 +5,16 @@ using System.Collections.ObjectModel;
 using System.Data;
 using System.Threading.Tasks;
 using System.Windows;
+using MainPage.Services;
 
 namespace MainPage.ViewModels
 {
     public class DataBasePageViewModel : ViewModelBase
     {
-        // 数据库设置服务 接口
-        private readonly ISqlSettingService _sqlSettingService;
         // 数据库操作 接口
         private readonly IDatabase _database;
+        // 应用配置服务
+        private readonly AppConfigService _appConfigService;
 
         private string _connectionString;
         private string _status = "未连接";
@@ -59,10 +60,10 @@ namespace MainPage.ViewModels
         public RelayCommand EditRowCommand { get; }
         public RelayCommand SaveCommand { get; }
 
-        public DataBasePageViewModel(ISqlSettingService sqlSettingService, IDatabase database)
+        public DataBasePageViewModel(IDatabase database, AppConfigService appConfigService)
         {
-            _sqlSettingService = sqlSettingService;
             _database = database;
+            _appConfigService = appConfigService;
             ConnectCommand = new RelayCommand(_ => _ = ConnectAsync());
             DisconnectCommand = new RelayCommand(_ => Disconnect());
             RefreshCommand = new RelayCommand(_ => _ = RefreshAsync());
@@ -74,13 +75,18 @@ namespace MainPage.ViewModels
 
         private async Task ConnectAsync()
         {
-            string IniDbName = "Database";
             try
             {
-                _sqlSettingService.LoadSqlSettingFromIni(IniDbName,out var database, out var server, out var port, out var userName, out var password);
+                // 从 app_config.json 的 DataBase_Confige 节读取配置
+                var server = _appConfigService.GetValue("DataBase_Confige", "mysql", "");
+                var port = _appConfigService.GetValue("DataBase_Confige", "port", "3306");
+                var database = _appConfigService.GetValue("DataBase_Confige", "data_base", "");
+                var userName = _appConfigService.GetValue("DataBase_Confige", "id", "");
+                var password = _appConfigService.GetValue("DataBase_Confige", "password", "");
+                
                 if (string.IsNullOrWhiteSpace(server))
                 {
-                    Status = "未配置数据库，请在 SqlSetting.ini 中设置";
+                    Status = "未配置数据库，请在 configs/app_config.json 中设置 DataBase_Confige";
                     return;
                 }
 

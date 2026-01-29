@@ -130,13 +130,6 @@
     <Compile Include="ViewModels\InferenceViewModel.cs" />
     <Compile Include="ViewModels\KnowledgeBasePageViewModel.cs" />
     <Compile Include="ViewModels\MainWindowViewModel.cs" />
-    <Compile Include="ViewModels\NewMTFDPageModelingViewModel.cs" />
-    <Compile Include="ViewModels\NewMTFDPageViewModel.cs" />
-    <Compile Include="ViewModels\NewAccuracyPageViewModel.cs" />
-    <Compile Include="ViewModels\NewAIPageViewModel.cs" />
-    <Compile Include="ViewModels\NewCAEPageViewModel.cs" />
-    <Compile Include="ViewModels\NewMBDPageViewModel.cs" />
-    <Compile Include="ViewModels\NewModelingPageViewModel.cs" />
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
@@ -144,9 +137,17 @@
     <Compile Include="ViewModels\ModelBasePageViewModel.cs" />
     <Compile Include="ViewModels\ModelingPageViewModel.cs" />
     <Compile Include="ViewModels\MultibodySimulationPageViewModel.cs" />
+    <Compile Include="ViewModels\NewProject\NewAccuracyPageViewModel.cs" />
+    <Compile Include="ViewModels\NewProject\NewAIPageViewModel.cs" />
+    <Compile Include="ViewModels\NewProject\NewCAEPageViewModel.cs" />
+    <Compile Include="ViewModels\NewProject\NewMBDPageViewModel.cs" />
+    <Compile Include="ViewModels\NewProject\NewModelingPageViewModel.cs" />
+    <Compile Include="ViewModels\NewProject\NewMTFDPageknowledgedrivenViewModel.cs" />
+    <Compile Include="ViewModels\NewProject\NewMTFDPageModelingViewModel.cs" />
+    <Compile Include="ViewModels\NewProject\NewMTFDPageViewModel.cs" />
     <Compile Include="ViewModels\RelayCommand.cs" />
     <Compile Include="ViewModels\SimulationPageViewModel.cs" />
-    <Compile Include="ViewModels\ViewModelBase.cs" />
+    <Compile Include="Views\NewProject\ViewModelBase.cs" />
     <Compile Include="Views\AccuracyAllocationPage.xaml.cs">
       <DependentUpon>AccuracyAllocationPage.xaml</DependentUpon>
     </Compile>
@@ -177,32 +178,32 @@
     <Compile Include="Views\MultibodySimulationPage.xaml.cs">
       <DependentUpon>MultibodySimulationPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\NewMTFDPage.xaml.cs">
+    <Compile Include="Views\NewProject\NewMTFDPage.xaml.cs">
       <DependentUpon>NewMTFDPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\NewAccuracyPage.xaml.cs">
+    <Compile Include="Views\NewProject\NewAccuracyPage.xaml.cs">
       <DependentUpon>NewAccuracyPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\NewAIPage.xaml.cs">
+    <Compile Include="Views\NewProject\NewAIPage.xaml.cs">
       <DependentUpon>NewAIPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\NewCAEPage.xaml.cs">
+    <Compile Include="Views\NewProject\NewCAEPage.xaml.cs">
       <DependentUpon>NewCAEPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\NewMBDPage.xaml.cs">
+    <Compile Include="Views\NewProject\NewMBDPage.xaml.cs">
       <DependentUpon>NewMBDPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\NewModelingPage.xaml.cs">
+    <Compile Include="Views\NewProject\NewModelingPage.xaml.cs">
       <DependentUpon>NewModelingPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\NewMTFDPageModelingControl.xaml.cs">
+    <Compile Include="Views\NewProject\NewMTFDPageknowledgedriven.xaml.cs">
+      <DependentUpon>NewMTFDPageknowledgedriven.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\NewProject\NewMTFDPageModelingControl.xaml.cs">
       <DependentUpon>NewMTFDPageModelingControl.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SimulationPage.xaml.cs">
       <DependentUpon>SimulationPage.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\SuccessWindow.xaml.cs">
-      <DependentUpon>SuccessWindow.xaml</DependentUpon>
     </Compile>
     <Page Include="Views\AccuracyAllocationPage.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -244,39 +245,39 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="Views\NewMTFDPage.xaml">
+    <Page Include="Views\NewProject\NewMTFDPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="Views\NewAccuracyPage.xaml">
+    <Page Include="Views\NewProject\NewAccuracyPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="Views\NewAIPage.xaml">
+    <Page Include="Views\NewProject\NewAIPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="Views\NewCAEPage.xaml">
+    <Page Include="Views\NewProject\NewCAEPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="Views\NewMBDPage.xaml">
+    <Page Include="Views\NewProject\NewMBDPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="Views\NewModelingPage.xaml">
+    <Page Include="Views\NewProject\NewModelingPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="Views\NewMTFDPageModelingControl.xaml">
+    <Page Include="Views\NewProject\NewMTFDPageknowledgedriven.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\NewProject\NewMTFDPageModelingControl.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Views\SimulationPage.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Views\SuccessWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -494,5 +495,13 @@
       <EmbedInteropTypes>True</EmbedInteropTypes>
     </COMReference>
   </ItemGroup>
+  <!-- 添加3D项目引用 -->
+  <ItemGroup>
+    <ProjectReference Include="..\3D\3D\3D.csproj">
+      <Project>{1F92B4AB-40FF-4D1A-AFC7-A55B857BDF1A}</Project>
+      <Name>3D</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

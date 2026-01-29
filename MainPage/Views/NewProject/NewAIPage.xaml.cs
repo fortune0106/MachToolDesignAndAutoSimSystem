@@ -1,19 +1,20 @@
 using System.Windows.Controls;
 using MainPage.ViewModels;
+using MainPage.ViewModels.NewProject;
 using MainPage.Models;
 
 namespace MainPage.Views
 {
-    public partial class NewCAEPage : Page
+    public partial class NewAIPage : Page
     {
         public string FilePath { get; set; }
-        public CAEProjectData ProjectData { get; set; }
+        public AIInferenceProjectData ProjectData { get; set; }
 
-        public NewCAEPage(NewCAEPageViewModel viewModel)
+        public NewAIPage(NewAIPageViewModel viewModel)
         {
             InitializeComponent();
             DataContext = viewModel;
-            ProjectData = new CAEProjectData();
+            ProjectData = new AIInferenceProjectData();
         }
     }
 }

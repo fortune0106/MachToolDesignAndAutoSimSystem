@@ -1,4 +1,4 @@
-namespace MainPage.ViewModels
+namespace MainPage.ViewModels.NewProject
 {
     public class NewModelingPageViewModel : ViewModelBase
     {

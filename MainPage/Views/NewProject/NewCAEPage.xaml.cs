@@ -1,19 +1,20 @@
 using System.Windows.Controls;
 using MainPage.ViewModels;
+using MainPage.ViewModels.NewProject;
 using MainPage.Models;
 
 namespace MainPage.Views
 {
-    public partial class NewMBDPage : Page
+    public partial class NewCAEPage : Page
     {
         public string FilePath { get; set; }
-        public MBDProjectData ProjectData { get; set; }
+        public CAEProjectData ProjectData { get; set; }
 
-        public NewMBDPage(NewMBDPageViewModel viewModel)
+        public NewCAEPage(NewCAEPageViewModel viewModel)
         {
             InitializeComponent();
             DataContext = viewModel;
-            ProjectData = new MBDProjectData();
+            ProjectData = new CAEProjectData();
         }
     }
 }

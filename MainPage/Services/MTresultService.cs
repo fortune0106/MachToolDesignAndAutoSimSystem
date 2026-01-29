@@ -7,6 +7,7 @@ using Newtonsoft.Json;
 using SqlHelper.Models;
 using SqlHelper.Services;
 using MainPage.ViewModels;
+using MainPage.ViewModels.NewProject;
 using MainPage.Models;
 
 namespace MainPage.Services
