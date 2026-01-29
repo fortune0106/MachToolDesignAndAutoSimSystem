@@ -99,7 +99,6 @@
     <Compile Include="Converters\NullToVisibilityConverter.cs" />
     <Compile Include="Converters\ReplaceToColorConverter.cs" />
     <Compile Include="Converters\StatusTextConverter.cs" />
-    <Compile Include="Converters\StepColorConverter.cs" />
     <Compile Include="Converters\StringToVisibilityConverter.cs" />
     <Compile Include="Models\AccuracyAllocationViewModel.cs" />
     <Compile Include="Models\MachineErrors.cs" />
