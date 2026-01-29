@@ -205,8 +205,8 @@ namespace MainPage.Views
         private void ResetCameraButton_Click(object sender, RoutedEventArgs e)
         {
             viewport3D.Camera.Position = new Point3D(10, 10, 10);
-            viewport3D.Camera.LookDirection = new Vector3D(-10, -10, -10);
-            viewport3D.Camera.UpDirection = new Vector3D(0, 1, 0);
+            viewport3D.Camera.LookDirection = new System.Windows.Media.Media3D.Vector3D(-10, -10, -10);
+            viewport3D.Camera.UpDirection = new System.Windows.Media.Media3D.Vector3D(0, 1, 0);
             viewModel.AddLog("重置视角");
         }
 
@@ -239,12 +239,12 @@ namespace MainPage.Views
             double y = -1; // 保持从上方45度角照射
             double z = Math.Cos(angleRad);
             
-            mainLight.Direction = new Vector3D(x, y, z);
+            mainLight.Direction = new System.Windows.Media.Media3D.Vector3D(x, y, z);
             
             // 同时调整补光方向（相反方向）
             if (fillLight != null)
             {
-                fillLight.Direction = new Vector3D(-x * 0.5, 0.5, -z * 0.5);
+                fillLight.Direction = new System.Windows.Media.Media3D.Vector3D(-x * 0.5, 0.5, -z * 0.5);
             }
         }
 

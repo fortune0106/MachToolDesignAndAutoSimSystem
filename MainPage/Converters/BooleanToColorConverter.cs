@@ -1,0 +1,37 @@
+﻿// BooleanToColorConverter.cs
+using System;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Data;
+using System.Windows.Media;
+
+namespace MainPage.Converters
+{
+    public class BooleanToColorConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (value is bool boolValue && parameter is string param)
+            {
+                var parts = param.Split('|');
+                if (boolValue && parts.Length > 0)
+                {
+                    var truePart = parts[0].Split(':');
+                    return new SolidColorBrush((Color)ColorConverter.ConvertFromString(truePart[1]));
+                }
+                else if (!boolValue && parts.Length > 1)
+                {
+                    var falsePart = parts[1].Split(':');
+                    return new SolidColorBrush((Color)ColorConverter.ConvertFromString(falsePart[1]));
+                }
+            }
+            return Brushes.Gray;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
+        }
+    }
+}
+

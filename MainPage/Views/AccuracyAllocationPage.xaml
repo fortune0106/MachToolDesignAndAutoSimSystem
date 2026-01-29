@@ -1,31 +1,290 @@
 <Page x:Class="MainPage.Views.AccuracyAllocationPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:local="clr-namespace:MainPage.Views"
-      mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="800"
-      Title="AccuracyAllocationPage">
+      xmlns:vm="clr-namespace:MainPage.ViewModels">
+
+    <Page.DataContext>
+        <vm:AccuracyAllocationPageViewModel/>
+    </Page.DataContext>
+
+    <Page.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Width" Value="120"/>
+        </Style>
+    </Page.Resources>
 
     <Grid Background="#F5F5F5">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
         <!-- 工具栏 -->
-        <ToolBar Grid.Row="0" Background="#EEEEEE">
-            <RadioButton Content="正向精度预测" ToolTip="基于设计参数预测精度" 
-                         Style="{StaticResource ToolBarToggleButtonStyle}" 
-                         GroupName="AccuracyTools"/>
-            <Separator/>
-            <RadioButton Content="逆向分配" ToolTip="根据精度要求反向分配参数" 
-                         Style="{StaticResource ToolBarToggleButtonStyle}" 
-                         GroupName="AccuracyTools"/>
+        <ToolBar Grid.Row="0" Grid.ColumnSpan="2">
+            <RadioButton Content="正向精度预测"
+                         IsChecked="{Binding IsForward}"
+                         GroupName="Mode"/>
+            <RadioButton Content="逆向精度分配"
+                         IsChecked="{Binding IsReverse}"
+                         GroupName="Mode"/>
         </ToolBar>
-        
-        <!-- 主内容区（占位） -->
-        <Grid Grid.Row="1" Margin="10"/>
+
+        <!-- 参数区 -->
+        <TabControl Grid.Row="1" Grid.Column="0" Margin="10">
+
+            <!-- ========== 基本参数 ========== -->
+            <TabItem Header="基本参数">
+                <ScrollViewer>
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="齿轮精度等级"/>
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding GearParams.GearAccuracyGrade}"/>
+
+                        <TextBlock Grid.Row="1" Text="模数 mn (mm)"/>
+                        <TextBox Grid.Row="1" Grid.Column="1"
+                                 Text="{Binding GearParams.Module, StringFormat=F3}"/>
+
+                        <TextBlock Grid.Row="2" Text="齿数 z"/>
+                        <TextBox Grid.Row="2" Grid.Column="1"
+                                 Text="{Binding GearParams.TeethNumber, StringFormat=F3}"/>
+
+                        <TextBlock Grid.Row="3" Text="目标齿距误差 (μm)"/>
+                        <TextBox Grid.Row="3" Grid.Column="1"
+                                 Text="{Binding GearParams.TargetPitchError, StringFormat=F3}"/>
+
+                        <TextBlock Grid.Row="4" Text="X轴重复定位精度 (μm)"/>
+                        <TextBox Grid.Row="4" Grid.Column="1"
+                                 Text="{Binding GearParams.XAxisRepeat, StringFormat=F3}"/>
+
+                        <TextBlock Grid.Row="5" Text="C轴回转精度 (arcsec)"/>
+                        <TextBox Grid.Row="5" Grid.Column="1"
+                                 Text="{Binding GearParams.CAxisAccuracy, StringFormat=F3}"/>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ========== X轴 ========== -->
+            <TabItem Header="X轴几何误差">
+                <ScrollViewer>
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="DxX 位移误差 (mm)"/>
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding MachineErrs.DxX, StringFormat=F6}"/>
+
+                        <TextBlock Grid.Row="1" Text="DyX 位移误差 (mm)"/>
+                        <TextBox Grid.Row="1" Grid.Column="1"
+                                 Text="{Binding MachineErrs.DyX, StringFormat=F6}"/>
+
+                        <TextBlock Grid.Row="2" Text="DzX 位移误差 (mm)"/>
+                        <TextBox Grid.Row="2" Grid.Column="1"
+                                 Text="{Binding MachineErrs.DzX, StringFormat=F6}"/>
+
+                        <TextBlock Grid.Row="3" Text="ExX 转角误差 (rad)"/>
+                        <TextBox Grid.Row="3" Grid.Column="1"
+                                 Text="{Binding MachineErrs.ExX, StringFormat=E6}"/>
+
+                        <TextBlock Grid.Row="4" Text="EyX 转角误差 (rad)"/>
+                        <TextBox Grid.Row="4" Grid.Column="1"
+                                 Text="{Binding MachineErrs.EyX, StringFormat=E6}"/>
+
+                        <TextBlock Grid.Row="5" Text="EzX 转角误差 (rad)"/>
+                        <TextBox Grid.Row="5" Grid.Column="1"
+                                 Text="{Binding MachineErrs.EzX, StringFormat=E6}"/>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ========== Y轴 ========== -->
+            <TabItem Header="Y轴几何误差">
+                <ScrollViewer>
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="DxY 位移误差 (mm)"/>
+                        <TextBox Grid.Column="1"
+                     Text="{Binding MachineErrs.DxY, StringFormat=F6}"/>
+
+                        <TextBlock Grid.Row="1" Text="DyY 位移误差 (mm)"/>
+                        <TextBox Grid.Row="1" Grid.Column="1"
+                     Text="{Binding MachineErrs.DyY, StringFormat=F6}"/>
+
+                        <TextBlock Grid.Row="2" Text="DzY 位移误差 (mm)"/>
+                        <TextBox Grid.Row="2" Grid.Column="1"
+                     Text="{Binding MachineErrs.DzY, StringFormat=F6}"/>
+
+                        <TextBlock Grid.Row="3" Text="ExY 转角误差 (rad)"/>
+                        <TextBox Grid.Row="3" Grid.Column="1"
+                     Text="{Binding MachineErrs.ExY, StringFormat=E6}"/>
+
+                        <TextBlock Grid.Row="4" Text="EyY 转角误差 (rad)"/>
+                        <TextBox Grid.Row="4" Grid.Column="1"
+                     Text="{Binding MachineErrs.EyY, StringFormat=E6}"/>
+
+                        <TextBlock Grid.Row="5" Text="EzY 转角误差 (rad)"/>
+                        <TextBox Grid.Row="5" Grid.Column="1"
+                     Text="{Binding MachineErrs.EzY, StringFormat=E6}"/>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ========== Z轴 ========== -->
+            <TabItem Header="Z轴几何误差">
+                <ScrollViewer>
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="DxZ 位移误差 (mm)"/>
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding MachineErrs.DxZ, StringFormat=F6}"/>
+
+                        <TextBlock Grid.Row="1" Text="DyZ 位移误差 (mm)"/>
+                        <TextBox Grid.Row="1" Grid.Column="1"
+                                 Text="{Binding MachineErrs.DyZ, StringFormat=F6}"/>
+
+                        <TextBlock Grid.Row="2" Text="DzZ 位移误差 (mm)"/>
+                        <TextBox Grid.Row="2" Grid.Column="1"
+                                 Text="{Binding MachineErrs.DzZ, StringFormat=F6}"/>
+
+                        <TextBlock Grid.Row="3" Text="ExZ 转角误差 (rad)"/>
+                        <TextBox Grid.Row="3" Grid.Column="1"
+                                 Text="{Binding MachineErrs.ExZ, StringFormat=E6}"/>
+
+                        <TextBlock Grid.Row="4" Text="EyZ 转角误差 (rad)"/>
+                        <TextBox Grid.Row="4" Grid.Column="1"
+                                 Text="{Binding MachineErrs.EyZ, StringFormat=E6}"/>
+
+                        <TextBlock Grid.Row="5" Text="EzZ 转角误差 (rad)"/>
+                        <TextBox Grid.Row="5" Grid.Column="1"
+                                 Text="{Binding MachineErrs.EzZ, StringFormat=E6}"/>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ========== 旋转轴（A / C） ========== -->
+            <TabItem Header="旋转轴误差">
+                <ScrollViewer>
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="260"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="A轴偏置 DAy (mm)"/>
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding MachineErrs.DAy, StringFormat=F6}"/>
+
+                        <TextBlock Grid.Row="1" Text="A轴偏置 DAz (mm)"/>
+                        <TextBox Grid.Row="1" Grid.Column="1"
+                                 Text="{Binding MachineErrs.DAz, StringFormat=F6}"/>
+
+                        <TextBlock Grid.Row="2" Text="A轴安装角 BetaAz (rad)"/>
+                        <TextBox Grid.Row="2" Grid.Column="1"
+                                 Text="{Binding MachineErrs.BetaAz, StringFormat=E6}"/>
+
+                        <TextBlock Grid.Row="3" Text="A轴安装角 GammaAy (rad)"/>
+                        <TextBox Grid.Row="3" Grid.Column="1"
+                                 Text="{Binding MachineErrs.GammaAy, StringFormat=E6}"/>
+
+                        <TextBlock Grid.Row="4" Text="C轴偏置 DCx (mm)"/>
+                        <TextBox Grid.Row="4" Grid.Column="1"
+                                 Text="{Binding MachineErrs.DCx, StringFormat=F6}"/>
+
+                        <TextBlock Grid.Row="5" Text="C轴偏置 DCy (mm)"/>
+                        <TextBox Grid.Row="5" Grid.Column="1"
+                                 Text="{Binding MachineErrs.DCy, StringFormat=F6}"/>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- 输出区 -->
+        <GroupBox Grid.Row="1" Grid.Column="1"
+                  Header="分析结果" Margin="10">
+            <ScrollViewer>
+                <TextBlock Text="{Binding Result}"
+                           FontSize="14"
+                           TextWrapping="Wrap"
+                           Margin="10"/>
+            </ScrollViewer>
+        </GroupBox>
+
+        <!-- 操作按钮 -->
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="10">
+            <Button Content="计算"
+                    Width="120"
+                    Height="30"
+                    Command="{Binding CalculateCommand}"/>
+        </StackPanel>
     </Grid>
 </Page>
