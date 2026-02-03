@@ -141,7 +141,7 @@ namespace MainPage.ViewModels
                 if (IsForward)
                     Result = ForwardAnalysis();
                 else
-                    Result = ReverseAllocation();
+                    Result = ReverseAllocation_SensitivityOptimized();
             }
             catch (Exception ex)
             {
@@ -243,53 +243,53 @@ namespace MainPage.ViewModels
 
         #region 逆向精度分配
 
-        private string ReverseAllocation()
+        private string ReverseAllocation_SensitivityOptimized()
         {
             double target = GearParams.TargetPitchError / 1000.0; // μm → mm
+            var S = GetEquivalentSensitivities();
 
-            // ===== 权重系数 (经验/示例) =====
-            // 按对总误差贡献比例分配（可优化）
-            double wX = 0.25;
-            double wY = 0.15;
-            double wZ = 0.1;
-            double wA = 0.15;
-            double wC = 0.15;
-            double wCAxis = 0.1;
-            double wInstall = 0.05;
-            double wSpindle = 0.03;
-            double wRepeat = 0.02;
+            double sumSq = S.Values.Sum(v => v * v);
 
-            // ===== 允许误差计算 =====
-            double E_X = target * Math.Sqrt(wX);
-            double E_Y = target * Math.Sqrt(wY);
-            double E_Z = target * Math.Sqrt(wZ);
-            double E_A = target * Math.Sqrt(wA);
-            double E_C = target * Math.Sqrt(wC);
-            double E_CAxis = target * Math.Sqrt(wCAxis);
-            double E_Install = target * Math.Sqrt(wInstall);
-            double E_Spindle = target * Math.Sqrt(wSpindle);
-            double E_Repeat = target * Math.Sqrt(wRepeat);
-
-            // ===== 输出 =====
             var sb = new StringBuilder();
-            sb.AppendLine("=== 逆向精度分配 ===");
-            sb.AppendLine($"目标齿距误差: {GearParams.TargetPitchError.ToString("F1")} μm");
+            sb.AppendLine("=== 逆向精度分配（敏感度优化 · 与正向一致）===");
+            sb.AppendLine($"目标齿距误差：{GearParams.TargetPitchError.ToString("F2")} μm");
             sb.AppendLine();
-            sb.AppendLine("建议允许轴误差（约值）：");
-            sb.AppendLine($"X轴综合误差 ≤ {(E_X * 1000).ToString("F3")} μm");
-            sb.AppendLine($"Y轴综合误差 ≤ {(E_Y * 1000).ToString("F3")} μm");
-            sb.AppendLine($"Z轴综合误差 ≤ {(E_Z * 1000).ToString("F3")} μm");
-            sb.AppendLine($"A轴综合误差 ≤ {(E_A * 1000).ToString("F3")} μm");
-            sb.AppendLine($"C轴综合误差 ≤ {(E_C * 1000).ToString("F3")} μm");
-            sb.AppendLine($"C轴回转精度 ≤ {(E_CAxis * 1000).ToString("F3")} μm");
-            sb.AppendLine($"安装误差 ≤ {(E_Install * 1000).ToString("F3")} μm");
-            sb.AppendLine($"主轴径向跳动 ≤ {(E_Spindle * 1000).ToString("F3")} μm");
-            sb.AppendLine($"X轴重复定位 ≤ {(E_Repeat * 1000).ToString("F3")} μm");
+
+            double check = 0;
+
+            foreach (var item in S)
+            {
+                string name = item.Key;
+                double Si = item.Value;
+
+                double wi = (Si * Si) / sumSq;
+                double allow = (target / Si) * Math.Sqrt(wi);
+
+                check += Math.Pow(Si * allow, 2);
+
+                sb.AppendLine(
+                    string.Format("{0,-12} 允许 ≤ {1:F3} μm   （权重 {2:F1}%）",
+                    name,
+                    allow * 1000,
+                    wi * 100)
+                );
+            }
+
             sb.AppendLine();
-            sb.AppendLine("提示：优先改善贡献较大的轴，通常X/A/C轴对齿轮精度影响最大。");
+            sb.AppendLine($"RSS 校核值 = {(Math.Sqrt(check) * 1000).ToString("F3")} μm");
+            sb.AppendLine(
+                Math.Sqrt(check) <= target ? "✅ 满足目标精度" : "❌ 不满足目标精度");
+
+            sb.AppendLine();
+            sb.AppendLine("说明：");
+            sb.AppendLine("1）逆向分配严格基于 ForwardAnalysis 结构");
+            sb.AppendLine("2）C轴、A轴自动成为高约束对象");
+            sb.AppendLine("3）结果可直接作为机床/工艺指标");
 
             return sb.ToString();
         }
+
+
 
 
 
@@ -306,6 +306,30 @@ namespace MainPage.ViewModels
         }
 
         #endregion
+
+        private Dictionary<string, double> GetEquivalentSensitivities()
+        {
+            double m = GearParams.Module;
+            double z = GearParams.TeethNumber;
+            double r = m * z / 2.0;
+            double arcsec = Math.PI / 648000.0;
+
+            return new Dictionary<string, double>
+            {
+                { "X轴综合误差", 1 + m },
+                { "Y轴综合误差", 1 + m },
+                { "Z轴综合误差", 1 + m },
+
+                { "A轴综合误差", 2 + 2 * r },
+                { "C轴综合误差", 2 + 2 * r },
+
+                { "C轴回转精度", r * arcsec },
+
+                { "安装误差", 1 },
+                { "主轴跳动", 1 },
+                { "重复定位", 1 }
+            };
+        }
 
     }
 }

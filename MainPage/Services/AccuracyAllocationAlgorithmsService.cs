@@ -56,12 +56,22 @@ namespace MainPage.Algorithms
          * =====================================================*/
         public static List<AllocationResult> SensitivityAllocation(double targetError,List<ErrorSource> sources)
         {
+            // Σ(Si²)
             double sumSq = sources.Sum(s => s.Sensitivity * s.Sensitivity);
 
-            return sources.Select(s => new AllocationResult
+            return sources.Select(s =>
             {
-                Name = s.Name,
-                AllocatedError = targetError * s.Sensitivity / sumSq
+                double wi = (s.Sensitivity * s.Sensitivity) / sumSq;
+
+                // RSS 逆向分配公式
+                double allocated =
+                    (targetError / s.Sensitivity) * Math.Sqrt(wi);
+
+                return new AllocationResult
+                {
+                    Name = s.Name,
+                    AllocatedError = allocated
+                };
             }).ToList();
         }
 
