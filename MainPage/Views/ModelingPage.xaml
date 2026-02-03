@@ -6,6 +6,7 @@
       xmlns:local="clr-namespace:MainPage.Views"
       xmlns:replacement="clr-namespace:ReplacementOnly.ViewModels;assembly=ReplacementOnly"
       xmlns:replacementViews="clr-namespace:ReplacementOnly.Views;assembly=ReplacementOnly"
+      xmlns:variableEditor="clr-namespace:VariableEditordll.Views;assembly=VariableEditordll"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="ModelingPage">
@@ -37,7 +38,8 @@
 <ToolBar Grid.Row="0" Background="#EEEEEE">
             <RadioButton Content="变量编辑器" ToolTip="打开变量编辑器" 
                          Style="{StaticResource ToolBarToggleButtonStyle}" 
-                         GroupName="ModelingTools"/>
+                         GroupName="ModelingTools"
+                         Command="{Binding VariableEditorCommand}"/>
             <Separator/>
             <RadioButton x:Name="btnParametricGenerator" Content="参数化生成组件" ToolTip="启动参数化生成" 
                          Style="{StaticResource ToolBarToggleButtonStyle}" 
@@ -157,5 +159,10 @@
                                              Grid.Row="1" 
                                              Margin="0" 
                                              Visibility="Collapsed"/>
+        
+        <!-- 变量编辑器内容区 -->
+        <variableEditor:VariableEditorControl x:Name="variableEditorControl" 
+                                               Grid.Row="1" 
+                                               Visibility="Collapsed"/>
     </Grid>
 </Page>

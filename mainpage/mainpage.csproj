@@ -398,6 +398,10 @@
       <Project>{2a730ad2-8847-4a4a-bef2-3439836ab361}</Project>
       <Name>SqlHelper</Name>
     </ProjectReference>
+    <ProjectReference Include="..\VariableEditordll\VariableEditordll.csproj">
+      <Project>{85E2D2A8-F3D7-4471-91D0-AB9C4EB78F3C}</Project>
+      <Name>VariableEditordll</Name>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Res\title\new.png" />

@@ -5,7 +5,17 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SqlHelper.Views"
         mc:Ignorable="d"
-         Title="数据库设置" Height="205" Width="280" ResizeMode="NoResize" WindowStyle="ToolWindow">
+         Title="数据库设置" Height="211" Width="280" ResizeMode="NoResize" WindowStyle="ToolWindow" WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <!-- 重置 Button 样式为系统默认，不继承 App.xaml 的全局样式 -->
+        <Style TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="{x:Static SystemColors.ControlBrush}"/>
+            <Setter Property="Foreground" Value="{x:Static SystemColors.ControlTextBrush}"/>
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{x:Static SystemColors.ActiveBorderBrush}"/>
+        </Style>
+    </Window.Resources>
     <Grid>
         <Grid.Resources>
             <Style x:Key="TextBlockStyle" TargetType="TextBlock">
@@ -40,12 +50,14 @@
         <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding UserName}" Style="{StaticResource TextBoxStyle}"/>
         <TextBlock Grid.Row="4"  Text="密码:" Style="{StaticResource TextBlockStyle}"/>
         <TextBox Grid.Row="4" Grid.Column="1"  Text="{Binding Password}" Style="{StaticResource TextBoxStyle}"/>
-        <Button Grid.Row="5" Grid.Column="1" Content="连接测试" Width="52" Command="{Binding SqlConnectTestCommand}"  HorizontalAlignment="Right" Margin="0,5,5,5"></Button>
+        <Button Grid.Row="5" Grid.Column="1" Content="连接测试" Width="70" Height="25" Command="{Binding SqlConnectTestCommand}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,5,5,5"></Button>
         <!--<StackPanel Orientation="Vertical">
-            --><!--<StackPanel Orientation="Horizontal" Margin="10,5,10,5"  HorizontalAlignment="Right">
+            -->
+        <!--<StackPanel Orientation="Horizontal" Margin="10,5,10,5"  HorizontalAlignment="Right">
                 <TextBlock Text="Mysql服务器:" HorizontalAlignment="Right" Margin="0,0,10,0"/>
                 <TextBox Width="150" Text="{Binding ServerPath}" HorizontalAlignment="Right"/>
-            </StackPanel>--><!--
+            </StackPanel>-->
+        <!--
             <StackPanel Orientation="Horizontal" Margin="10,5,10,5"  HorizontalAlignment="Right">
                 <TextBlock Text="端口:" HorizontalAlignment="Right" Margin="0,0,10,0"/>
                 <TextBox Width="150" Text="{Binding Port}" HorizontalAlignment="Right"/>

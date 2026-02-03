@@ -98,13 +98,14 @@ namespace MainPage.Services
                 string outputPath = null;
                 bool useExistingSave = false;
 
-                if (File.Exists(PathConfig.MTResultJson))
+                string sendJsonPath = IOPath.Combine(IOPath.GetDirectoryName(PathConfig.MTResultJson), "MTresultSend.json");
+                if (File.Exists(sendJsonPath))
                 {
                     try
                     {
-                        string mtJsonContent = File.ReadAllText(PathConfig.MTResultJson);
-                        var mtResult = JsonConvert.DeserializeObject<dynamic>(mtJsonContent);
-                        string savedAsmPath = mtResult?.SavePath?.ToString();
+                        string sendJsonContent = File.ReadAllText(sendJsonPath);
+                        var sendData = JsonConvert.DeserializeObject<dynamic>(sendJsonContent);
+                        string savedAsmPath = sendData?.StandardAssemblyPath?.ToString();
 
                         if (!string.IsNullOrEmpty(savedAsmPath) && File.Exists(savedAsmPath))
                         {
@@ -116,7 +117,7 @@ namespace MainPage.Services
                     }
                     catch (Exception ex)
                     {
-                        Debug.WriteLine($"读取MTresult.json失败: {ex.Message}");
+                        Debug.WriteLine($"读取MTresultSend.json失败: {ex.Message}");
                     }
                 }
 
@@ -152,11 +153,10 @@ namespace MainPage.Services
                     
                     if (!deleted)
                     {
-                        // 删除失败，使用时间戳创建新文件夹
-                        string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-                        string newFolderName = $"{folderName}_{timestamp}";
-                        outputPath = IOPath.Combine(savePath, newFolderName);
-                        System.Diagnostics.Debug.WriteLine($"无法删除旧文件夹，使用新路径: {outputPath}");
+                        errorMessage = $"文件夹已被占用，请手动删除后重试: {outputPath}";
+                        replaceCount = 0;
+                        skippedItems = new List<string>();
+                        return null;
                     }
                 }
                 

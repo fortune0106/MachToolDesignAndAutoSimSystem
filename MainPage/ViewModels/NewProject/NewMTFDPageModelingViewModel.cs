@@ -255,13 +255,17 @@ namespace MainPage.ViewModels.NewProject
                 if (hasChanges)
                 {
                     SizeModify();
+                    
+                    // 转换为发送格式
+                    Services.MTresultConversionService.ConvertToSendFormat();
+                    
                     SizeModifyButtonText = "尺寸修改";
                     IsEditingSize = false;
                     _originalParameters = null; // 清空原始参数
                     AddLog("尺寸修改已保存");
                     
-                    // 保存后自动触发发送服务器
-                    ExecuteSendToServer(null);
+                    // 2秒后自动触发发送服务器
+                    DelayedSendToServer();
                 }
                 else
                 {
@@ -288,6 +292,30 @@ namespace MainPage.ViewModels.NewProject
                 
                 AddLog("进入尺寸修改模式");
             }
+        }
+
+        // 执行取消编辑
+        private void ExecuteCancelEdit(object parameter)
+        {
+            if (!IsEditingSize) return;
+
+            // 恢复原始参数
+            if (_originalParameters != null)
+            {
+                foreach (var part in PartSelections)
+                {
+                    if (_originalParameters.TryGetValue(part.PartName, out var original))
+                    {
+                        part.EditableParameters = original;
+                    }
+                }
+            }
+
+            // 退出编辑模式
+            SizeModifyButtonText = "尺寸修改";
+            IsEditingSize = false;
+            _originalParameters = null;
+            AddLog("取消尺寸修改");
         }
 
         // 执行取消编辑
@@ -376,6 +404,75 @@ namespace MainPage.ViewModels.NewProject
         }
 
         /// <summary>
+        /// 检查参数是否有修改
+        /// </summary>
+        /// <returns>有修改返回 true，否则返回 false</returns>
+        private bool HasParameterChanges()
+        {
+            if (_originalParameters == null) return false;
+            
+            foreach (var part in PartSelections)
+            {
+                if (_originalParameters.TryGetValue(part.PartName, out var original))
+                {
+                    // 比较编辑后的参数和原始参数
+                    if (!string.Equals(part.EditableParameters?.Trim(), original?.Trim(), StringComparison.Ordinal))
+                    {
+                        return true; // 发现修改
+                    }
+                }
+            }
+            
+            return false; // 没有修改
+        }
+
+        /// <summary>
+        /// 自动触发发送服务器（保存后调用）
+        /// </summary>
+        private async void DelayedSendToServer()
+        {
+            ExecuteSendToServer(null);
+        }
+
+        /// <summary>
+        /// 执行发送服务器命令 - 显示加载弹窗
+        /// </summary>
+        private async void ExecuteSendToServer(object parameter)
+        {
+            var loadingWindow = new Views.LoadingWindow("正在修改尺寸中......");
+            loadingWindow.Show();
+            
+            try
+            {
+                AddLog("开始发送到服务器...");
+                var (success, message) = await Services.MTresultConversionService.SendToServerAsync();
+                
+                // 关闭加载窗口
+                loadingWindow.Close();
+                
+                if (success)
+                {
+                    // 先显示成功弹窗
+                    System.Windows.MessageBox.Show(message, "成功", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+                    
+                    // 用户点击确定后，触发重新加载
+                    AddLog("服务器请求成功");
+                    RequestResultModelReload?.Invoke();
+                }
+                else
+                {
+                    AddLog("服务器请求失败");
+                    System.Windows.MessageBox.Show(message, "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                loadingWindow.Close();
+                AddLog($"发送服务器失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>
         /// 尺寸修改：更新MTresult.json的VariablesJson字段，并生成VariablesJson_modify字段
         /// </summary>
         private void SizeModify()
@@ -413,7 +510,7 @@ namespace MainPage.ViewModels.NewProject
                         Path = part.Path?.ToString() ?? "",
                         VariablesJson = part.VariablesJson?.ToString() ?? "[]",
                         ParentName = part.ParentName?.ToString() ?? "",
-                        Replace = part.Replace != null ? (bool)part.Replace : false,
+                        Replace = part.Replace != null && (bool)part.Replace,
                         OldPartName = part.OldPartName?.ToString() ?? ""
                     };
 

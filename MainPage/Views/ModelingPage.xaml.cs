@@ -33,12 +33,14 @@ namespace MainPage.Views
             // 订阅事件
             _viewModel.OnShowReplacementRequested += ViewModel_OnShowReplacementRequested;
             _viewModel.OnShowParametricGeneratorRequested += ViewModel_OnShowParametricGeneratorRequested;
+            _viewModel.OnShowVariableEditorRequested += ViewModel_OnShowVariableEditorRequested;
         }
 
         private void ViewModel_OnShowParametricGeneratorRequested(object sender, EventArgs e)
         {
             // 隐藏其他内容区域
             replacementControl.Visibility = Visibility.Collapsed;
+            variableEditorControl.Visibility = Visibility.Collapsed;
             
             // 显示参数化生成内容区域
             gridParametricContent.Visibility = Visibility.Visible;
@@ -76,6 +78,7 @@ namespace MainPage.Views
         {
             // 隐藏其他内容区域
             gridParametricContent.Visibility = Visibility.Collapsed;
+            variableEditorControl.Visibility = Visibility.Collapsed;
             
             // 显示零件替换控件
             replacementControl.Visibility = Visibility.Visible;
@@ -93,6 +96,16 @@ namespace MainPage.Views
                 replacementControl.DataContext = replacementVM;
                 _viewModel.ReplacementViewModel = replacementVM;
             }
+        }
+
+        private void ViewModel_OnShowVariableEditorRequested(object sender, EventArgs e)
+        {
+            // 隐藏其他内容区域
+            gridParametricContent.Visibility = Visibility.Collapsed;
+            replacementControl.Visibility = Visibility.Collapsed;
+            
+            // 显示变量编辑器控件
+            variableEditorControl.Visibility = Visibility.Visible;
         }
         
         private static IEnumerable<T> FindVisualChildren<T>(DependencyObject parent) where T : DependencyObject

@@ -1,0 +1,190 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Functions>
+	<Function>
+		<FunctionName>ABS</FunctionName>
+		<Description>返回数字的绝对值</Description>
+		<ReturnString>返回数字</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是欲求其绝对值的实数</InputDescription>
+		<InputLimit>false</InputLimit>
+		<Parameters>
+			<Parameter name="第一个参数"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>ACOS</FunctionName>
+		<Description>返回数字的反余弦值(用弧度表示)。</Description>
+		<ReturnString>返回数字</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是所需角的余弦值，且必须介于 -1 到 1 之间</InputDescription>
+		<InputLimit>true</InputLimit>
+		<Parameters>
+			<Parameter name="第一个参数"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>ASIN</FunctionName>
+		<Description>返回数字的反正弦值(用弧度表示)。</Description>
+		<ReturnString>返回数字</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是所需角的正弦值，且必须介于 -1 到 1 之间</InputDescription>
+		<InputLimit>true</InputLimit>
+		<Parameters>
+			<Parameter name="第一个参数"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>ATN</FunctionName>
+		<Description>返回数字的反正切值(用弧度表示)。</Description>
+		<ReturnString>返回数字</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是所需角的正切值</InputDescription>
+		<InputLimit>false</InputLimit>
+		<Parameters>
+			<Parameter name="第一个参数"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>COS</FunctionName>
+		<Description>返回余弦值</Description>
+		<ReturnString>返回余弦</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是用弧度表示的欲求其余弦的角度</InputDescription>
+		<InputLimit>false</InputLimit>
+		<Parameters>
+			<Parameter name="第一个参数"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>DEGREES</FunctionName>
+		<Description>将弧度转换为度</Description>
+		<ReturnString>将弧度转</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是要转换的角度(以弧度计)。</InputDescription>
+		<InputLimit>false</InputLimit>
+		<Parameters>
+			<Parameter name="角度"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>EXP</FunctionName>
+		<Description>返回给定数字的幂</Description>
+		<ReturnString>返回给定</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是基数为e的幂的指数</InputDescription>
+		<InputLimit>false</InputLimit>
+		<Parameters>
+			<Parameter name="第一个参数"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>FIX</FunctionName>
+		<Description>返回一个数的整数部分。</Description>
+		<ReturnString>返回一个</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是欲返回其整数部分的实数</InputDescription>
+		<InputLimit>false</InputLimit>
+		<Parameters>
+			<Parameter name="第一个参数"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>INT</FunctionName>
+		<Description>数字取整</Description>
+		<ReturnString>数字取整</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是要取整的实数</InputDescription>
+		<InputLimit>false</InputLimit>
+		<Parameters>
+			<Parameter name="第一个参数"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>LOG</FunctionName>
+		<Description>返回一个数的自然对数</Description>
+		<ReturnString>返回一个</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是欲求其对数的正实数</InputDescription>
+		<InputLimit>true</InputLimit>
+		<Parameters>
+			<Parameter name="第一个参数"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>PI</FunctionName>
+		<Description>返回 pi 的值，3.141592653589793，精确到 15 位。</Description>
+		<ReturnString>返回 Pi</ReturnString>
+		<InputString></InputString>
+		<InputDescription>此函数无参数。</InputDescription>
+		<InputLimit>false</InputLimit>
+		<Parameters>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>RADIANS</FunctionName>
+		<Description>将度转换为弧度。</Description>
+		<ReturnString>将度转换</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是要转换的角度 (以度计)。</InputDescription>
+		<InputLimit>false</InputLimit>
+		<Parameters>
+			<Parameter name="角度"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>RND</FunctionName>
+		<Description>返回一个任意数</Description>
+		<ReturnString>返回一个</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是决定 Rnd 如何生成随机数的数字</InputDescription>
+		<InputLimit>false</InputLimit>
+		<Parameters>
+			<Parameter name="第一个参数"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>SGN</FunctionName>
+		<Description>返回指示该数的符号的整数</Description>
+		<ReturnString>返回指示</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是任何实数</InputDescription>
+		<InputLimit>false</InputLimit>
+		<Parameters>
+			<Parameter name="第一个参数"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>SIN</FunctionName>
+		<Description>返回给定角度的正弦值</Description>
+		<ReturnString>返回给定</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是用弧度表示的欲求其正弦的角度</InputDescription>
+		<InputLimit>false</InputLimit>
+		<Parameters>
+			<Parameter name="第一个参数"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>SQR</FunctionName>
+		<Description>返回给定数的平方根</Description>
+		<ReturnString>返回给定</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是欲求其平方根的整数</InputDescription>
+		<InputLimit>true</InputLimit>
+		<Parameters>
+			<Parameter name="第一个参数"></Parameter>
+		</Parameters>
+	</Function>
+	<Function>
+		<FunctionName>TAN</FunctionName>
+		<Description>返回角度的正切值</Description>
+		<ReturnString>返回角度</ReturnString>
+		<InputString>数字(必需)</InputString>
+		<InputDescription>是用弧度表示的欲求其正切的角度</InputDescription>
+		<InputLimit>true</InputLimit>
+		<Parameters>
+			<Parameter name="第一个参数"></Parameter>
+		</Parameters>
+	</Function>
+</Functions>
+

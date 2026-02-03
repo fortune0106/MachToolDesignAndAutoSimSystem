@@ -17,6 +17,7 @@ namespace MainPage.ViewModels
         
         public ICommand PartReplacementCommand { get; }
         public ICommand ParametricGeneratorCommand { get; }
+        public ICommand VariableEditorCommand { get; }
         
         public ReplacementOnly.ViewModels.MainViewModel ReplacementViewModel
         {
@@ -34,6 +35,7 @@ namespace MainPage.ViewModels
         {
             PartReplacementCommand = new RelayCommand(_ => OnPartReplacement());
             ParametricGeneratorCommand = new RelayCommand(_ => OnParametricGenerator());
+            VariableEditorCommand = new RelayCommand(_ => OnVariableEditor());
         }
 
         private void OnPartReplacement()
@@ -48,7 +50,14 @@ namespace MainPage.ViewModels
             OnShowParametricGeneratorRequested?.Invoke(this, EventArgs.Empty);
         }
         
+        private void OnVariableEditor()
+        {
+            // 触发显示变量编辑器内容的事件
+            OnShowVariableEditorRequested?.Invoke(this, EventArgs.Empty);
+        }
+        
         public event EventHandler OnShowReplacementRequested;
         public event EventHandler OnShowParametricGeneratorRequested;
+        public event EventHandler OnShowVariableEditorRequested;
     }
 }

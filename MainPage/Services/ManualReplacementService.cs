@@ -101,14 +101,14 @@ namespace MainPage.Services
                 string folderName = $"{assemblyType}_{specification}";
 
                 // 3. 检查是否已有已保存的ASM文件
-                if (File.Exists(PathConfig.ChooseResultJson.Replace("chooseresult.json", "MTresult.json")))
+                string sendJsonPath = Path.Combine(Path.GetDirectoryName(PathConfig.ChooseResultJson), "MTresultSend.json");
+                if (File.Exists(sendJsonPath))
                 {
                     try
                     {
-                        string mtResultPath = PathConfig.ChooseResultJson.Replace("chooseresult.json", "MTresult.json");
-                        string mtJsonContent = File.ReadAllText(mtResultPath);
-                        var mtResult = JsonConvert.DeserializeObject<dynamic>(mtJsonContent);
-                        string savedAsmPath = mtResult?.SavePath?.ToString();
+                        string sendJsonContent = File.ReadAllText(sendJsonPath);
+                        var sendData = JsonConvert.DeserializeObject<dynamic>(sendJsonContent);
+                        string savedAsmPath = sendData?.StandardAssemblyPath?.ToString();
 
                         if (!string.IsNullOrEmpty(savedAsmPath) && File.Exists(savedAsmPath))
                         {
@@ -127,7 +127,7 @@ namespace MainPage.Services
                     }
                     catch (Exception ex)
                     {
-                        System.Diagnostics.Debug.WriteLine($"读取MTresult.json失败: {ex.Message}");
+                        System.Diagnostics.Debug.WriteLine($"读取MTresultSend.json失败: {ex.Message}");
                     }
                 }
 
