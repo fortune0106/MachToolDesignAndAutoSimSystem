@@ -101,7 +101,13 @@
     <Compile Include="Converters\StatusTextConverter.cs" />
     <Compile Include="Converters\StringToVisibilityConverter.cs" />
     <Compile Include="Models\AccuracyAllocationViewModel.cs" />
+    <Compile Include="Models\A_AxisErrorModel.cs" />
+    <Compile Include="Models\C_AxisErrorModel.cs" />
     <Compile Include="Models\MachineErrors.cs" />
+    <Compile Include="Models\MathUtilities.cs" />
+    <Compile Include="Models\X_AxisErrorModel.cs" />
+    <Compile Include="Models\Y_AxisErrorModel.cs" />
+    <Compile Include="Models\Z_AxisErrorModel.cs" />
     <Compile Include="ViewModels\GearAccuracyAnalyzerModel.cs" />
     <Compile Include="Models\InterefaceOptions.cs" />
     <Compile Include="Models\ProjectData.cs" />
