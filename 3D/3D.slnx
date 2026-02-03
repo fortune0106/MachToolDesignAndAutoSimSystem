@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="3D/3D.csproj" Id="1f92b4ab-40ff-4d1a-afc7-a55b857bdf1a">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+</Solution>

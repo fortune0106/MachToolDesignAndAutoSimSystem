@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using MainPage.Views;
 using MainPage.ViewModels;
+using MainPage.ViewModels.NewProject;
 using MainPage.Services;
 using Microsoft.Extensions.DependencyInjection;
 using SqlHelper.Services;
@@ -30,6 +31,13 @@ namespace MainPage
             // 通过容器解析主窗口并显示
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
             mainWindow.Show();
+        }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            // 清理临时文件
+            Models.PathConfig.CleanupTempFiles();
+            base.OnExit(e);
         }
 
         private void ConfigureServices(IServiceCollection services)

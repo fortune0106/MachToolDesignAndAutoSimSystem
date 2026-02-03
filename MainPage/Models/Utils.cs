@@ -51,6 +51,41 @@ namespace MainPage.Models
         /// 机床建模结果 JSON 文件路径
         /// </summary>
         public static readonly string MTResultJson = Path.Combine(DataDirectory, "MTresult.json");
+
+        #region 临时文件清理
+
+        /// <summary>
+        /// 需要在退出时清理的临时文件列表（相对于 DataDirectory）
+        /// </summary>
+        private static readonly string[] TempFiles = {
+            "MTresultSend.json",
+            // 后续可添加更多临时文件...
+        };
+
+        /// <summary>
+        /// 清理临时文件（应用退出时调用）
+        /// </summary>
+        public static void CleanupTempFiles()
+        {
+            foreach (var fileName in TempFiles)
+            {
+                try
+                {
+                    var filePath = Path.Combine(DataDirectory, fileName);
+                    if (File.Exists(filePath))
+                    {
+                        File.Delete(filePath);
+                        System.Diagnostics.Debug.WriteLine($"已删除临时文件: {fileName}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"删除临时文件失败 {fileName}: {ex.Message}");
+                }
+            }
+        }
+
+        #endregion
     }
     /// <summary>通用工具方法</summary>
     public static class Utils

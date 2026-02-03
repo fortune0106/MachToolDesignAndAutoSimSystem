@@ -180,9 +180,8 @@ namespace ReplacementOnly.ViewModels
                         }
                         catch
                         {
-                            // 删除失败，使用时间戳创建新文件夹
-                            string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-                            outputPath = System.IO.Path.Combine(TargetPath, $"{FolderName}_{timestamp}");
+                            MessageBox.Show($"文件夹已被占用，请手动删除后重试:\n{outputPath}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                            return;
                         }
                     }
                     

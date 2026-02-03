@@ -23,7 +23,7 @@ namespace ParametricGenerationServer.Services
                 if (File.Exists(iniPath))
                 {
                     savePath = ReadValue(iniPath, "Setting", "SavePath");
-                    savePath = GetIncrementedFolderPath(Path.Combine(savePath, dirName));
+                    savePath = EnsureFolderPathAvailable(Path.Combine(savePath, dirName));
                     if (Path.IsPathRooted(savePath))
                         Directory.CreateDirectory(savePath);
                 }
@@ -58,21 +58,25 @@ namespace ParametricGenerationServer.Services
   
 
         /// <summary>
-        /// 获取保存路径
+        /// 确保文件夹路径可用（存在则删除）
         /// </summary>
-        /// <param name="basePath">基础路径</param>
-        /// <returns></returns>
-        private string GetIncrementedFolderPath(string basePath)
+        /// <param name="basePath">目标路径</param>
+        /// <returns>可用的路径</returns>
+        /// <exception cref="IOException">删除失败时抛出</exception>
+        private string EnsureFolderPathAvailable(string basePath)
         {
-            if (!Directory.Exists(basePath)) return basePath;
-            int counter = 1;
-            string newPath;
-            do
+            if (Directory.Exists(basePath))
             {
-                newPath = $"{basePath}_{counter}";
-                counter++;
-            } while (Directory.Exists(newPath));
-            return newPath;
+                try
+                {
+                    Directory.Delete(basePath, true);
+                }
+                catch (Exception ex)
+                {
+                    throw new IOException($"文件夹已被占用，请手动删除后重试: {basePath}", ex);
+                }
+            }
+            return basePath;
         }
 
         [DllImport("kernel32")]

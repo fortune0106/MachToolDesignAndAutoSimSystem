@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Functions>
+	<Function>
+		<FunctionName>IF</FunctionName>
+		<Description>符合条件则返回 true 值，否则返回 false 值。</Description>
+		<ReturnString>符合条件</ReturnString>
+		<InputString>条件，true</InputString>
+		<InputDescription>是要检查的条件，并返回 true 或 false 值</InputDescription>
+		<InputLimit>false</InputLimit>
+		<Parameters>
+			<Parameter name="条件"></Parameter>
+			<Parameter name="True 值"></Parameter>
+			<Parameter name="False 值"></Parameter>
+		</Parameters>
+	</Function>
+</Functions>

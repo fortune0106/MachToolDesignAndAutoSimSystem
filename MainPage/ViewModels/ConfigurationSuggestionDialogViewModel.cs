@@ -129,12 +129,12 @@ namespace MainPage.ViewModels
                     };
                     AutoReplaceRequested?.Invoke(this, eventArgs);
                     
-                    // 显示成功窗口
-                    var successWindow = new Views.SuccessWindow
-                    {
-                        Owner = System.Windows.Application.Current.MainWindow
-                    };
-                    successWindow.ShowDialog();
+                    // 显示成功提示
+                    System.Windows.MessageBox.Show(
+                        "替换成功！",
+                        "成功",
+                        System.Windows.MessageBoxButton.OK,
+                        System.Windows.MessageBoxImage.Information);
                 }
                 else
                 {

@@ -257,23 +257,22 @@ namespace MainPage.Services
          /// <summary>
         /// 发送 MTresultSend.json 到服务器
         /// </summary>
-        public static async System.Threading.Tasks.Task SendToServerAsync()
+        /// <returns>返回(是否成功, 消息)</returns>
+        public static async System.Threading.Tasks.Task<(bool Success, string Message)> SendToServerAsync()
         {
             try
             {
                 string jsonFilePath = Path.Combine(Path.GetDirectoryName(PathConfig.MTResultJson), "MTresultSend.json");
                 if (!File.Exists(jsonFilePath))
                 {
-                    System.Windows.MessageBox.Show("MTresultSend.json 文件不存在，请先保存尺寸修改", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
-                    return;
+                    return (false, "MTresultSend.json 文件不存在，请先保存尺寸修改");
                 }
 
                 // 读取服务器地址
                 string serverUrl = LoadServerUrl();
                 if (string.IsNullOrEmpty(serverUrl))
                 {
-                    System.Windows.MessageBox.Show("服务器地址未配置，请在 ServerSetting.ini 中配置", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
-                    return;
+                    return (false, "服务器地址未配置，请在 ServerSetting.ini 中配置");
                 }
 
                 // 读取 JSON 内容
@@ -309,26 +308,26 @@ namespace MainPage.Services
                         string message = string.IsNullOrEmpty(generatedPath) 
                             ? "发送成功！服务器已处理参数修改。" 
                             : $"发送成功！\n生成路径：{generatedPath}";
-                        System.Windows.MessageBox.Show(message, "成功", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+                        return (true, message);
                     }
                     else
                     {
                         string errorMsg = responseModel?.result?.ToString() ?? responseModel?.Result?.ToString() ?? responseModel?.Message?.ToString() ?? "未知错误";
-                        System.Windows.MessageBox.Show($"发送失败：{errorMsg}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                        return (false, $"发送失败：{errorMsg}");
                     }
                 }
             }
             catch (System.Threading.Tasks.TaskCanceledException ex)
             {
-                System.Windows.MessageBox.Show($"请求超时，请稍后重试。\n详细信息:{ex.Message}", "超时", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                return (false, $"请求超时，请稍后重试。\n详细信息:{ex.Message}");
             }
             catch (System.Net.Http.HttpRequestException ex)
             {
-                System.Windows.MessageBox.Show($"无法连接到服务器，请检查网络或服务器是否启动。\n详细信息:{ex.Message}", "网络错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                return (false, $"无法连接到服务器，请检查网络或服务器是否启动。\n详细信息:{ex.Message}");
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"发送过程中发生错误：{ex.Message}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                return (false, $"发送过程中发生错误：{ex.Message}");
             }
         }
 
