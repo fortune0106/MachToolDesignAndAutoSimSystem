@@ -70,5 +70,18 @@ namespace MainPage.Models
             OnPropertyChanged(propertyName);
             return true;
         }
+        public GearParameters Clone()
+        {
+            return new GearParameters
+            {
+                GearAccuracyGrade = this.GearAccuracyGrade,
+                Module = this.Module,
+                TeethNumber = this.TeethNumber,
+                TargetPitchError = this.TargetPitchError,
+                XAxisRepeat = this.XAxisRepeat,
+                CAxisAccuracy = this.CAxisAccuracy,
+                SpindleRunout = this.SpindleRunout
+            };
+        }
     }
 }

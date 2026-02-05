@@ -4,15 +4,1127 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="800"
-      Background="White">
+      d:DesignHeight="900" d:DesignWidth="1600"
+      Background="White"
+      Title="精度分配">
 
-    <Grid>
-        <TextBlock Text="精度分配" 
-                   FontSize="72" 
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 标题 -->
+        <TextBlock Text="精度分配系统" 
+                   FontSize="36" 
                    FontWeight="Bold" 
-                   Foreground="#333333"
+                   Foreground="#2c3e50"
                    HorizontalAlignment="Center" 
-                   VerticalAlignment="Center"/>
+                   Margin="0,0,0,20"/>
+        
+
+        <!-- 主要内容区域 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="2"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧：输入参数 -->
+            <Border Grid.Column="0" 
+                    BorderBrush="#bdc3c7" 
+                    BorderThickness="1" 
+                    CornerRadius="8"
+                    Margin="0,0,10,0"
+                    Background="#f8f9fa">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="15">
+                        <TextBlock Text="输入参数" 
+                                   FontSize="24" 
+                                   FontWeight="Bold" 
+                                   Foreground="#3498db"
+                                   Margin="0,0,0,15"/>
+
+                        <!-- A轴输入参数 -->
+                        <Border BorderBrush="#3498db" BorderThickness="2" CornerRadius="5" Margin="0,0,0,15">
+                            <Expander Header="A轴参数" IsExpanded="True">
+                                <Grid Margin="5">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- 几何参数 -->
+                                    <GroupBox Header="几何参数" Grid.Row="0" Margin="0,0,0,10">
+                                        <UniformGrid Columns="2">
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="A_angle (旋转角度)" Margin="2"/>
+                                                <TextBox Text="{Binding AAxis.InputParameters[A_angle], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="longth_motor_y" Margin="2"/>
+                                                <TextBox Text="{Binding AAxis.InputParameters[longth_motor_y], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="width_motor_z" Margin="2"/>
+                                                <TextBox Text="{Binding AAxis.InputParameters[width_motor_z], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="L_Adriveaix" Margin="2"/>
+                                                <TextBox Text="{Binding AAxis.InputParameters[L_Adriveaix], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="R_Aaix" Margin="2"/>
+                                                <TextBox Text="{Binding AAxis.InputParameters[R_Aaix], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="height_horizontal_plate" Margin="2"/>
+                                                <TextBox Text="{Binding AAxis.InputParameters[height_horizontal_plate], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="diameter_horizontal_plate" Margin="2"/>
+                                                <TextBox Text="{Binding AAxis.InputParameters[diameter_horizontal_plate], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                        </UniformGrid>
+                                    </GroupBox>
+
+                                    <!-- 公差参数 -->
+                                    <GroupBox Header="公差参数" Grid.Row="1">
+                                        <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                                            <UniformGrid Columns="3">
+                                                <!-- 第一列 -->
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t1_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[t1_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k1_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[k1_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t2_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[t2_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <!-- 第二列 -->
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k2_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[k2_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t3_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[t3_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k3_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[k3_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <!-- 第三列 -->
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t4_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[t4_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k4_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[k4_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t5_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[t5_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <!-- 第四列 -->
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k5_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[k5_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t6_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[t6_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k6_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[k6_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <!-- 第五列 -->
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t7_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[t7_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k7_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[k7_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k8_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[k8_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <!-- 第六列 -->
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k9_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[k9_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k10_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[k10_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k11_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[k11_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <!-- 第七列 -->
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k12_A" Margin="2"/>
+                                                    <TextBox Text="{Binding AAxis.InputParameters[k12_A], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                            </UniformGrid>
+                                        </ScrollViewer>
+                                    </GroupBox>
+                                </Grid>
+                            </Expander>
+                        </Border>
+
+                        <!-- C轴输入参数 -->
+                        <Border BorderBrush="#9b59b6" BorderThickness="2" CornerRadius="5" Margin="0,0,0,15">
+                            <Expander Header="C轴参数" IsExpanded="False">
+                                <Grid Margin="5">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- 几何参数 -->
+                                    <GroupBox Header="几何参数" Grid.Row="0" Margin="0,0,0,10">
+                                        <UniformGrid Columns="2">
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="C_angle (旋转角度)" Margin="2"/>
+                                                <TextBox Text="{Binding CAxis.InputParameters[C_angle], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="longth_bed_x" Margin="2"/>
+                                                <TextBox Text="{Binding CAxis.InputParameters[longth_bed_x], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="width_bed_y" Margin="2"/>
+                                                <TextBox Text="{Binding CAxis.InputParameters[width_bed_y], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="longth_WM_x" Margin="2"/>
+                                                <TextBox Text="{Binding CAxis.InputParameters[longth_WM_x], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="width_WM_y" Margin="2"/>
+                                                <TextBox Text="{Binding CAxis.InputParameters[width_WM_y], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="height_axisplatform" Margin="2"/>
+                                                <TextBox Text="{Binding CAxis.InputParameters[height_axisplatform], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="R_Caix" Margin="2"/>
+                                                <TextBox Text="{Binding CAxis.InputParameters[R_Caix], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="L_Caix" Margin="2"/>
+                                                <TextBox Text="{Binding CAxis.InputParameters[L_Caix], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="height_workplatform" Margin="2"/>
+                                                <TextBox Text="{Binding CAxis.InputParameters[height_workplatform], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="diameter_workplatform" Margin="2"/>
+                                                <TextBox Text="{Binding CAxis.InputParameters[diameter_workplatform], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                        </UniformGrid>
+                                    </GroupBox>
+
+                                    <!-- 公差参数 -->
+                                    <GroupBox Header="公差参数" Grid.Row="1">
+                                        <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                                            <UniformGrid Columns="3">
+                                                <!-- C轴公差参数 (简化显示，实际可按需展开) -->
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t1_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[t1_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t2_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[t2_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t3_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[t3_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t4_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[t4_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t5_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[t5_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t6_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[t6_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t7_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[t7_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t8_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[t8_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="t9_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[t9_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k1_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k1_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k2_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k2_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k3_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k3_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k4_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k4_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k5_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k5_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k6_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k6_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k7_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k7_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k8_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k8_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k9_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k9_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k10_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k10_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k11_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k11_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k12_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k12_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k13_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k13_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k14_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k14_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k15_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k15_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="5">
+                                                    <TextBlock Text="k16_C" Margin="2"/>
+                                                    <TextBox Text="{Binding CAxis.InputParameters[k16_C], Mode=TwoWay}" 
+                                                             Margin="2"/>
+                                                </StackPanel>
+                                            </UniformGrid>
+                                        </ScrollViewer>
+                                    </GroupBox>
+                                </Grid>
+                            </Expander>
+                        </Border>
+
+                        <!-- X轴输入参数 -->
+                        <Border BorderBrush="#e74c3c" BorderThickness="2" CornerRadius="5" Margin="0,0,0,15">
+                            <Expander Header="X轴参数" IsExpanded="False">
+                                <Grid Margin="5">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- 几何参数 -->
+                                    <GroupBox Header="几何参数" Grid.Row="0" Margin="0,0,0,10">
+                                        <UniformGrid Columns="2">
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="X_position" Margin="2"/>
+                                                <TextBox Text="{Binding XAxis.InputParameters[X_position], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="longth_guiderail_x" Margin="2"/>
+                                                <TextBox Text="{Binding XAxis.InputParameters[longth_guiderail_x], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="width_guiderail_y" Margin="2"/>
+                                                <TextBox Text="{Binding XAxis.InputParameters[width_guiderail_y], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="h_guide" Margin="2"/>
+                                                <TextBox Text="{Binding XAxis.InputParameters[h_guide], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="d_guide" Margin="2"/>
+                                                <TextBox Text="{Binding XAxis.InputParameters[d_guide], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="slider_height" Margin="2"/>
+                                                <TextBox Text="{Binding XAxis.InputParameters[slider_height], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="slider_longth_x" Margin="2"/>
+                                                <TextBox Text="{Binding XAxis.InputParameters[slider_longth_x], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="slider_longth_y" Margin="2"/>
+                                                <TextBox Text="{Binding XAxis.InputParameters[slider_longth_y], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="d_sliders" Margin="2"/>
+                                                <TextBox Text="{Binding XAxis.InputParameters[d_sliders], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="P_X" Margin="2"/>
+                                                <TextBox Text="{Binding XAxis.InputParameters[P_X], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="screw_length" Margin="2"/>
+                                                <TextBox Text="{Binding XAxis.InputParameters[screw_length], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                        </UniformGrid>
+                                    </GroupBox>
+
+                                    <!-- 公差参数 -->
+                                    <GroupBox Header="公差参数 (t1-t23, k1-k34)" Grid.Row="1">
+                                        <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                                            <StackPanel>
+                                                <TextBlock Text="公差参数较多，建议在代码中设置" 
+                                                           Margin="5" 
+                                                           FontStyle="Italic"
+                                                           Foreground="#7f8c8d"/>
+                                                <StackPanel Orientation="Horizontal" Margin="5">
+                                                    <Button Content="批量设置t参数" 
+                                                            Margin="5" 
+                                                            Padding="10,5"
+                                                            Click="BatchSetTX_Click"/>
+                                                    <Button Content="批量设置k参数" 
+                                                            Margin="5" 
+                                                            Padding="10,5"
+                                                            Click="BatchSetKX_Click"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                    </GroupBox>
+                                </Grid>
+                            </Expander>
+                        </Border>
+
+                        <!-- Y轴输入参数 -->
+                        <Border BorderBrush="#f39c12" BorderThickness="2" CornerRadius="5" Margin="0,0,0,15">
+                            <Expander Header="Y轴参数" IsExpanded="False">
+                                <Grid Margin="5">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- 几何参数 -->
+                                    <GroupBox Header="几何参数" Grid.Row="0" Margin="0,0,0,10">
+                                        <UniformGrid Columns="2">
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="Y_position" Margin="2"/>
+                                                <TextBox Text="{Binding YAxis.InputParameters[Y_position], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="longth_guiderail_y_Carriage" Margin="2"/>
+                                                <TextBox Text="{Binding YAxis.InputParameters[longth_guiderail_y_Carriage], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="width_guiderail_z_Carriage" Margin="2"/>
+                                                <TextBox Text="{Binding YAxis.InputParameters[width_guiderail_z_Carriage], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="h_guide_VP" Margin="2"/>
+                                                <TextBox Text="{Binding YAxis.InputParameters[h_guide_VP], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="d_guide_VP" Margin="2"/>
+                                                <TextBox Text="{Binding YAxis.InputParameters[d_guide_VP], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="d_sliders_VP" Margin="2"/>
+                                                <TextBox Text="{Binding YAxis.InputParameters[d_sliders_VP], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="slider_height_VP" Margin="2"/>
+                                                <TextBox Text="{Binding YAxis.InputParameters[slider_height_VP], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="slider_longth_y_VP" Margin="2"/>
+                                                <TextBox Text="{Binding YAxis.InputParameters[slider_longth_y_VP], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="slider_longth_z_VP" Margin="2"/>
+                                                <TextBox Text="{Binding YAxis.InputParameters[slider_longth_z_VP], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="P_Y" Margin="2"/>
+                                                <TextBox Text="{Binding YAxis.InputParameters[P_Y], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="screw_length_VP" Margin="2"/>
+                                                <TextBox Text="{Binding YAxis.InputParameters[screw_length_VP], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                        </UniformGrid>
+                                    </GroupBox>
+
+                                    <!-- 公差参数 -->
+                                    <GroupBox Header="公差参数 (t1-t22, k1-k33)" Grid.Row="1">
+                                        <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                                            <StackPanel>
+                                                <TextBlock Text="公差参数较多，建议在代码中设置" 
+                                                           Margin="5" 
+                                                           FontStyle="Italic"
+                                                           Foreground="#7f8c8d"/>
+                                                <StackPanel Orientation="Horizontal" Margin="5">
+                                                    <Button Content="批量设置t参数" 
+                                                            Margin="5" 
+                                                            Padding="10,5"
+                                                            Click="BatchSetTY_Click"/>
+                                                    <Button Content="批量设置k参数" 
+                                                            Margin="5" 
+                                                            Padding="10,5"
+                                                            Click="BatchSetKY_Click"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                    </GroupBox>
+                                </Grid>
+                            </Expander>
+                        </Border>
+
+                        <!-- Z轴输入参数 -->
+                        <Border BorderBrush="#27ae60" BorderThickness="2" CornerRadius="5">
+                            <Expander Header="Z轴参数" IsExpanded="False">
+                                <Grid Margin="5">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- 几何参数 -->
+                                    <GroupBox Header="几何参数" Grid.Row="0" Margin="0,0,0,10">
+                                        <UniformGrid Columns="2">
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="Z_position" Margin="2"/>
+                                                <TextBox Text="{Binding ZAxis.InputParameters[Z_position], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="longth_guiderail_z_pillar" Margin="2"/>
+                                                <TextBox Text="{Binding ZAxis.InputParameters[longth_guiderail_z_pillar], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="width_guiderail_y_pillar" Margin="2"/>
+                                                <TextBox Text="{Binding ZAxis.InputParameters[width_guiderail_y_pillar], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="h_guide_pillar" Margin="2"/>
+                                                <TextBox Text="{Binding ZAxis.InputParameters[h_guide_pillar], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="d_guide_pillar" Margin="2"/>
+                                                <TextBox Text="{Binding ZAxis.InputParameters[d_guide_pillar], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="d_sliders_pillar" Margin="2"/>
+                                                <TextBox Text="{Binding ZAxis.InputParameters[d_sliders_pillar], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="slider_height_pillar" Margin="2"/>
+                                                <TextBox Text="{Binding ZAxis.InputParameters[slider_height_pillar], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="slider_longth_z_pillar" Margin="2"/>
+                                                <TextBox Text="{Binding ZAxis.InputParameters[slider_longth_z_pillar], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="slider_longth_y_pillar" Margin="2"/>
+                                                <TextBox Text="{Binding ZAxis.InputParameters[slider_longth_y_pillar], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="P_Z" Margin="2"/>
+                                                <TextBox Text="{Binding ZAxis.InputParameters[P_Z], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5">
+                                                <TextBlock Text="screw_length_pillar" Margin="2"/>
+                                                <TextBox Text="{Binding ZAxis.InputParameters[screw_length_pillar], Mode=TwoWay}" 
+                                                         Margin="2"/>
+                                            </StackPanel>
+                                        </UniformGrid>
+                                    </GroupBox>
+
+                                    <!-- 公差参数 -->
+                                    <GroupBox Header="公差参数 (t1-t22, k1-k33)" Grid.Row="1">
+                                        <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                                            <StackPanel>
+                                                <TextBlock Text="公差参数较多，建议在代码中设置" 
+                                                           Margin="5" 
+                                                           FontStyle="Italic"
+                                                           Foreground="#7f8c8d"/>
+                                                <StackPanel Orientation="Horizontal" Margin="5">
+                                                    <Button Content="批量设置t参数" 
+                                                            Margin="5" 
+                                                            Padding="10,5"
+                                                            Click="BatchSetTZ_Click"/>
+                                                    <Button Content="批量设置k参数" 
+                                                            Margin="5" 
+                                                            Padding="10,5"
+                                                            Click="BatchSetKZ_Click"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                    </GroupBox>
+                                </Grid>
+                            </Expander>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- 分隔线 -->
+            <Rectangle Grid.Column="1" Fill="#bdc3c7" HorizontalAlignment="Center" Width="1"/>
+
+            <!-- 右侧：输出参数 -->
+            <Border Grid.Column="2" 
+                    BorderBrush="#bdc3c7" 
+                    BorderThickness="1" 
+                    CornerRadius="8"
+                    Margin="10,0,0,0"
+                    Background="#f8f9fa">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="15">
+                        <TextBlock Text="输出误差" 
+                                   FontSize="24" 
+                                   FontWeight="Bold" 
+                                   Foreground="#e74c3c"
+                                   Margin="0,0,0,15"/>
+
+                        <!-- 计算按钮 -->
+                        <Button x:Name="CalculateButton"
+                                Content="计算所有轴误差" 
+                                Background="#3498db" 
+                                Foreground="White" 
+                                FontSize="16"
+                                FontWeight="Bold"
+                                Height="40"
+                                Margin="0,0,0,20"
+                                Cursor="Hand"/>
+
+                        <!-- A轴输出误差 -->
+                        <GroupBox Header="A轴误差" Margin="0,0,0,15">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- 位置误差 -->
+                                <GroupBox Header="位置误差 (mm)" Grid.Row="0" Margin="0,0,0,10">
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DxA" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#3498db" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding AAxis.OutputErrors.Dx, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DyA" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#3498db" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding AAxis.OutputErrors.Dy, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DzA" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#3498db" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding AAxis.OutputErrors.Dz, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </GroupBox>
+
+                                <!-- 角度误差 -->
+                                <GroupBox Header="角度误差 (rad)" Grid.Row="1">
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="ExA" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#3498db" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding AAxis.OutputErrors.Ex, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="EyA" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#3498db" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding AAxis.OutputErrors.Ey, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="EzA" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#3498db" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding AAxis.OutputErrors.Ez, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </GroupBox>
+                            </Grid>
+                        </GroupBox>
+
+                        <!-- C轴输出误差 -->
+                        <GroupBox Header="C轴误差" Margin="0,0,0,15">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- 位置误差 -->
+                                <GroupBox Header="位置误差 (mm)" Grid.Row="0" Margin="0,0,0,10">
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DxC" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#9b59b6" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding CAxis.OutputErrors.Dx, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DyC" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#9b59b6" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding CAxis.OutputErrors.Dy, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DzC" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#9b59b6" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding CAxis.OutputErrors.Dz, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </GroupBox>
+
+                                <!-- 角度误差 -->
+                                <GroupBox Header="角度误差 (rad)" Grid.Row="1">
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="ExC" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#9b59b6" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding CAxis.OutputErrors.Ex, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="EyC" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#9b59b6" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding CAxis.OutputErrors.Ey, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="EzC" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#9b59b6" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding CAxis.OutputErrors.Ez, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </GroupBox>
+                            </Grid>
+                        </GroupBox>
+
+                        <!-- X轴输出误差 -->
+                        <GroupBox Header="X轴误差" Margin="0,0,0,15">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <GroupBox Header="位置误差 (mm)" Grid.Row="0" Margin="0,0,0,10">
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DxX" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#e74c3c" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding XAxis.OutputErrors.Dx, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DyX" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#e74c3c" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding XAxis.OutputErrors.Dy, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DzX" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#e74c3c" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding XAxis.OutputErrors.Dz, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </GroupBox>
+
+                                <GroupBox Header="角度误差 (rad)" Grid.Row="1">
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="ExX" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#e74c3c" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding XAxis.OutputErrors.Ex, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="EyX" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#e74c3c" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding XAxis.OutputErrors.Ey, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="EzX" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#e74c3c" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding XAxis.OutputErrors.Ez, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </GroupBox>
+                            </Grid>
+                        </GroupBox>
+
+                        <!-- Y轴输出误差 -->
+                        <GroupBox Header="Y轴误差" Margin="0,0,0,15">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <GroupBox Header="位置误差 (mm)" Grid.Row="0" Margin="0,0,0,10">
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DxY" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#f39c12" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding YAxis.OutputErrors.Dx, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DyY" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#f39c12" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding YAxis.OutputErrors.Dy, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DzY" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#f39c12" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding YAxis.OutputErrors.Dz, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </GroupBox>
+
+                                <GroupBox Header="角度误差 (rad)" Grid.Row="1">
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="ExY" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#f39c12" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding YAxis.OutputErrors.Ex, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="EyY" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#f39c12" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding YAxis.OutputErrors.Ey, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="EzY" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#f39c12" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding YAxis.OutputErrors.Ez, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </GroupBox>
+                            </Grid>
+                        </GroupBox>
+
+                        <!-- Z轴输出误差 -->
+                        <GroupBox Header="Z轴误差">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <GroupBox Header="位置误差 (mm)" Grid.Row="0" Margin="0,0,0,10">
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DxZ" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#27ae60" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding ZAxis.OutputErrors.Dx, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DyZ" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#27ae60" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding ZAxis.OutputErrors.Dy, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="DzZ" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#27ae60" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding ZAxis.OutputErrors.Dz, StringFormat='{}{0:F6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </GroupBox>
+
+                                <GroupBox Header="角度误差 (rad)" Grid.Row="1">
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="ExZ" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#27ae60" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding ZAxis.OutputErrors.Ex, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="EyZ" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#27ae60" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding ZAxis.OutputErrors.Ey, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="EzZ" FontWeight="Bold" Margin="2"/>
+                                            <Border BorderBrush="#27ae60" BorderThickness="1" CornerRadius="3" Background="White" Margin="2">
+                                                <TextBlock Text="{Binding ZAxis.OutputErrors.Ez, StringFormat='{}{0:E6}'}" 
+                                                           Foreground="#2c3e50" 
+                                                           Margin="8,4"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </GroupBox>
+                            </Grid>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- 底部按钮 -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="正向预测" 
+                    Background="#27ae60" 
+                    Foreground="White" 
+                    FontSize="14"
+                    Width="120" 
+                    Height="35" 
+                    Margin="10,0"
+                    Click="IsForward_Click"/>
+            <Button Content="逆向分配" 
+                    Background="#3498db" 
+                    Foreground="White" 
+                    FontSize="14"
+                    Width="120" 
+                    Height="35" 
+                    Margin="10,0"
+                    Click="IsReverse_Click"/>
+        </StackPanel>
     </Grid>
 </Page>

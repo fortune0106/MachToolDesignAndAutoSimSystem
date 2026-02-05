@@ -64,6 +64,216 @@ namespace MainPage.ViewModels
             SetDefaultValues();
         }
 
+        #region 页面数据更新方法
+
+        /// <summary>
+        /// 批量更新所有页面输入框数据
+        /// </summary>
+        /// <param name="gearParams">齿轮参数（可选，为null则不更新）</param>
+        /// <param name="machineErrors">机床误差参数（可选，为null则不更新）</param>
+        /// <param name="isForwardMode">是否为正向模式（可选，为null则不更新）</param>
+        public void UpdatePageData(GearParameters gearParams = null, MachineErrors machineErrors = null, bool? isForwardMode = null)
+        {
+            // 更新齿轮参数
+            if (gearParams != null)
+            {
+                GearParams = gearParams.Clone();
+            }
+
+            // 更新机床误差参数
+            if (machineErrors != null)
+            {
+                MachineErrs = machineErrors.Clone();
+            }
+
+            // 更新模式
+            if (isForwardMode.HasValue)
+            {
+                IsForward = isForwardMode.Value;
+            }
+
+            Result = "页面数据已更新";
+        }
+
+        /// <summary>
+        /// 更新齿轮基本参数（部分更新）
+        /// </summary>
+        public void UpdateGearParameters(
+            int? gearAccuracyGrade = null,
+            double? module = null,
+            int? teethNumber = null,
+            double? targetPitchError = null,
+            double? xAxisRepeat = null,
+            double? cAxisAccuracy = null,
+            double? spindleRunout = null)
+        {
+            var newParams = GearParams.Clone();
+
+            if (gearAccuracyGrade.HasValue) newParams.GearAccuracyGrade = gearAccuracyGrade.Value;
+            if (module.HasValue) newParams.Module = module.Value;
+            if (teethNumber.HasValue) newParams.TeethNumber = teethNumber.Value;
+            if (targetPitchError.HasValue) newParams.TargetPitchError = targetPitchError.Value;
+            if (xAxisRepeat.HasValue) newParams.XAxisRepeat = xAxisRepeat.Value;
+            if (cAxisAccuracy.HasValue) newParams.CAxisAccuracy = cAxisAccuracy.Value;
+            if (spindleRunout.HasValue) newParams.SpindleRunout = spindleRunout.Value;
+
+            GearParams = newParams;
+        }
+
+        /// <summary>
+        /// 更新X轴误差参数
+        /// </summary>
+        public void UpdateXAxisErrors(
+            double? dxX = null, double? dyX = null, double? dzX = null,
+            double? exX = null, double? eyX = null, double? ezX = null)
+        {
+            var newErrors = MachineErrs.Clone();
+
+            if (dxX.HasValue) newErrors.DxX = dxX.Value;
+            if (dyX.HasValue) newErrors.DyX = dyX.Value;
+            if (dzX.HasValue) newErrors.DzX = dzX.Value;
+            if (exX.HasValue) newErrors.ExX = exX.Value;
+            if (eyX.HasValue) newErrors.EyX = eyX.Value;
+            if (ezX.HasValue) newErrors.EzX = ezX.Value;
+
+            MachineErrs = newErrors;
+        }
+
+        /// <summary>
+        /// 更新Y轴误差参数
+        /// </summary>
+        public void UpdateYAxisErrors(
+            double? dxY = null, double? dyY = null, double? dzY = null,
+            double? exY = null, double? eyY = null, double? ezY = null,
+            double? syx = null, double? syz = null)
+        {
+            var newErrors = MachineErrs.Clone();
+
+            if (dxY.HasValue) newErrors.DxY = dxY.Value;
+            if (dyY.HasValue) newErrors.DyY = dyY.Value;
+            if (dzY.HasValue) newErrors.DzY = dzY.Value;
+            if (exY.HasValue) newErrors.ExY = exY.Value;
+            if (eyY.HasValue) newErrors.EyY = eyY.Value;
+            if (ezY.HasValue) newErrors.EzY = ezY.Value;
+            if (syx.HasValue) newErrors.Syx = syx.Value;
+            if (syz.HasValue) newErrors.Syz = syz.Value;
+
+            MachineErrs = newErrors;
+        }
+
+        /// <summary>
+        /// 更新Z轴误差参数
+        /// </summary>
+        public void UpdateZAxisErrors(
+            double? dxZ = null, double? dyZ = null, double? dzZ = null,
+            double? exZ = null, double? eyZ = null, double? ezZ = null,
+            double? szx = null)
+        {
+            var newErrors = MachineErrs.Clone();
+
+            if (dxZ.HasValue) newErrors.DxZ = dxZ.Value;
+            if (dyZ.HasValue) newErrors.DyZ = dyZ.Value;
+            if (dzZ.HasValue) newErrors.DzZ = dzZ.Value;
+            if (exZ.HasValue) newErrors.ExZ = exZ.Value;
+            if (eyZ.HasValue) newErrors.EyZ = eyZ.Value;
+            if (ezZ.HasValue) newErrors.EzZ = ezZ.Value;
+            if (szx.HasValue) newErrors.Szx = szx.Value;
+
+            MachineErrs = newErrors;
+        }
+
+        /// <summary>
+        /// 更新A轴误差参数
+        /// </summary>
+        public void UpdateAAxisErrors(
+            double? dxA = null, double? dyA = null, double? dzA = null,
+            double? exA = null, double? eyA = null, double? ezA = null,
+            double? dAy = null, double? dAz = null,
+            double? betaAz = null, double? gammaAy = null)
+        {
+            var newErrors = MachineErrs.Clone();
+
+            if (dxA.HasValue) newErrors.DxA = dxA.Value;
+            if (dyA.HasValue) newErrors.DyA = dyA.Value;
+            if (dzA.HasValue) newErrors.DzA = dzA.Value;
+            if (exA.HasValue) newErrors.ExA = exA.Value;
+            if (eyA.HasValue) newErrors.EyA = eyA.Value;
+            if (ezA.HasValue) newErrors.EzA = ezA.Value;
+            if (dAy.HasValue) newErrors.DAy = dAy.Value;
+            if (dAz.HasValue) newErrors.DAz = dAz.Value;
+            if (betaAz.HasValue) newErrors.BetaAz = betaAz.Value;
+            if (gammaAy.HasValue) newErrors.GammaAy = gammaAy.Value;
+
+            MachineErrs = newErrors;
+        }
+
+        /// <summary>
+        /// 更新C轴误差参数
+        /// </summary>
+        public void UpdateCAxisErrors(
+            double? dxC = null, double? dyC = null, double? dzC = null,
+            double? exC = null, double? eyC = null, double? ezC = null,
+            double? dCx = null, double? dCy = null,
+            double? alphaCy = null, double? betaCx = null)
+        {
+            var newErrors = MachineErrs.Clone();
+
+            if (dxC.HasValue) newErrors.DxC = dxC.Value;
+            if (dyC.HasValue) newErrors.DyC = dyC.Value;
+            if (dzC.HasValue) newErrors.DzC = dzC.Value;
+            if (exC.HasValue) newErrors.ExC = exC.Value;
+            if (eyC.HasValue) newErrors.EyC = eyC.Value;
+            if (ezC.HasValue) newErrors.EzC = ezC.Value;
+            if (dCx.HasValue) newErrors.DCx = dCx.Value;
+            if (dCy.HasValue) newErrors.DCy = dCy.Value;
+            if (alphaCy.HasValue) newErrors.AlphaCy = alphaCy.Value;
+            if (betaCx.HasValue) newErrors.BetaCx = betaCx.Value;
+
+            MachineErrs = newErrors;
+        }
+
+        /// <summary>
+        /// 重置所有输入框为默认值
+        /// </summary>
+        public void ResetToDefaultValues()
+        {
+            SetDefaultValues();
+            Result = "所有参数已重置为默认值";
+        }
+
+        /// <summary>
+        /// 从历史记录或配置文件加载数据
+        /// </summary>
+        public void LoadFromConfiguration(PageConfiguration config)
+        {
+            if (config == null) return;
+
+            UpdatePageData(
+                config.GearParams,
+                config.MachineErrors,
+                config.IsForwardMode
+            );
+
+            Result = $"已加载配置：{config.ConfigName}";
+        }
+
+        /// <summary>
+        /// 保存当前配置
+        /// </summary>
+        public PageConfiguration SaveCurrentConfiguration(string configName)
+        {
+            return new PageConfiguration
+            {
+                ConfigName = configName,
+                GearParams = GearParams.Clone(),
+                MachineErrors = MachineErrs.Clone(),
+                IsForwardMode = IsForward,
+                SaveTime = DateTime.Now
+            };
+        }
+
+        #endregion
+
         #region 默认参数
 
         private void SetDefaultValues()
@@ -238,7 +448,6 @@ namespace MainPage.ViewModels
             return sb.ToString();
         }
 
-
         #endregion
 
         #region 逆向精度分配
@@ -288,11 +497,6 @@ namespace MainPage.ViewModels
 
             return sb.ToString();
         }
-
-
-
-
-
         #endregion
 
         #region 工具函数
@@ -304,8 +508,6 @@ namespace MainPage.ViewModels
                 sum += Math.Abs(v);
             return sum;
         }
-
-        #endregion
 
         private Dictionary<string, double> GetEquivalentSensitivities()
         {
@@ -331,5 +533,22 @@ namespace MainPage.ViewModels
             };
         }
 
+        #endregion
     }
+
+    #region 辅助类
+
+    /// <summary>
+    /// 页面配置类，用于保存和加载页面数据
+    /// </summary>
+    public class PageConfiguration
+    {
+        public string ConfigName { get; set; } = "默认配置";
+        public GearParameters GearParams { get; set; } = new GearParameters();
+        public MachineErrors MachineErrors { get; set; } = new MachineErrors();
+        public bool IsForwardMode { get; set; } = true;
+        public DateTime SaveTime { get; set; } = DateTime.Now;
+    }
+
+    #endregion
 }

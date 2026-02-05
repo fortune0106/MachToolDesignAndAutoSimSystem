@@ -575,7 +575,7 @@ namespace MainPage.Views
 
         private void ViewModel_OnAccuracyAllocationRequested(object sender, EventArgs e)
         {
-            OpenToolPage("精度分配", typeof(AccuracyAllocationPage));
+            OpenToolPage("精度分配", typeof(NewAccuracyPage));
         }
 
         /// <summary>

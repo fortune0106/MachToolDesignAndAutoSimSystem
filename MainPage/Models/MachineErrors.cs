@@ -647,5 +647,21 @@ namespace MainPage.Models
             OnPropertyChanged(propertyName);
             return true;
         }
+        public MachineErrors Clone()
+        {
+            var clone = new MachineErrors();
+
+            // 使用反射自动复制所有属性
+            var properties = typeof(MachineErrors).GetProperties();
+            foreach (var prop in properties)
+            {
+                if (prop.CanWrite && prop.CanRead)
+                {
+                    prop.SetValue(clone, prop.GetValue(this));
+                }
+            }
+
+            return clone;
+        }
     }
 }
