@@ -241,11 +241,11 @@ namespace MainPage.Views
                 mbd.FilePath = filePath;
                 Services.ProjectService.LoadProjectDataToPage(mbd, projectData);
             }
-            else if (page is NewAccuracyPage acc)
-            {
-                acc.FilePath = filePath;
-                Services.ProjectService.LoadProjectDataToPage(acc, projectData);
-            }
+            //else if (page is NewAccuracyPage acc)
+            //{
+            //    acc.FilePath = filePath;
+            //    Services.ProjectService.LoadProjectDataToPage(acc, projectData);
+            //}
 
             // 用 Frame 承载 Page
             var frame = new Frame
@@ -341,8 +341,8 @@ namespace MainPage.Views
                 return cae.FilePath;
             else if (page is NewMBDPage mbd)
                 return mbd.FilePath;
-            else if (page is NewAccuracyPage acc)
-                return acc.FilePath;
+            //else if (page is NewAccuracyPage acc)
+            //    return acc.FilePath;
             return null;
         }
 
@@ -633,7 +633,7 @@ namespace MainPage.Views
                         else if (page is NewModelingPage modeling) modeling.FilePath = selectedProject.FilePath;
                         else if (page is NewCAEPage cae) cae.FilePath = selectedProject.FilePath;
                         else if (page is NewMBDPage mbd) mbd.FilePath = selectedProject.FilePath;
-                        else if (page is NewAccuracyPage acc) acc.FilePath = selectedProject.FilePath;
+                        //else if (page is NewAccuracyPage acc) acc.FilePath = selectedProject.FilePath;
                     }
 
                     var frame = new Frame

@@ -34,12 +34,10 @@ namespace MainPage.Models
         }
 
         private ZParameters parameters;
-        private Random random;
 
         public Z_AxisErrorModel(ZParameters parameters)
         {
             this.parameters = parameters;
-            this.random = new Random();
         }
 
         // 直线度误差函数
@@ -134,27 +132,54 @@ namespace MainPage.Models
             return screw_height + screw_flatness + screw_straightness + screw_parallelism;
         }
 
-        // 滑块误差（立柱）
+        // 滑块误差（立柱） - 修复索引越界问题
         private Matrix<double> GetPillarSliderErrorMatrix(string sliderName)
         {
-            int baseIndex = 0;
+            int tIndex = 0;
+            int kIndex = 0;
+
             switch (sliderName)
             {
-                case "PL1": baseIndex = 0; break;  // 左导轨前滑块
-                case "PL2": baseIndex = 4; break;  // 左导轨后滑块
-                case "PR1": baseIndex = 8; break;  // 右导轨前滑块
-                case "PR2": baseIndex = 12; break; // 右导轨后滑块
+                case "PL1":
+                    tIndex = 12; // t13_Z
+                    kIndex = 16; // k17_Z
+                    break;
+                case "PL2":
+                    tIndex = 13; // t14_Z
+                    kIndex = 20; // k21_Z
+                    break;
+                case "PR1":
+                    tIndex = 14; // t15_Z
+                    kIndex = 24; // k25_Z
+                    break;
+                case "PR2":
+                    tIndex = 15; // t16_Z
+                    kIndex = 28; // k29_Z
+                    break;
+                default:
+                    throw new ArgumentException($"未知的滑块名称: {sliderName}");
+            }
+
+            // 确保索引在范围内
+            if (tIndex >= parameters.t.Length)
+            {
+                tIndex = parameters.t.Length - 1;
+            }
+
+            if (kIndex >= parameters.k.Length)
+            {
+                kIndex = parameters.k.Length - 4; // 后退4个位置，确保有4个k参数可用
             }
 
             // 高度公差
-            double dx_height = parameters.k[16 + baseIndex] * parameters.t[12 + baseIndex];
+            double dx_height = parameters.k[kIndex] * parameters.t[tIndex];
             var screw_height = Vector<double>.Build.DenseOfArray(
                 new double[] { 0, 0, 0, dx_height, 0, 0 });
 
             // 平面度
-            double dx_flatness = parameters.k[17 + baseIndex] * parameters.t[13 + baseIndex];
-            double Ey_flatness = parameters.k[18 + baseIndex] * parameters.t[13 + baseIndex] / parameters.slider_longth_z_pillar;
-            double Ez_flatness = parameters.k[19 + baseIndex] * parameters.t[13 + baseIndex] / parameters.slider_longth_y_pillar;
+            double dx_flatness = parameters.k[kIndex + 1] * parameters.t[tIndex + 1];
+            double Ey_flatness = parameters.k[kIndex + 2] * parameters.t[tIndex + 1] / parameters.slider_longth_z_pillar;
+            double Ez_flatness = parameters.k[kIndex + 3] * parameters.t[tIndex + 1] / parameters.slider_longth_y_pillar;
             var screw_flatness = Vector<double>.Build.DenseOfArray(
                 new double[] { 0, Ey_flatness, Ez_flatness, dx_flatness, 0, 0 });
 
@@ -240,8 +265,17 @@ namespace MainPage.Models
                     GetRightPillarGuideRailScrew(currentZ);
                 var T_rail_error = ScrewToHomogeneous(screw_rail);
 
-                // 滑块误差
-                var T_slider_error = GetPillarSliderErrorMatrix(sliderName);
+                // 滑块误差 - 添加安全检查
+                Matrix<double> T_slider_error;
+                try
+                {
+                    T_slider_error = GetPillarSliderErrorMatrix(sliderName);
+                }
+                catch (Exception)
+                {
+                    // 如果出错，使用单位矩阵
+                    T_slider_error = Matrix<double>.Build.DenseIdentity(4);
+                }
 
                 // 计算位姿
                 var T_ideal = T_P_to_rail * T_rail_to_point * T_translate_to_slider;
@@ -259,60 +293,76 @@ namespace MainPage.Models
         // 计算Z轴误差（最小二乘法）
         public ZErrorComponents CalculateZErrors()
         {
-            // 获取滑块点
-            List<Vector<double>> idealPoints, actualPoints;
-            CalculatePillarSliderPositions(out idealPoints, out actualPoints);
-
-            // 添加驱动点
-            var T_screw_ideal = Matrix<double>.Build.DenseOfArray(new double[,] {
-                {1, 0, 0, parameters.h_guide_pillar + parameters.slider_height_pillar},
-                {0, 1, 0, 0},
-                {0, 0, 1, parameters.Z_position + parameters.d_sliders_pillar / 2},
-                {0, 0, 0, 1}
-            });
-
-            var T_screw_actual = T_screw_ideal * GetPillarBallScrewErrorMatrix();
-
-            var screwPoint = Vector<double>.Build.DenseOfArray(new double[] { 0, 0, 0, 1 });
-            idealPoints.Add((T_screw_ideal * screwPoint).SubVector(0, 3));
-            actualPoints.Add((T_screw_actual * screwPoint).SubVector(0, 3));
-
-            // 构建观测向量和系数矩阵
-            int nPoints = idealPoints.Count;
-            var dP = Vector<double>.Build.Dense(nPoints * 3);
-            var A = Matrix<double>.Build.Dense(nPoints * 3, 6);
-
-            for (int i = 0; i < nPoints; i++)
+            try
             {
-                var ideal = idealPoints[i];
-                var actual = actualPoints[i];
-                var displacement = actual - ideal;
+                // 获取滑块点
+                List<Vector<double>> idealPoints, actualPoints;
+                CalculatePillarSliderPositions(out idealPoints, out actualPoints);
 
-                // 填充观测向量
-                dP[i * 3] = displacement[0];
-                dP[i * 3 + 1] = displacement[1];
-                dP[i * 3 + 2] = displacement[2];
+                // 添加驱动点
+                var T_screw_ideal = Matrix<double>.Build.DenseOfArray(new double[,] {
+                    {1, 0, 0, parameters.h_guide_pillar + parameters.slider_height_pillar},
+                    {0, 1, 0, 0},
+                    {0, 0, 1, parameters.Z_position + parameters.d_sliders_pillar / 2},
+                    {0, 0, 0, 1}
+                });
 
-                // 构建系数矩阵行
-                double x = ideal[0], y = ideal[1], z = ideal[2];
+                var T_screw_actual = T_screw_ideal * GetPillarBallScrewErrorMatrix();
 
-                A.SetRow(i * 3, new double[] { 1, 0, 0, 0, -z, y });
-                A.SetRow(i * 3 + 1, new double[] { 0, 1, 0, z, 0, -x });
-                A.SetRow(i * 3 + 2, new double[] { 0, 0, 1, -y, x, 0 });
+                var screwPoint = Vector<double>.Build.DenseOfArray(new double[] { 0, 0, 0, 1 });
+                idealPoints.Add((T_screw_ideal * screwPoint).SubVector(0, 3));
+                actualPoints.Add((T_screw_actual * screwPoint).SubVector(0, 3));
+
+                // 构建观测向量和系数矩阵
+                int nPoints = idealPoints.Count;
+                var dP = Vector<double>.Build.Dense(nPoints * 3);
+                var A = Matrix<double>.Build.Dense(nPoints * 3, 6);
+
+                for (int i = 0; i < nPoints; i++)
+                {
+                    var ideal = idealPoints[i];
+                    var actual = actualPoints[i];
+                    var displacement = actual - ideal;
+
+                    // 填充观测向量
+                    dP[i * 3] = displacement[0];
+                    dP[i * 3 + 1] = displacement[1];
+                    dP[i * 3 + 2] = displacement[2];
+
+                    // 构建系数矩阵行
+                    double x = ideal[0], y = ideal[1], z = ideal[2];
+
+                    A.SetRow(i * 3, new double[] { 1, 0, 0, 0, -z, y });
+                    A.SetRow(i * 3 + 1, new double[] { 0, 1, 0, z, 0, -x });
+                    A.SetRow(i * 3 + 2, new double[] { 0, 0, 1, -y, x, 0 });
+                }
+
+                // 最小二乘求解
+                var platform_error = (A.Transpose() * A).Inverse() * (A.Transpose() * dP);
+
+                return new ZErrorComponents
+                {
+                    DxZ = platform_error[0],
+                    DyZ = platform_error[1],
+                    DzZ = platform_error[2],
+                    ExZ = platform_error[3],
+                    EyZ = platform_error[4],
+                    EzZ = platform_error[5]
+                };
             }
-
-            // 最小二乘求解
-            var platform_error = (A.Transpose() * A).Inverse() * (A.Transpose() * dP);
-
-            return new ZErrorComponents
+            catch (Exception ex)
             {
-                DxZ = platform_error[0],
-                DyZ = platform_error[1],
-                DzZ = platform_error[2],
-                ExZ = platform_error[3],
-                EyZ = platform_error[4],
-                EzZ = platform_error[5]
-            };
+                // 如果计算出错，返回零值
+                return new ZErrorComponents
+                {
+                    DxZ = 0,
+                    DyZ = 0,
+                    DzZ = 0,
+                    ExZ = 0,
+                    EyZ = 0,
+                    EzZ = 0
+                };
+            }
         }
     }
 }

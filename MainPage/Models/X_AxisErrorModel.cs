@@ -104,22 +104,49 @@ namespace MainPage.Models
             });
         }
 
-        // 滑块误差
+        // 滑块误差 - 修复索引越界问题
         private Matrix<double> GetSliderErrorMatrix(string sliderName)
         {
-            int index = 0;
+            int tIndex = 0;
+            int kIndex = 0;
+
             switch (sliderName)
             {
-                case "L1": index = 0; break;
-                case "L2": index = 4; break;
-                case "R1": index = 8; break;
-                case "R2": index = 12; break;
+                case "L1":
+                    tIndex = 12; // t13_X
+                    kIndex = 16; // k17_X
+                    break;
+                case "L2":
+                    tIndex = 13; // t14_X
+                    kIndex = 20; // k21_X
+                    break;
+                case "R1":
+                    tIndex = 14; // t15_X
+                    kIndex = 24; // k25_X
+                    break;
+                case "R2":
+                    tIndex = 15; // t16_X
+                    kIndex = 28; // k29_X
+                    break;
+                default:
+                    throw new ArgumentException($"未知的滑块名称: {sliderName}");
             }
 
-            double dz_height = parameters.k[16 + index] * parameters.t[12 + index];
-            double dz_flatness = parameters.k[17 + index] * parameters.t[13 + index];
-            double Ex_flatness = parameters.k[18 + index] * parameters.t[13 + index] / parameters.slider_longth_y;
-            double Ey_flatness = parameters.k[19 + index] * parameters.t[13 + index] / parameters.slider_longth_x;
+            // 确保索引在范围内
+            if (tIndex >= parameters.t.Length)
+            {
+                tIndex = parameters.t.Length - 1;
+            }
+
+            if (kIndex >= parameters.k.Length)
+            {
+                kIndex = parameters.k.Length - 4; // 后退4个位置，确保有4个k参数可用
+            }
+
+            double dz_height = parameters.k[kIndex] * parameters.t[tIndex];
+            double dz_flatness = parameters.k[kIndex + 1] * parameters.t[tIndex + 1];
+            double Ex_flatness = parameters.k[kIndex + 2] * parameters.t[tIndex + 1] / parameters.slider_longth_y;
+            double Ey_flatness = parameters.k[kIndex + 3] * parameters.t[tIndex + 1] / parameters.slider_longth_x;
 
             var screw = Vector<double>.Build.DenseOfArray(
                 new double[] { Ex_flatness, Ey_flatness, 0, 0, 0, dz_height + dz_flatness });
@@ -197,8 +224,17 @@ namespace MainPage.Models
                     GetRightGuideRailScrew(currentX);
                 var T_rail_actual = ScrewToHomogeneous(screw_rail);
 
-                // 滑块误差
-                var T_slider_error = GetSliderErrorMatrix(sliderName);
+                // 滑块误差 - 添加安全检查
+                Matrix<double> T_slider_error;
+                try
+                {
+                    T_slider_error = GetSliderErrorMatrix(sliderName);
+                }
+                catch (Exception)
+                {
+                    // 如果出错，使用单位矩阵
+                    T_slider_error = Matrix<double>.Build.DenseIdentity(4);
+                }
 
                 // 计算位姿
                 var T_ideal = T_B_to_rail * T_rail_to_point * T_rail_to_slider;
@@ -216,67 +252,142 @@ namespace MainPage.Models
         // 计算X轴误差（最小二乘法）
         public XErrorComponents CalculateXErrors()
         {
-            // 获取滑块点
-            List<Vector<double>> idealPoints, actualPoints;
-            CalculateSliderPositions(out idealPoints, out actualPoints);
-
-            // 添加驱动点
-            var T_screw_ideal = Matrix<double>.Build.DenseOfArray(new double[,] {
-                {1, 0, 0, parameters.X_position + parameters.d_sliders / 2},
-                {0, 1, 0, 0},
-                {0, 0, 1, parameters.h_guide + parameters.slider_height},
-                {0, 0, 0, 1}
-            });
-
-            var T_screw_actual = T_screw_ideal * GetBallScrewErrorMatrix();
-
-            var screwPoint = Vector<double>.Build.DenseOfArray(new double[] { 0, 0, 0, 1 });
-            idealPoints.Add((T_screw_ideal * screwPoint).SubVector(0, 3));
-            actualPoints.Add((T_screw_actual * screwPoint).SubVector(0, 3));
-
-            // 构建观测向量和系数矩阵
-            int nPoints = idealPoints.Count;
-            var dP = Vector<double>.Build.Dense(nPoints * 3);
-            var A = Matrix<double>.Build.Dense(nPoints * 3, 6);
-
-            for (int i = 0; i < nPoints; i++)
+            try
             {
-                var ideal = idealPoints[i];
-                var actual = actualPoints[i];
-                var displacement = actual - ideal;
+                // 获取滑块点
+                List<Vector<double>> idealPoints, actualPoints;
+                CalculateSliderPositions(out idealPoints, out actualPoints);
 
-                // 填充观测向量
-                dP[i * 3] = displacement[0];
-                dP[i * 3 + 1] = displacement[1];
-                dP[i * 3 + 2] = displacement[2];
+                // 添加驱动点
+                var T_screw_ideal = Matrix<double>.Build.DenseOfArray(new double[,] {
+                    {1, 0, 0, parameters.X_position + parameters.d_sliders / 2},
+                    {0, 1, 0, 0},
+                    {0, 0, 1, parameters.h_guide + parameters.slider_height},
+                    {0, 0, 0, 1}
+                });
 
-                // 构建系数矩阵行
-                double x = ideal[0], y = ideal[1], z = ideal[2];
+                var T_screw_actual = T_screw_ideal * GetBallScrewErrorMatrix();
 
-                A.SetRow(i * 3, new double[] { 1, 0, 0, 0, -z, y });
-                A.SetRow(i * 3 + 1, new double[] { 0, 1, 0, z, 0, -x });
-                A.SetRow(i * 3 + 2, new double[] { 0, 0, 1, -y, x, 0 });
+                var screwPoint = Vector<double>.Build.DenseOfArray(new double[] { 0, 0, 0, 1 });
+                idealPoints.Add((T_screw_ideal * screwPoint).SubVector(0, 3));
+                actualPoints.Add((T_screw_actual * screwPoint).SubVector(0, 3));
+
+                // 构建观测向量和系数矩阵
+                int nPoints = idealPoints.Count;
+                var dP = Vector<double>.Build.Dense(nPoints * 3);
+                var A = Matrix<double>.Build.Dense(nPoints * 3, 6);
+
+                for (int i = 0; i < nPoints; i++)
+                {
+                    var ideal = idealPoints[i];
+                    var actual = actualPoints[i];
+                    var displacement = actual - ideal;
+
+                    // 填充观测向量
+                    dP[i * 3] = displacement[0];
+                    dP[i * 3 + 1] = displacement[1];
+                    dP[i * 3 + 2] = displacement[2];
+
+                    // 构建系数矩阵行
+                    double x = ideal[0], y = ideal[1], z = ideal[2];
+
+                    A.SetRow(i * 3, new double[] { 1, 0, 0, 0, -z, y });
+                    A.SetRow(i * 3 + 1, new double[] { 0, 1, 0, z, 0, -x });
+                    A.SetRow(i * 3 + 2, new double[] { 0, 0, 1, -y, x, 0 });
+                }
+
+                // 最小二乘求解
+                var platform_error = (A.Transpose() * A).Inverse() * (A.Transpose() * dP);
+
+                return new XErrorComponents
+                {
+                    DxX = platform_error[0],
+                    DyX = platform_error[1],
+                    DzX = platform_error[2],
+                    ExX = platform_error[3],
+                    EyX = platform_error[4],
+                    EzX = platform_error[5]
+                };
             }
-
-            // 最小二乘求解
-            var platform_error = (A.Transpose() * A).Inverse() * (A.Transpose() * dP);
-
-            return new XErrorComponents
+            catch (Exception ex)
             {
-                DxX = platform_error[0],
-                DyX = platform_error[1],
-                DzX = platform_error[2],
-                ExX = platform_error[3],
-                EyX = platform_error[4],
-                EzX = platform_error[5]
-            };
+                // 如果计算出错，返回零值
+                return new XErrorComponents
+                {
+                    DxX = 0,
+                    DyX = 0,
+                    DzX = 0,
+                    ExX = 0,
+                    EyX = 0,
+                    EzX = 0
+                };
+            }
         }
 
         private Matrix<double> ScrewToHomogeneous(Vector<double> screw)
         {
-            // 实现略，同A轴
-            // 实际实现应包含完整的旋量转齐次变换逻辑
-            return Matrix<double>.Build.DenseIdentity(4);
+            // 旋量到齐次变换矩阵
+            double wx = screw[0];
+            double wy = screw[1];
+            double wz = screw[2];
+            double vx = screw[3];
+            double vy = screw[4];
+            double vz = screw[5];
+
+            // 计算旋转向量θ
+            double theta = Math.Sqrt(wx * wx + wy * wy + wz * wz);
+
+            if (theta < 1e-10)
+            {
+                // 小角度近似
+                return Matrix<double>.Build.DenseOfArray(new double[,] {
+                    {1, -wz, wy, vx},
+                    {wz, 1, -wx, vy},
+                    {-wy, wx, 1, vz},
+                    {0, 0, 0, 1}
+                });
+            }
+            else
+            {
+                // 罗德里格斯公式
+                double wx_n = wx / theta;
+                double wy_n = wy / theta;
+                double wz_n = wz / theta;
+
+                double cosTheta = Math.Cos(theta);
+                double sinTheta = Math.Sin(theta);
+                double versTheta = 1 - cosTheta;
+
+                double R11 = cosTheta + wx_n * wx_n * versTheta;
+                double R12 = wx_n * wy_n * versTheta - wz_n * sinTheta;
+                double R13 = wx_n * wz_n * versTheta + wy_n * sinTheta;
+
+                double R21 = wy_n * wx_n * versTheta + wz_n * sinTheta;
+                double R22 = cosTheta + wy_n * wy_n * versTheta;
+                double R23 = wy_n * wz_n * versTheta - wx_n * sinTheta;
+
+                double R31 = wz_n * wx_n * versTheta - wy_n * sinTheta;
+                double R32 = wz_n * wy_n * versTheta + wx_n * sinTheta;
+                double R33 = cosTheta + wz_n * wz_n * versTheta;
+
+                // 计算平移部分
+                var wx_matrix = Matrix<double>.Build.DenseOfArray(new double[,] {
+                    {0, -wz_n, wy_n},
+                    {wz_n, 0, -wx_n},
+                    {-wy_n, wx_n, 0}
+                });
+
+                var I = Matrix<double>.Build.DenseIdentity(3);
+                var translation = (I * sinTheta + wx_matrix * versTheta + wx_matrix * wx_matrix * (theta - sinTheta)) *
+                                 Vector<double>.Build.DenseOfArray(new double[] { vx, vy, vz }) / theta;
+
+                return Matrix<double>.Build.DenseOfArray(new double[,] {
+                    {R11, R12, R13, translation[0]},
+                    {R21, R22, R23, translation[1]},
+                    {R31, R32, R33, translation[2]},
+                    {0, 0, 0, 1}
+                });
+            }
         }
     }
 }

@@ -91,20 +91,20 @@ namespace MainPage.Services
                     defaultExt = ".mbd";
                     filePath = filePath ?? mbdPage.FilePath;
                 }
-                else if (page is NewAccuracyPage accPage)
-                {
-                    projectData = new ProjectData
-                    {
-                        ProjectType = ProjectType.Accuracy,
-                        Name = Path.GetFileNameWithoutExtension(filePath ?? "未命名"),
-                        CreatedTime = DateTime.Now,
-                        LastModifiedTime = DateTime.Now,
-                        Data = accPage.ProjectData
-                    };
-                    filter = "精度分配项目 (*.acc)|*.acc";
-                    defaultExt = ".acc";
-                    filePath = filePath ?? accPage.FilePath;
-                }
+                //else if (page is NewAccuracyPage accPage)
+                //{
+                //    projectData = new ProjectData
+                //    {
+                //        ProjectType = ProjectType.Accuracy,
+                //        Name = Path.GetFileNameWithoutExtension(filePath ?? "未命名"),
+                //        CreatedTime = DateTime.Now,
+                //        LastModifiedTime = DateTime.Now,
+                //        Data = accPage.ProjectData
+                //    };
+                //    filter = "精度分配项目 (*.acc)|*.acc";
+                //    defaultExt = ".acc";
+                //    filePath = filePath ?? accPage.FilePath;
+                //}
 
                 // 如果没有文件路径，弹出保存对话框
                 if (string.IsNullOrEmpty(filePath))
@@ -137,8 +137,8 @@ namespace MainPage.Services
                     cae.FilePath = filePath;
                 else if (page is NewMBDPage mbd)
                     mbd.FilePath = filePath;
-                else if (page is NewAccuracyPage acc)
-                    acc.FilePath = filePath;
+                //else if (page is NewAccuracyPage acc)
+                //    acc.FilePath = filePath;
 
                 // 添加到最近项目列表
                 RecentProjectsService.AddRecentProject(filePath, projectData.ProjectType);
@@ -225,11 +225,11 @@ namespace MainPage.Services
                     var data = JsonConvert.DeserializeObject<MBDProjectData>(projectData.Data.ToString());
                     mbdPage.ProjectData = data;
                 }
-                else if (page is NewAccuracyPage accPage && projectData.Data != null)
-                {
-                    var data = JsonConvert.DeserializeObject<AccuracyProjectData>(projectData.Data.ToString());
-                    accPage.ProjectData = data;
-                }
+                //else if (page is NewAccuracyPage accPage && projectData.Data != null)
+                //{
+                //    var data = JsonConvert.DeserializeObject<AccuracyProjectData>(projectData.Data.ToString());
+                //    accPage.ProjectData = data;
+                //}
             }
             catch (Exception ex)
             {

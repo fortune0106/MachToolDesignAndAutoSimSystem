@@ -349,9 +349,9 @@ namespace MainPage.ViewModels
             try
             {
                 if (IsForward)
-                    Result = ForwardAnalysis();
+                    Result = ForwardAnalysis(GearParams, MachineErrs);
                 else
-                    Result = ReverseAllocation_SensitivityOptimized();
+                    Result = ReverseAllocation_SensitivityOptimized(GearParams);
             }
             catch (Exception ex)
             {
@@ -363,7 +363,7 @@ namespace MainPage.ViewModels
 
         #region 正向精度预测
 
-        private string ForwardAnalysis()
+        public string ForwardAnalysis(GearParameters GearParams, MachineErrors MachineErrs)
         {
             double m = GearParams.Module;
             double z = GearParams.TeethNumber;
@@ -452,7 +452,7 @@ namespace MainPage.ViewModels
 
         #region 逆向精度分配
 
-        private string ReverseAllocation_SensitivityOptimized()
+        public string ReverseAllocation_SensitivityOptimized(GearParameters GearParams)
         {
             double target = GearParams.TargetPitchError / 1000.0; // μm → mm
             var S = GetEquivalentSensitivities();
