@@ -38,11 +38,27 @@ namespace MainPage.Services
                     if (!string.IsNullOrEmpty(existingPath)) savePath = existingPath;
                 }
 
+                // 从 JSON 读取 ASM 替换的子零件信息
+                var removedParts = new List<string>();
+                var addedParts = new List<string>();
+                if (mtResult?.RemovedParts != null)
+                {
+                    foreach (var item in mtResult.RemovedParts)
+                        removedParts.Add(item.ToString());
+                }
+                if (mtResult?.AddedParts != null)
+                {
+                    foreach (var item in mtResult.AddedParts)
+                        addedParts.Add(item.ToString());
+                }
+
                 var json = BuildJson(
                     savePath,
                     chooseResult.ContainsKey("AssemblyType") ? chooseResult["AssemblyType"] : "",
                     chooseResult.ContainsKey("Specification") ? chooseResult["Specification"] : "",
-                    mtResult?.Parts
+                    mtResult?.Parts,
+                    removedParts,
+                    addedParts
                 );
 
                 File.WriteAllText(sendJsonPath, json);
@@ -53,7 +69,7 @@ namespace MainPage.Services
             }
         }
 
-        private static string BuildJson(string savePath, string type, string spec, dynamic parts)
+        private static string BuildJson(string savePath, string type, string spec, dynamic parts, List<string> removedParts, List<string> addedParts)
         {
             var sb = new StringBuilder();
             sb.Append("{\n");
@@ -88,7 +104,7 @@ namespace MainPage.Services
             sb.Append("  ],\n");
             
             // 构建 sizechangeparts：只要是替换（Replace=true）就添加，格式为 "旧零件名(remove) 新零件名(replace)"
-            List<string> changedParts = BuildSizeChangeParts(parts);
+            List<string> changedParts = BuildSizeChangeParts(parts, removedParts, addedParts);
             sb.Append("  \"sizechangeparts\": [\n");
             sb.Append(string.Join(",\n", changedParts.Select(p => $"    \"{JsonEscape(p)}\"")) + "\n");
             sb.Append("  ]\n");
@@ -99,10 +115,11 @@ namespace MainPage.Services
         /// <summary>
         /// 构建 sizechangeparts 数组：
         /// 1. 替换（Replace=true）：添加 "旧零件名(remove)", "新零件名(replace)"
-        /// 2. 尺寸修改（VariablesJson != VariablesJson_modify）：添加零件名
-        /// 3. 自动添加变更零件的上级装配（排除顶层总装）
+        /// 2. ASM 替换时：还需添加子零件的 remove/replace（从 JSON 读取）
+        /// 3. 尺寸修改（VariablesJson != VariablesJson_modify）：添加零件名
+        /// 4. 自动添加变更零件的上级装配（排除顶层总装）
         /// </summary>
-        private static List<string> BuildSizeChangeParts(dynamic parts)
+        private static List<string> BuildSizeChangeParts(dynamic parts, List<string> removedParts, List<string> addedParts)
         {
             var result = new List<string>();
             if (parts == null) return result;
@@ -118,10 +135,33 @@ namespace MainPage.Services
                     string oldPartName = part.OldPartName?.ToString() ?? "";
                     string newPartName = part.PartName?.ToString() ?? "";
                     
+                    // 只处理有 OldPartName 的（顶层替换件）
                     if (!string.IsNullOrEmpty(oldPartName) && !string.IsNullOrEmpty(newPartName))
                     {
                         result.Add($"{oldPartName}(remove)");
                         result.Add($"{newPartName}(replace)");
+                        
+                        // 如果是 ASM 替换，添加子零件的 remove/replace（从 JSON 读取）
+                        if (newPartName.EndsWith(".asm", StringComparison.OrdinalIgnoreCase))
+                        {
+                            // 添加被删除的旧子零件
+                            foreach (var childName in removedParts)
+                            {
+                                if (!result.Contains($"{childName}(remove)"))
+                                {
+                                    result.Add($"{childName}(remove)");
+                                }
+                            }
+                            // 添加新增的子零件
+                            foreach (var childName in addedParts)
+                            {
+                                if (!result.Contains($"{childName}(replace)"))
+                                {
+                                    result.Add($"{childName}(replace)");
+                                }
+                            }
+                        }
+                        
                         // 添加上级装配
                         AddParentAssemblies(result, parentName);
                     }
@@ -202,6 +242,7 @@ namespace MainPage.Services
         /// </summary>
         private static bool IsPartModified(dynamic part)
         {
+            string partName = part.PartName?.ToString() ?? "";
             string original = part.VariablesJson?.ToString();
             string modified = part.VariablesJson_modify?.ToString();
             
@@ -226,7 +267,11 @@ namespace MainPage.Services
                     // 比较 DisplayName
                     string origName = origVar.ContainsKey("DisplayName") ? origVar["DisplayName"]?.ToString() : "";
                     string modName = modVar.ContainsKey("DisplayName") ? modVar["DisplayName"]?.ToString() : "";
-                    if (origName != modName) return true;
+                    if (origName != modName)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"[IsPartModified] {partName}: DisplayName 不同 '{origName}' vs '{modName}'");
+                        return true;
+                    }
                     
                     // 比较 Value（数值比较）
                     string origValue = origVar.ContainsKey("Value") ? origVar["Value"]?.ToString() : "";
@@ -235,19 +280,28 @@ namespace MainPage.Services
                     // 尝试转换为数值比较
                     if (decimal.TryParse(origValue, out decimal origNum) && decimal.TryParse(modValue, out decimal modNum))
                     {
-                        if (origNum != modNum) return true;
+                        if (origNum != modNum)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"[IsPartModified] {partName}: Value 数值不同 {origNum} vs {modNum}");
+                            return true;
+                        }
                     }
                     else
                     {
                         // 非数值则字符串比较
-                        if (origValue != modValue) return true;
+                        if (origValue != modValue)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"[IsPartModified] {partName}: Value 字符串不同 '{origValue}' vs '{modValue}'");
+                            return true;
+                        }
                     }
                 }
                 
                 return false;
             }
-            catch
+            catch (Exception ex)
             {
+                System.Diagnostics.Debug.WriteLine($"[IsPartModified] {partName}: 解析异常 {ex.Message}");
                 // 解析失败，回退到字符串比较
                 return JsonConvert.SerializeObject(JsonConvert.DeserializeObject(original)) 
                     != JsonConvert.SerializeObject(JsonConvert.DeserializeObject(modified));
@@ -279,6 +333,21 @@ namespace MainPage.Services
                 string jsonString = File.ReadAllText(jsonFilePath);
                 var sendData = JsonConvert.DeserializeObject<dynamic>(jsonString);
                 bool needUpdatePath = string.IsNullOrEmpty(sendData?.StandardAssemblyPath?.ToString());
+
+                // 发送前弹窗确认，显示要发送的内容
+                string previewContent = jsonString.Length > 2000 
+                    ? jsonString.Substring(0, 2000) + "\n\n... (内容过长，已截断)"
+                    : jsonString;
+                var confirmResult = System.Windows.MessageBox.Show(
+                    $"即将发送以下内容到服务器：\n\n{previewContent}",
+                    "发送确认",
+                    System.Windows.MessageBoxButton.OKCancel,
+                    System.Windows.MessageBoxImage.Question);
+                
+                if (confirmResult != System.Windows.MessageBoxResult.OK)
+                {
+                    return (false, "用户取消发送");
+                }
 
                 using (var client = new System.Net.Http.HttpClient())
                 {

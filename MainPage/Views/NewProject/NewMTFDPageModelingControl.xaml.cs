@@ -38,6 +38,9 @@ namespace MainPage.Views
             // 注入结果模型重新加载方法
             viewModel.RequestResultModelReload = ReloadResultModel;
             
+            // 注入零件列表刷新方法（替换完成后调用）
+            viewModel.RequestPartSelectionsRefresh = () => viewModel.RefreshFromJson();
+            
             // 订阅3D面板状态变化事件，将状态信息发送到修改日志
             view3DPanelLeft.StatusChanged += OnView3DPanelStatusChanged;
             view3DPanelRight.StatusChanged += OnView3DPanelStatusChanged;
@@ -362,6 +365,9 @@ namespace MainPage.Views
                     }
                     
                     viewModel.AddLog($"模型已保存到：{args.AsmFilePath}");
+                    
+                    // 替换完成后立即刷新零件列表
+                    viewModel.RefreshFromJson();
                 };
             }
 

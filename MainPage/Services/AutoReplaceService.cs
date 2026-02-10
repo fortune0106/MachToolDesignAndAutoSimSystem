@@ -407,7 +407,21 @@ namespace MainPage.Services
                 {
                     string newPartName = replacement.Key;   // 用来替换的新零件（从零件库）
                     string oldPartName = replacement.Value; // 被替换的旧零件（在装配中）
-                    string sourcePartPath = IOPath.Combine(componentLibraryPath, newPartName);
+                    
+                    // 构建源路径：PAR 直接在根目录，ASM 在同名子文件夹中
+                    string ext = IOPath.GetExtension(newPartName).ToLower();
+                    string sourcePartPath;
+                    if (ext == ".asm")
+                    {
+                        // ASM: Component_Library/{asmNameNoExt}/{asmName}
+                        string asmNameNoExt = IOPath.GetFileNameWithoutExtension(newPartName);
+                        sourcePartPath = IOPath.Combine(componentLibraryPath, asmNameNoExt, newPartName);
+                    }
+                    else
+                    {
+                        // PAR: Component_Library/{partName}
+                        sourcePartPath = IOPath.Combine(componentLibraryPath, newPartName);
+                    }
 
                     if (!File.Exists(sourcePartPath))
                     {
@@ -430,8 +444,17 @@ namespace MainPage.Services
                         // 复制零件到replace文件夹
                         try
                         {
-                            File.Copy(sourcePartPath, targetPartPath, false); // 不覆盖
-                            Debug.WriteLine($"已复制零件: {newPartName} → replace\\");
+                            if (ext == ".asm")
+                            {
+                                // ASM 文件需要使用 DesignManager 打包，以复制所有依赖的子零件
+                                PackageAssemblyWithDesignManager(sourcePartPath, replaceFolderPath);
+                                Debug.WriteLine($"已打包装配体: {newPartName} → replace\\");
+                            }
+                            else
+                            {
+                                File.Copy(sourcePartPath, targetPartPath, false); // 不覆盖
+                                Debug.WriteLine($"已复制零件: {newPartName} → replace\\");
+                            }
                         }
                         catch (Exception copyEx)
                         {
@@ -468,6 +491,13 @@ namespace MainPage.Services
                         Debug.WriteLine(message);
                         skippedItems.Add(message);
                     }
+                }
+
+                // 如果有跳过的项目，弹窗提醒
+                if (skippedItems.Count > 0)
+                {
+                    string skippedMsg = string.Join("\n", skippedItems);
+                    MessageBox.Show($"以下替换项被跳过:\n\n{skippedMsg}", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
 
                 // 保存装配体
@@ -665,16 +695,63 @@ namespace MainPage.Services
                         PartName = part.PartName?.ToString() ?? "",
                         Path = part.Path?.ToString() ?? "",
                         VariablesJson = part.VariablesJson?.ToString() ?? "[]",
+                        VariablesJson_modify = part.VariablesJson_modify?.ToString() ?? "[]",
                         ParentName = part.ParentName?.ToString() ?? "",
-                        Replace = part.Replace != null ? (bool)part.Replace : false
+                        Replace = part.Replace != null ? (bool)part.Replace : false,
+                        OldPartName = part.OldPartName?.ToString() ?? ""
                     });
                 }
 
-                // 遍历替换清单
+                // ====== 第一阶段：先处理所有 ASM 替换 ======
+                bool hasAsmReplacement = false;
                 foreach (var replacement in replacements)
                 {
-                    string newPartFileName = replacement.Key;   // 新零件.par
-                    string oldPartFileName = replacement.Value; // 旧零件.par
+                    string newPartFileName = replacement.Key;
+                    string oldPartFileName = replacement.Value;
+                    string ext = System.IO.Path.GetExtension(newPartFileName).ToLower();
+                    
+                    if (ext == ".asm")
+                    {
+                        AutoasmReplaceService.HandleAsmReplacement(newPartFileName, oldPartFileName, asmPath);
+                        hasAsmReplacement = true;
+                    }
+                }
+
+                // 如果有 ASM 替换，重新读取 MTresult.json
+                if (hasAsmReplacement)
+                {
+                    Debug.WriteLine("[UpdateMTResultJson] ASM 替换完成，重新读取 MTresult.json");
+                    string refreshedJson = File.ReadAllText(PathConfig.MTResultJson);
+                    var refreshedResult = JsonConvert.DeserializeObject<dynamic>(refreshedJson);
+                    mtResult = refreshedResult;
+                    
+                    parts.Clear();
+                    foreach (var part in refreshedResult.Parts)
+                    {
+                        parts.Add(new ViewModels.NewProject.PartSelectionInfo
+                        {
+                            Id = part.Id != null ? (int)part.Id : 0,
+                            ParentId = part.ParentId != null ? (int?)part.ParentId : null,
+                            PartName = part.PartName?.ToString() ?? "",
+                            Path = part.Path?.ToString() ?? "",
+                            VariablesJson = part.VariablesJson?.ToString() ?? "[]",
+                            VariablesJson_modify = part.VariablesJson_modify?.ToString() ?? "[]",
+                            ParentName = part.ParentName?.ToString() ?? "",
+                            Replace = part.Replace != null ? (bool)part.Replace : false,
+                            OldPartName = part.OldPartName?.ToString() ?? ""
+                        });
+                    }
+                }
+
+                // ====== 第二阶段：处理所有非 ASM 替换（PAR、PSM 等单零件替换）======
+                foreach (var replacement in replacements)
+                {
+                    string newPartFileName = replacement.Key;
+                    string oldPartFileName = replacement.Value;
+                    string ext = System.IO.Path.GetExtension(newPartFileName).ToLower();
+
+                    // 跳过 ASM（已在第一阶段处理）
+                    if (ext == ".asm") continue;
 
                     // 从数据库查询新零件信息
                     var newPartInfo = QueryFunctionalComponent(newPartFileName);
@@ -683,6 +760,8 @@ namespace MainPage.Services
                         Debug.WriteLine($"数据库中未找到新零件: {newPartFileName}");
                         continue;
                     }
+                    Debug.WriteLine($"[PAR替换] 查询到新零件: {newPartInfo.Name}, VariablesJson长度: {newPartInfo.VariablesJson?.Length ?? 0}");
+                    Debug.WriteLine($"[PAR替换] VariablesJson内容: {newPartInfo.VariablesJson?.Substring(0, Math.Min(200, newPartInfo.VariablesJson?.Length ?? 0))}");
 
                     // 在MTresult中查找旧零件（通过PartName匹配）
                     var oldPart = parts.FirstOrDefault(p => p.PartName.Equals(oldPartFileName, StringComparison.OrdinalIgnoreCase));
@@ -719,14 +798,25 @@ namespace MainPage.Services
                     }
                     
                     oldPart.Replace = true;
+                    
+                    // 只更新被替换零件的 VariablesJson_modify
+                    oldPart.VariablesJson_modify = oldPart.VariablesJson;
 
                     Debug.WriteLine($"已更新MTresult.json: {oldPartFileName} → {newPartInfo.Name}, Path: {oldPart.Path}");
                 }
 
-                // 替换完成后，将所有零件的 VariablesJson 的值复制到 VariablesJson_modify
-                foreach (var part in parts)
+                // 保留原有的 RemovedParts 和 AddedParts（ASM 替换信息）
+                var removedParts = new List<string>();
+                var addedParts = new List<string>();
+                if (mtResult?.RemovedParts != null)
                 {
-                    part.VariablesJson_modify = part.VariablesJson;
+                    foreach (var item in mtResult.RemovedParts)
+                        removedParts.Add(item.ToString());
+                }
+                if (mtResult?.AddedParts != null)
+                {
+                    foreach (var item in mtResult.AddedParts)
+                        addedParts.Add(item.ToString());
                 }
 
                 // 保存更新后的MTresult.json
@@ -736,6 +826,8 @@ namespace MainPage.Services
                     Parameter2Info = mtResult.Parameter2Info?.ToString() ?? "",
                     SavePath = asmPath ?? (mtResult.SavePath?.ToString() ?? ""),
                     Parts = parts,
+                    RemovedParts = removedParts,
+                    AddedParts = addedParts,
                     SaveTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
                 };
 
@@ -751,25 +843,44 @@ namespace MainPage.Services
         }
 
         /// <summary>
-        /// 从数据库FunctionalComponentLibrary表查询零件信息
+        /// 从数据库遍历所有机床表查询零件信息（排除 StandardAssembliesTable）
         /// </summary>
         private static (string Name, string VariablesJson) QueryFunctionalComponent(string partFileName)
         {
             try
             {
-                string sql = "SELECT name, variables FROM FunctionalComponentLibrary WHERE name = @partName LIMIT 1";
-
                 using (var conn = new MySqlConnection(SqlHelper.Services.DbConfig.ConnectionString))
-                using (var cmd = new MySqlCommand(sql, conn))
                 {
                     conn.Open();
-                    cmd.Parameters.AddWithValue("@partName", partFileName);
-                    
+
+                    // 1. 获取所有表名
+                    var tableNames = new List<string>();
+                    using (var cmd = new MySqlCommand("SHOW TABLES", conn))
                     using (var reader = cmd.ExecuteReader())
                     {
-                        if (reader.Read())
+                        while (reader.Read()) tableNames.Add(reader.GetString(0));
+                    }
+
+                    // 2. 遍历所有表查找零件
+                    foreach (var tableName in tableNames)
+                    {
+                        // 排除 StandardAssembliesTable
+                        if (tableName.Equals("StandardAssembliesTable", StringComparison.OrdinalIgnoreCase)) continue;
+
+                        string sql = $"SELECT name, variables FROM `{tableName}` WHERE name = @partName LIMIT 1";
+                        using (var cmd = new MySqlCommand(sql, conn))
                         {
-                            return (reader["name"]?.ToString() ?? "", reader["variables"]?.ToString() ?? "[]");
+                            cmd.Parameters.AddWithValue("@partName", partFileName);
+                            using (var reader = cmd.ExecuteReader())
+                            {
+                                if (reader.Read())
+                                {
+                                    string name = reader["name"]?.ToString() ?? "";
+                                    string variables = reader["variables"]?.ToString() ?? "[]";
+                                    Debug.WriteLine($"[QueryFunctionalComponent] 在表 {tableName} 中找到零件: {name}");
+                                    return (name, variables);
+                                }
+                            }
                         }
                     }
                 }
@@ -779,8 +890,40 @@ namespace MainPage.Services
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"查询FunctionalComponentLibrary失败: {ex.Message}");
+                Debug.WriteLine($"查询零件失败: {ex.Message}");
                 return (null, null);
+            }
+        }
+
+        /// <summary>
+        /// 使用 DesignManager 打包装配体（ASM）及其所有依赖文件到目标目录
+        /// </summary>
+        /// <param name="sourceAssemblyPath">源装配体路径</param>
+        /// <param name="targetDirectory">目标目录</param>
+        private void PackageAssemblyWithDesignManager(string sourceAssemblyPath, string targetDirectory)
+        {
+            DesignManager.Application dmApp = null;
+            try
+            {
+                dmApp = new DesignManager.Application
+                {
+                    DisplayAlerts = 0,
+                    Visible = 0
+                };
+
+                dmApp.OpenFileInDesignManager(sourceAssemblyPath);
+                dmApp.SetActionForAllFiles(DesignManagerAction.SaveAsAllAction, targetDirectory);
+
+                if (dmApp.PerformAction() != 0)
+                    throw new Exception("Design Manager 打包装配体失败");
+            }
+            finally
+            {
+                if (dmApp != null)
+                {
+                    try { dmApp.Quit(); }
+                    catch { }
+                }
             }
         }
     }
