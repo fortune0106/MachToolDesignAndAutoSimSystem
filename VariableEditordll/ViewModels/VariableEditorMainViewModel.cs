@@ -23,6 +23,16 @@ namespace VariableEditordll.ViewModels
     class VariableEditorMainViewModel : ObservableObject
     {
         /// <summary>
+        /// 安全获取父窗口（内嵌模式下 FindAncestor 可能找到主窗口或返回null）
+        /// </summary>
+        private Window GetSafeOwnerWindow(Window passedWindow)
+        {
+            if (passedWindow != null)
+                return passedWindow;
+            return Application.Current?.MainWindow;
+        }
+
+        /// <summary>
         /// 服务接口
         /// </summary>
         private IAllOccurrencesLoadService _allOccurrencesLoadService;
@@ -408,7 +418,9 @@ namespace VariableEditordll.ViewModels
                 _createSpecificationViewModel.AssemblyType = AssemblyType;
                 var _createSpecificationWindow = _serviceProvider.GetRequiredService<CreateSpecificationWindow>();
                 _createSpecificationWindow.DataContext = _createSpecificationViewModel;
-                _createSpecificationWindow.Owner = currentWindow;
+                var ownerWindow = GetSafeOwnerWindow(currentWindow);
+                if (ownerWindow != null)
+                    _createSpecificationWindow.Owner = ownerWindow;
                 _createSpecificationWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
                 _createSpecificationWindow.ShowDialog();
                 if (_createSpecificationViewModel.Success)  //新建规格成功
@@ -507,12 +519,14 @@ namespace VariableEditordll.ViewModels
                 OccurrenceModel occurrenceModel = selectedModel as OccurrenceModel;
                 if (occurrenceModel != null && !occurrenceModel.IsTopAssembly)
                 {
+                    var ownerWindow = GetSafeOwnerWindow(currentWindow);
                     var _replaceOccurrenceViewModel = _serviceProvider.GetRequiredService<ReplaceOccurrenceViewModel>();
                     var _replaceOccurrenceWindow = _serviceProvider.GetRequiredService<ReplaceOccurrenceWindow>();
                     _replaceOccurrenceViewModel.ToReplaceModelName = occurrenceModel.Name;
                     _replaceOccurrenceViewModel.SelectedOccurrenceModel = occurrenceModel;
 
-                    _replaceOccurrenceWindow.Owner = currentWindow;
+                    if (ownerWindow != null)
+                        _replaceOccurrenceWindow.Owner = ownerWindow;
                     _replaceOccurrenceWindow.DataContext = _replaceOccurrenceViewModel;
                     _replaceOccurrenceWindow.ShowDialog();
                 }
@@ -543,11 +557,13 @@ namespace VariableEditordll.ViewModels
                         MessageBox.Show($"该变量为只读变量，无法设置变量范围", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                         return;
                     }
+                    var ownerWindow = GetSafeOwnerWindow(currentWindow);
                     var rangeRuleViewModel = _serviceProvider.GetRequiredService<RangeRuleViewModel>();
                     rangeRuleViewModel.VariableModel = selectedVariable;
                     var rangeRuleWindow = _serviceProvider.GetRequiredService<RangeRuleWindow>();
                     rangeRuleWindow.DataContext = rangeRuleViewModel;
-                    rangeRuleWindow.Owner = currentWindow;
+                    if (ownerWindow != null)
+                        rangeRuleWindow.Owner = ownerWindow;
                     rangeRuleWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
                     rangeRuleWindow.ShowDialog();
                 }
@@ -691,69 +707,61 @@ namespace VariableEditordll.ViewModels
                 var _progressWindow = _serviceProvider.GetRequiredService<ProgressWindow>();
                 try
                 {
+                    var ownerWindow = GetSafeOwnerWindow(currentWindow);
                     _progressWindow.DataContext = _progressViewModel;
-                    _progressWindow.Owner = currentWindow;
+                    if (ownerWindow != null)
+                        _progressWindow.Owner = ownerWindow;
                     _progressWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-                    currentWindow.IsEnabled = false;
+                    // 内嵌模式下不禁用父窗口，避免禁用整个应用
                     _progressWindow.Show();
                     var variableModles = Tools.GetAllVariables(flatModel);
-                    Application.Current.Dispatcher.Invoke(() =>
+                    _progressViewModel.MaxValue = variableModles.Count();
+                    // COM对象必须在STA线程（UI线程）上调用，不能用Task.Run
+                    // 使用Dispatcher异步处理，保持UI响应的同时在STA线程执行COM操作
+                    try
                     {
-                        _progressViewModel.MaxValue = variableModles.Count();
-                    });
-                    await Task.Run(() =>
-                    {
-                        try
+                        assemblyDocument.Application.DisplayAlerts = false;
+                        foreach (VariableModel variableModel in variableModles)
                         {
-                            assemblyDocument.Application.DisplayAlerts = false;
-                            foreach (VariableModel variableModel in variableModles)
+                            _progressViewModel.OccurrenceName = ((dynamic)variableModel.ParentNode.ParentNode).Name;
+                            if (!variableModel.IsEdited)
                             {
-                                Application.Current.Dispatcher.Invoke(new Action(() =>
-                                {
-                                    _progressViewModel.OccurrenceName = ((dynamic)variableModel.ParentNode.ParentNode).Name;
-                                }));
-                                if (!variableModel.IsEdited)
-                                {
-
-                                    Application.Current.Dispatcher.Invoke(() =>
-                                    {
-                                        if (_progressViewModel.Value < _progressViewModel.MaxValue) { }
-                                        _progressViewModel.Value++;
-                                        _progressViewModel.Progress = Math.Round(((double)_progressViewModel.Value) / ((double)_progressViewModel.MaxValue) * 100, 1);
-                                    });
-                                    continue;
-                                }
-                                if (cts.Token.IsCancellationRequested) //取消写入
-                                    break;
-                                _writeToVariableService.EditVariable(variableModel);
-                                variableModel.IsEdited = false;
-                                Application.Current.Dispatcher.Invoke(() =>
-                                {
-                                    if (_progressViewModel.Value < _progressViewModel.MaxValue) { }
-                                    _progressViewModel.Value++;
-                                    _progressViewModel.Progress = Math.Round(((double)_progressViewModel.Value) / ((double)_progressViewModel.MaxValue) * 100, 1);
-                                });
+                                if (_progressViewModel.Value < _progressViewModel.MaxValue) { }
+                                _progressViewModel.Value++;
+                                _progressViewModel.Progress = Math.Round(((double)_progressViewModel.Value) / ((double)_progressViewModel.MaxValue) * 100, 1);
+                                // 让UI有机会刷新
+                                await Application.Current.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+                                continue;
                             }
-                            assemblyDocument.UpdateAll(); //更新总装模型
-                            foreach (VariableModel variableModel in variableModles) //重新加载所有的变量值
+                            if (cts.Token.IsCancellationRequested) //取消写入
+                                break;
+                            _writeToVariableService.EditVariable(variableModel);
+                            variableModel.IsEdited = false;
+                            if (_progressViewModel.Value < _progressViewModel.MaxValue) { }
+                            _progressViewModel.Value++;
+                            _progressViewModel.Progress = Math.Round(((double)_progressViewModel.Value) / ((double)_progressViewModel.MaxValue) * 100, 1);
+                            // 让UI有机会刷新
+                            await Application.Current.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+                        }
+                        assemblyDocument.UpdateAll(); //更新总装模型
+                        foreach (VariableModel variableModel in variableModles) //重新加载所有的变量值
+                        {
+                            if (double.TryParse(variableModel.Value, out double oldValue))
                             {
-                                if (double.TryParse(variableModel.Value, out double oldValue))
-                                {
-                                    double trueValue = variableModel.UnitsOfMeasure.ParseUnit((int)variableModel.Variable.UnitsType, oldValue.ToString());
-                                    if (trueValue != variableModel.Variable.Value)
-                                        GetUnitValue(variableModel);
-                                }
+                                double trueValue = variableModel.UnitsOfMeasure.ParseUnit((int)variableModel.Variable.UnitsType, oldValue.ToString());
+                                if (trueValue != variableModel.Variable.Value)
+                                    GetUnitValue(variableModel);
                             }
                         }
-                        catch (Exception ex)
-                        {
-
-                        }
-                        finally
-                        {
-                            assemblyDocument.Application.DisplayAlerts = true;
-                        }
-                    });
+                    }
+                    catch (Exception comEx)
+                    {
+                        MessageBox.Show($"COM操作错误: {comEx.Message}", "提示", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                    finally
+                    {
+                        assemblyDocument.Application.DisplayAlerts = true;
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -763,7 +771,6 @@ namespace VariableEditordll.ViewModels
                 {
                     if (_progressWindow.IsLoaded)
                         _progressWindow.Close();
-                    currentWindow.IsEnabled = true;
                 }
 
             }
@@ -806,7 +813,9 @@ namespace VariableEditordll.ViewModels
                     };
                     var _functionWizardWindow = _serviceProvider.GetRequiredService<FunctionWizardWindow>();
                     _functionWizardWindow.DataContext = _functionWizardViewModel;
-                    _functionWizardWindow.Owner = currentWindow;
+                    var ownerWindow = GetSafeOwnerWindow(currentWindow);
+                    if (ownerWindow != null)
+                        _functionWizardWindow.Owner = ownerWindow;
                     _functionWizardWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
                     _functionWizardWindow.ShowDialog();
                 }
