@@ -7,6 +7,12 @@ using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Windows.Input;
+using MathNet.Numerics;
+using MathNet.Numerics.Optimization;
+using System.Threading.Tasks;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 
 namespace MainPage.ViewModels
 {
@@ -17,6 +23,12 @@ namespace MainPage.ViewModels
         private AxisDataViewModel _xAxis = new AxisDataViewModel("XЦб");
         private AxisDataViewModel _yAxis = new AxisDataViewModel("YЦб");
         private AxisDataViewModel _zAxis = new AxisDataViewModel("ZЦб");
+
+        // 用于显示优化进度
+        private string _optimizationProgress = "就绪";
+        private double _optimizationProgressPercentage = 0;
+        private bool _isOptimizationRunning = false;
+        private ObservableCollection<ParetoSolutionViewModel> _paretoSolutions = new ObservableCollection<ParetoSolutionViewModel>();
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -48,6 +60,30 @@ namespace MainPage.ViewModels
         {
             get => _zAxis;
             set { _zAxis = value; OnPropertyChanged(); }
+        }
+
+        public string OptimizationProgress
+        {
+            get => _optimizationProgress;
+            set { _optimizationProgress = value; OnPropertyChanged(); }
+        }
+
+        public double OptimizationProgressPercentage
+        {
+            get => _optimizationProgressPercentage;
+            set { _optimizationProgressPercentage = value; OnPropertyChanged(); }
+        }
+
+        public bool IsOptimizationRunning
+        {
+            get => _isOptimizationRunning;
+            set { _isOptimizationRunning = value; OnPropertyChanged(); }
+        }
+
+        public ObservableCollection<ParetoSolutionViewModel> ParetoSolutions
+        {
+            get => _paretoSolutions;
+            set { _paretoSolutions = value; OnPropertyChanged(); }
         }
 
         // 计算所有轴误差的命令
@@ -91,7 +127,6 @@ namespace MainPage.ViewModels
 
         private bool CanCalculateAllErrors(object parameter)
         {
-            // 检查是否有必要的输入参数
             return AAxis != null && CAxis != null && XAxis != null && YAxis != null && ZAxis != null;
         }
 
@@ -423,15 +458,19 @@ namespace MainPage.ViewModels
                     _ => 0
                 };
 
-                var dialog = new BatchSettingDialog($"批量设置{axis}轴{type[0]}参数", count, type[0].ToString());
-                if (dialog.ShowDialog() == true)
-                {
-                    string prefix = type[0].ToString();
-                    for (int i = 1; i <= count; i++)
-                    {
-                        axisData.SetInputParameter($"{prefix}{i}_{axis}", dialog.GetValue(i - 1));
-                    }
-                }
+                // 这里需要实现 BatchSettingDialog
+                // var dialog = new BatchSettingDialog($"批量设置{axis}轴{type[0]}参数", count, type[0].ToString());
+                // if (dialog.ShowDialog() == true)
+                // {
+                //     string prefix = type[0].ToString();
+                //     for (int i = 1; i <= count; i++)
+                //     {
+                //         axisData.SetInputParameter($"{prefix}{i}_{axis}", dialog.GetValue(i - 1));
+                //     }
+                // }
+
+                MessageBox.Show($"批量设置{axis}轴{type}参数功能需要实现BatchSettingDialog", "提示",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
@@ -503,7 +542,8 @@ namespace MainPage.ViewModels
                 var z_errorBands = z_simulation.CalculateErrorBands(z_result);
                 var z_gravityAnalysis = z_simulation.AnalyzeGravityCompensation(z_result);
                 //综合
-                GearParameters gearParameters = new GearParameters() {
+                GearParameters gearParameters = new GearParameters()
+                {
                     GearAccuracyGrade = 5,
                     Module = 2.5,
                     TeethNumber = 25,
@@ -511,46 +551,46 @@ namespace MainPage.ViewModels
                     XAxisRepeat = 3.0,
                     CAxisAccuracy = 8.0
                 };
-                MachineErrors machineErrors = new MachineErrors() { 
+                MachineErrors machineErrors = new MachineErrors()
+                {
                     ExA = AAxis.OutputErrors.Ex,
-                    EyA= AAxis.OutputErrors.Ey,
-                    EzA= AAxis.OutputErrors.Ez,
-                    DxA= AAxis.OutputErrors.Dx,
-                    DyA= AAxis.OutputErrors.Dy,
-                    DzA= AAxis.OutputErrors.Dz,
+                    EyA = AAxis.OutputErrors.Ey,
+                    EzA = AAxis.OutputErrors.Ez,
+                    DxA = AAxis.OutputErrors.Dx,
+                    DyA = AAxis.OutputErrors.Dy,
+                    DzA = AAxis.OutputErrors.Dz,
 
-                    ExC= CAxis.OutputErrors.Ex,
-                    EyC= CAxis.OutputErrors.Ey,
-                    EzC= CAxis.OutputErrors.Ez,
-                    DxC= CAxis.OutputErrors.Dx,
-                    DyC= CAxis.OutputErrors.Dy,
-                    DzC= CAxis.OutputErrors.Dz,
+                    ExC = CAxis.OutputErrors.Ex,
+                    EyC = CAxis.OutputErrors.Ey,
+                    EzC = CAxis.OutputErrors.Ez,
+                    DxC = CAxis.OutputErrors.Dx,
+                    DyC = CAxis.OutputErrors.Dy,
+                    DzC = CAxis.OutputErrors.Dz,
 
-                    ExX=XAxis.OutputErrors.Ex,
-                    EyX=XAxis.OutputErrors.Ey,
-                    EzX=XAxis.OutputErrors.Ez,
-                    DxX=XAxis.OutputErrors.Dx,
-                    DyX=XAxis.OutputErrors.Dy,
-                    DzX=XAxis.OutputErrors.Dz,
+                    ExX = XAxis.OutputErrors.Ex,
+                    EyX = XAxis.OutputErrors.Ey,
+                    EzX = XAxis.OutputErrors.Ez,
+                    DxX = XAxis.OutputErrors.Dx,
+                    DyX = XAxis.OutputErrors.Dy,
+                    DzX = XAxis.OutputErrors.Dz,
 
-                    ExY=YAxis.OutputErrors.Ex,
-                    EyY=YAxis.OutputErrors.Ey,
-                    EzY=YAxis.OutputErrors.Ez,
-                    DxY=YAxis.OutputErrors.Dx,
-                    DyY=YAxis.OutputErrors.Dy,
-                    DzY=YAxis.OutputErrors.Dz,
+                    ExY = YAxis.OutputErrors.Ex,
+                    EyY = YAxis.OutputErrors.Ey,
+                    EzY = YAxis.OutputErrors.Ez,
+                    DxY = YAxis.OutputErrors.Dx,
+                    DyY = YAxis.OutputErrors.Dy,
+                    DzY = YAxis.OutputErrors.Dz,
 
-                    ExZ=ZAxis.OutputErrors.Ex,
-                    EyZ=ZAxis.OutputErrors.Ey,
-                    EzZ=ZAxis.OutputErrors.Ez,
-                    DxZ=ZAxis.OutputErrors.Dx,
-                    DyZ=ZAxis.OutputErrors.Dy,
-                    DzZ=ZAxis.OutputErrors.Dz
+                    ExZ = ZAxis.OutputErrors.Ex,
+                    EyZ = ZAxis.OutputErrors.Ey,
+                    EzZ = ZAxis.OutputErrors.Ez,
+                    DxZ = ZAxis.OutputErrors.Dx,
+                    DyZ = ZAxis.OutputErrors.Dy,
+                    DzZ = ZAxis.OutputErrors.Dz
                 };
                 var viewModel = new AccuracyAllocationPageViewModel();
-                string Result=viewModel.ForwardAnalysis(gearParameters, machineErrors);
-                //MessageBox.Show(Result, "正向预测",
-                //    MessageBoxButton.OK, MessageBoxImage.Information);
+                string Result = viewModel.ForwardAnalysis(gearParameters, machineErrors);
+                MessageBox.Show(Result, "正向预测", MessageBoxButton.OK, MessageBoxImage.Information);
 
             }
             catch (Exception ex)
@@ -562,105 +602,824 @@ namespace MainPage.ViewModels
 
         private bool CanReverseAllocation(object parameter)
         {
-            return true;
+            return !IsOptimizationRunning;
         }
 
+        // 逆向分配主方法
         private void ReverseAllocation(object parameter)
         {
+            if (IsOptimizationRunning)
+            {
+                MessageBox.Show("正在进行逆向分配，请等待完成。", "提示",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             try
             {
-                var openDialog = new Microsoft.Win32.OpenFileDialog
+                // 显示目标精度设置对话框
+                var targetDialog = new TargetAccuracyDialog();
+                if (targetDialog.ShowDialog() == true)
                 {
-                    Filter = "精度分配文件 (*.acc)|*.acc|所有文件 (*.*)|*.*",
-                    DefaultExt = ".acc"
-                };
-
-                if (openDialog.ShowDialog() == true)
-                {
-                    // 这里实现加载配置的逻辑
-                    LoadConfiguration(openDialog.FileName);
-                    MessageBox.Show($"配置已从: {openDialog.FileName} 加载", "加载成功",
-                        MessageBoxButton.OK, MessageBoxImage.Information);
+                    // 开始逆向分配优化
+                    Task.Run(() => PerformReverseAllocationAsync(targetDialog.TargetParameters));
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"加载配置时出错: {ex.Message}", "错误",
+                IsOptimizationRunning = false;
+                MessageBox.Show($"逆向分配时出错: {ex.Message}", "错误",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
-        private void SaveConfiguration(string filePath)
+        // 异步执行逆向分配
+        private async Task PerformReverseAllocationAsync(TargetAccuracyParameters targetParams)
         {
+            IsOptimizationRunning = true;
+            OptimizationProgress = "开始逆向分配优化...";
+            OptimizationProgressPercentage = 0;
+
             try
             {
-                // 这里实现保存逻辑，保存所有轴的数据
-                // 可以使用JSON序列化或自定义格式
-                var config = new ProjectConfiguration
+                // 1. 获取当前机床误差
+                var currentErrors = GetCurrentMachineErrors();
+                OptimizationProgressPercentage = 10;
+
+                // 2. 执行多目标优化
+                OptimizationProgress = "执行多目标灰狼优化...";
+                var optimizationResult = await Task.Run(() =>
+                    PerformMultiObjectiveOptimization(currentErrors, targetParams));
+                OptimizationProgressPercentage = 60;
+
+                // 3. 综合评价Pareto解
+                OptimizationProgress = "综合评价Pareto解...";
+                var evaluatedSolutions = EvaluateParetoSolutions(optimizationResult.ParetoFront, targetParams);
+                OptimizationProgressPercentage = 80;
+
+                // 4. 选择最优解并显示
+                OptimizationProgress = "选择最优解...";
+                var bestSolutions = SelectBestSolutions(evaluatedSolutions);
+
+                // 更新UI（需要在UI线程中执行）
+                Application.Current.Dispatcher.Invoke(() =>
                 {
-                    AAxisParameters = AAxis.AllParameters,
-                    CAxisParameters = CAxis.AllParameters,
-                    XAxisParameters = XAxis.AllParameters,
-                    YAxisParameters = YAxis.AllParameters,
-                    ZAxisParameters = ZAxis.AllParameters,
-                    AAxisErrors = AAxis.OutputErrors,
-                    CAxisErrors = CAxis.OutputErrors,
-                    XAxisErrors = XAxis.OutputErrors,
-                    YAxisErrors = YAxis.OutputErrors,
-                    ZAxisErrors = ZAxis.OutputErrors
-                };
+                    UpdateParetoSolutionsUI(optimizationResult.ParetoFront, bestSolutions);
 
-                // 序列化到文件
-                // System.IO.File.WriteAllText(filePath, JsonConvert.SerializeObject(config, Formatting.Indented));
+                    // 显示结果对话框
+                    var resultDialog = new OptimizationResultDialog(bestSolutions);
+                    if (resultDialog.ShowDialog() == true)
+                    {
+                        // 应用选定的精度分配方案
+                        ApplyPrecisionAllocation(resultDialog.SelectedSolution);
+                    }
+                });
+
+                OptimizationProgress = "逆向分配完成！";
+                OptimizationProgressPercentage = 100;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"保存配置文件时出错: {ex.Message}", "错误",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    MessageBox.Show($"逆向分配过程中出错: {ex.Message}", "错误",
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                });
+            }
+            finally
+            {
+                IsOptimizationRunning = false;
             }
         }
 
-        private void LoadConfiguration(string filePath)
+        // 获取当前机床误差
+        private MachineErrors GetCurrentMachineErrors()
+        {
+            return new MachineErrors
+            {
+                ExA = AAxis.OutputErrors.Ex,
+                EyA = AAxis.OutputErrors.Ey,
+                EzA = AAxis.OutputErrors.Ez,
+                DxA = AAxis.OutputErrors.Dx,
+                DyA = AAxis.OutputErrors.Dy,
+                DzA = AAxis.OutputErrors.Dz,
+
+                ExC = CAxis.OutputErrors.Ex,
+                EyC = CAxis.OutputErrors.Ey,
+                EzC = CAxis.OutputErrors.Ez,
+                DxC = CAxis.OutputErrors.Dx,
+                DyC = CAxis.OutputErrors.Dy,
+                DzC = CAxis.OutputErrors.Dz,
+
+                ExX = XAxis.OutputErrors.Ex,
+                EyX = XAxis.OutputErrors.Ey,
+                EzX = XAxis.OutputErrors.Ez,
+                DxX = XAxis.OutputErrors.Dx,
+                DyX = XAxis.OutputErrors.Dy,
+                DzX = XAxis.OutputErrors.Dz,
+
+                ExY = YAxis.OutputErrors.Ex,
+                EyY = YAxis.OutputErrors.Ey,
+                EzY = YAxis.OutputErrors.Ez,
+                DxY = YAxis.OutputErrors.Dx,
+                DyY = YAxis.OutputErrors.Dy,
+                DzY = YAxis.OutputErrors.Dz,
+
+                ExZ = ZAxis.OutputErrors.Ex,
+                EyZ = ZAxis.OutputErrors.Ey,
+                EzZ = ZAxis.OutputErrors.Ez,
+                DxZ = ZAxis.OutputErrors.Dx,
+                DyZ = ZAxis.OutputErrors.Dy,
+                DzZ = ZAxis.OutputErrors.Dz
+            };
+        }
+
+        // 多目标优化主方法
+        private MultiObjectiveOptimizationResult PerformMultiObjectiveOptimization(
+            MachineErrors currentErrors,
+            TargetAccuracyParameters target)
+        {
+            var random = new Random();
+            int numWolves = 50;
+            int maxIterations = 100;
+            int numDecisionVars = 41;
+
+            // 获取变量边界
+            var bounds = GetVariableBounds();
+
+            // 计算模糊成本系数
+            var costCoefficients = CalculateFuzzyCostCoefficients();
+
+            // 初始化狼群
+            var wolves = new List<Wolf>();
+            for (int i = 0; i < numWolves; i++)
+            {
+                var position = new double[numDecisionVars];
+                for (int j = 0; j < numDecisionVars; j++)
+                {
+                    position[j] = bounds.LowerBounds[j] +
+                                 (bounds.UpperBounds[j] - bounds.LowerBounds[j]) * random.NextDouble();
+                }
+
+                var objectives = EvaluateObjectives(position, costCoefficients);
+                wolves.Add(new Wolf
+                {
+                    Position = position,
+                    Objectives = objectives
+                });
+            }
+
+            var paretoFront = new List<ParetoSolution>();
+
+            // 主优化循环
+            for (int iter = 0; iter < maxIterations; iter++)
+            {
+                double a = 2.0 - (iter * (2.0 / maxIterations));
+
+                // 更新Pareto前沿
+                UpdateParetoFront(wolves, paretoFront);
+
+                // 选择领导者
+                var leaders = SelectLeaders(paretoFront);
+                if (leaders.Count < 3) continue;
+
+                // 更新每只狼的位置
+                for (int i = 0; i < wolves.Count; i++)
+                {
+                    var newPosition = UpdateWolfPosition(wolves[i], leaders, a, bounds, random);
+                    var newObjectives = EvaluateObjectives(newPosition, costCoefficients);
+
+                    // 如果新位置更好，则更新
+                    if (Dominates(newObjectives, wolves[i].Objectives))
+                    {
+                        wolves[i].Position = newPosition;
+                        wolves[i].Objectives = newObjectives;
+                    }
+                }
+
+                // 更新进度
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    OptimizationProgress = $"优化迭代 {iter + 1}/{maxIterations} (Pareto解: {paretoFront.Count})";
+                    OptimizationProgressPercentage = 10 + (iter * 50 / maxIterations);
+                });
+            }
+
+            // 最终更新Pareto前沿
+            UpdateParetoFront(wolves, paretoFront);
+
+            return new MultiObjectiveOptimizationResult
+            {
+                ParetoFront = paretoFront,
+                BestSolutions = new List<ParetoSolution>(paretoFront.Take(10))
+            };
+        }
+
+        // 计算模糊成本系数
+        private FuzzyCostCoefficients CalculateFuzzyCostCoefficients()
+        {
+            // 评价因素权重
+            double[] A1 = { 0.40, 0.20, 0.10, 0.30 };      // a, c, mij 的权重
+            double[] A2 = { 0.40, 0.20, 0.10, 0.10, 0.20 }; // b, d 的权重
+
+            // 模糊评判矩阵
+            double[,] R_a = {
+                {0, 0, 0.2, 0.2, 0.6},
+                {0, 0, 0.2, 0.4, 0.4},
+                {0, 0, 0.6, 0.4, 0},
+                {0, 0.2, 0.2, 0.4, 0.2}
+            };
+
+            double[] gradeScores = { 1, 2, 3, 4, 5 };
+
+            // 计算综合评价值
+            double a_value = CalculateFuzzyScore(A1, R_a, gradeScores);
+            double b_value = a_value * 0.8;
+            double c_value = a_value;
+            double d_value = b_value;
+
+            return new FuzzyCostCoefficients
+            {
+                A = a_value,
+                B = b_value,
+                C = c_value,
+                D = d_value,
+                MXY = a_value * 0.9,
+                MZX = a_value * 0.9,
+                MZY = a_value * 0.9,
+                MYA = a_value * 0.9,
+                MZA = a_value * 0.9,
+                MXC = a_value * 0.9,
+                MYC = a_value * 0.9
+            };
+        }
+
+        // 计算模糊综合评分
+        private double CalculateFuzzyScore(double[] weights, double[,] matrix, double[] scores)
+        {
+            int rows = matrix.GetLength(0);
+            int cols = matrix.GetLength(1);
+            double[] result = new double[cols];
+
+            for (int j = 0; j < cols; j++)
+            {
+                double sum = 0;
+                for (int i = 0; i < rows; i++)
+                {
+                    sum += weights[i] * matrix[i, j];
+                }
+                result[j] = sum;
+            }
+
+            double totalScore = 0;
+            for (int i = 0; i < result.Length; i++)
+            {
+                totalScore += result[i] * scores[i];
+            }
+
+            return totalScore;
+        }
+
+        // 评估目标函数
+        private double[] EvaluateObjectives(double[] errors, FuzzyCostCoefficients coeffs)
+        {
+            double positionAccuracy = CalculatePositionAccuracy(errors);
+            double angleAccuracy = CalculateAngleAccuracy(errors);
+            double cost = CalculateTotalCost(errors, coeffs);
+
+            return new double[] { positionAccuracy, angleAccuracy, cost };
+        }
+
+        // 计算位置精度
+        private double CalculatePositionAccuracy(double[] errors)
+        {
+            // 简化实现，实际应根据完整的误差模型
+            double dx = errors[0] + errors[6] + errors[12] + errors[18] + errors[24];
+            double dy = errors[1] + errors[7] + errors[13] + errors[19] + errors[25];
+            double dz = errors[2] + errors[8] + errors[14] + errors[20] + errors[26];
+
+            return Math.Sqrt(dx * dx + dy * dy + dz * dz);
+        }
+
+        // 计算角度精度
+        private double CalculateAngleAccuracy(double[] errors)
+        {
+            // 简化实现
+            double ex = errors[3] + errors[9] + errors[15] + errors[21] + errors[27];
+            double ey = errors[4] + errors[10] + errors[16] + errors[22] + errors[28];
+            double ez = errors[5] + errors[11] + errors[17] + errors[23] + errors[29];
+
+            return Math.Sqrt(ex * ex + ey * ey + ez * ez);
+        }
+
+        // 计算总成本
+        private double CalculateTotalCost(double[] errors, FuzzyCostCoefficients coeffs)
+        {
+            // X轴成本
+            double cost_X = coeffs.A / Math.Pow(errors[0], 2) +
+                           coeffs.B * (1 / Math.Pow(errors[1], 2) + 1 / Math.Pow(errors[2], 2) +
+                                       1 / Math.Pow(errors[3], 2) + 1 / Math.Pow(errors[4], 2) + 1 / Math.Pow(errors[5], 2));
+
+            // Y轴成本
+            double cost_Y = coeffs.A / Math.Pow(errors[7], 2) +
+                           coeffs.B * (1 / Math.Pow(errors[6], 2) + 1 / Math.Pow(errors[8], 2) +
+                                       1 / Math.Pow(errors[9], 2) + 1 / Math.Pow(errors[10], 2) + 1 / Math.Pow(errors[11], 2));
+
+            // Z轴成本
+            double cost_Z = coeffs.A / Math.Pow(errors[14], 2) +
+                           coeffs.B * (1 / Math.Pow(errors[12], 2) + 1 / Math.Pow(errors[13], 2) +
+                                       1 / Math.Pow(errors[15], 2) + 1 / Math.Pow(errors[16], 2) + 1 / Math.Pow(errors[17], 2));
+
+            // A轴成本
+            double cost_A = coeffs.C / Math.Pow(errors[21], 2) +
+                           coeffs.D * (1 / Math.Pow(errors[18], 2) + 1 / Math.Pow(errors[19], 2) + 1 / Math.Pow(errors[20], 2) +
+                                       1 / Math.Pow(errors[22], 2) + 1 / Math.Pow(errors[23], 2));
+
+            // C轴成本
+            double cost_C = coeffs.C / Math.Pow(errors[29], 2) +
+                           coeffs.D * (1 / Math.Pow(errors[24], 2) + 1 / Math.Pow(errors[25], 2) + 1 / Math.Pow(errors[26], 2) +
+                                       1 / Math.Pow(errors[27], 2) + 1 / Math.Pow(errors[28], 2));
+
+            // 装配成本（简化）
+            double cost_ij = coeffs.MXY / Math.Pow(errors[30], 2) +
+                            coeffs.MZX / Math.Pow(errors[31], 2) +
+                            coeffs.MZY / Math.Pow(errors[32], 2);
+
+            return cost_X + cost_Y + cost_Z + cost_A + cost_C + cost_ij;
+        }
+
+        // 获取变量边界
+        private VariableBounds GetVariableBounds()
+        {
+            var bounds = new VariableBounds
+            {
+                LowerBounds = new double[41],
+                UpperBounds = new double[41]
+            };
+
+            // 设置边界值
+            double linear_lower = -0.05;
+            double linear_upper = 0.05;
+            double angular_lower = -0.001;
+            double angular_upper = 0.001;
+            double squareness_lower = -0.0005;
+            double squareness_upper = 0.0005;
+
+            // 位移误差
+            int[] displacementIndices = { 0, 1, 2, 6, 7, 8, 12, 13, 14, 18, 19, 20, 24, 25, 26, 33, 35, 37, 39 };
+            foreach (int idx in displacementIndices)
+            {
+                bounds.LowerBounds[idx] = linear_lower;
+                bounds.UpperBounds[idx] = linear_upper;
+            }
+
+            // 旋转误差
+            int[] rotationIndices = { 3, 4, 5, 9, 10, 11, 15, 16, 17, 21, 22, 23, 27, 28, 29, 34, 36, 38, 40 };
+            foreach (int idx in rotationIndices)
+            {
+                bounds.LowerBounds[idx] = angular_lower;
+                bounds.UpperBounds[idx] = angular_upper;
+            }
+
+            // 垂直度误差
+            bounds.LowerBounds[30] = squareness_lower;
+            bounds.UpperBounds[30] = squareness_upper;
+            bounds.LowerBounds[31] = squareness_lower;
+            bounds.UpperBounds[31] = squareness_upper;
+            bounds.LowerBounds[32] = squareness_lower;
+            bounds.UpperBounds[32] = squareness_upper;
+
+            return bounds;
+        }
+
+        // 更新Pareto前沿
+        private void UpdateParetoFront(List<Wolf> wolves, List<ParetoSolution> paretoFront)
+        {
+            var newSolutions = new List<ParetoSolution>();
+
+            foreach (var wolf in wolves)
+            {
+                bool dominated = false;
+
+                // 检查是否被其他解支配
+                foreach (var solution in paretoFront)
+                {
+                    if (Dominates(solution.Objectives, wolf.Objectives))
+                    {
+                        dominated = true;
+                        break;
+                    }
+                }
+
+                if (!dominated)
+                {
+                    newSolutions.Add(new ParetoSolution
+                    {
+                        Position = wolf.Position,
+                        Objectives = wolf.Objectives
+                    });
+                }
+            }
+
+            // 移除被新解支配的旧解
+            paretoFront.RemoveAll(oldSolution =>
+                newSolutions.Any(newSolution => Dominates(newSolution.Objectives, oldSolution.Objectives)));
+
+            // 添加新解
+            paretoFront.AddRange(newSolutions);
+        }
+
+        // 选择领导者
+        private List<ParetoSolution> SelectLeaders(List<ParetoSolution> paretoFront)
+        {
+            if (paretoFront.Count < 3)
+                return new List<ParetoSolution>(paretoFront);
+
+            // 选择前三个作为领导者
+            return paretoFront.Take(3).ToList();
+        }
+
+        // 更新狼的位置
+        private double[] UpdateWolfPosition(Wolf wolf, List<ParetoSolution> leaders, double a,
+                                           VariableBounds bounds, Random random)
+        {
+            var newPosition = new double[wolf.Position.Length];
+
+            for (int i = 0; i < wolf.Position.Length; i++)
+            {
+                double sum = 0;
+
+                foreach (var leader in leaders)
+                {
+                    double r1 = random.NextDouble();
+                    double r2 = random.NextDouble();
+                    double A = 2 * a * r1 - a;
+                    double C = 2 * r2;
+                    double D = Math.Abs(C * leader.Position[i] - wolf.Position[i]);
+                    sum += leader.Position[i] - A * D;
+                }
+
+                newPosition[i] = sum / leaders.Count;
+
+                // 边界处理
+                newPosition[i] = Math.Max(newPosition[i], bounds.LowerBounds[i]);
+                newPosition[i] = Math.Min(newPosition[i], bounds.UpperBounds[i]);
+            }
+
+            return newPosition;
+        }
+
+        // 检查支配关系
+        private bool Dominates(double[] obj1, double[] obj2)
+        {
+            bool betterInAtLeastOne = false;
+
+            for (int i = 0; i < obj1.Length; i++)
+            {
+                if (obj1[i] > obj2[i]) // 假设是最小化问题
+                    return false;
+
+                if (obj1[i] < obj2[i])
+                    betterInAtLeastOne = true;
+            }
+
+            return betterInAtLeastOne;
+        }
+
+        // 综合评价Pareto解
+        private List<EvaluatedSolution> EvaluateParetoSolutions(
+            List<ParetoSolution> paretoFront,
+            TargetAccuracyParameters target)
+        {
+            var evaluatedSolutions = new List<EvaluatedSolution>();
+
+            if (paretoFront.Count == 0)
+                return evaluatedSolutions;
+
+            // 生成权重组合
+            var weightCombinations = GenerateWeightCombinations();
+
+            // 对每个权重组合计算综合评价值
+            for (int w = 0; w < weightCombinations.Count; w++)
+            {
+                var weights = weightCombinations[w];
+                var scores = CalculateTopsisScores(paretoFront, weights);
+
+                for (int i = 0; i < paretoFront.Count; i++)
+                {
+                    evaluatedSolutions.Add(new EvaluatedSolution
+                    {
+                        Solution = paretoFront[i],
+                        WeightCombination = weights,
+                        TopsisScore = scores[i],
+                        WeightIndex = w
+                    });
+                }
+            }
+
+            return evaluatedSolutions;
+        }
+
+        // 生成权重组合
+        private List<double[]> GenerateWeightCombinations()
+        {
+            var combinations = new List<double[]>();
+
+            for (double costWeight = 0; costWeight <= 1; costWeight += 0.1)
+            {
+                double remaining = 1 - costWeight;
+
+                foreach (double posWeight in new[] { 0, 0.25, 0.5, 0.75, 1 })
+                {
+                    double actualPosWeight = posWeight * remaining;
+                    double angleWeight = remaining - actualPosWeight;
+
+                    if (angleWeight >= 0)
+                    {
+                        combinations.Add(new double[] { actualPosWeight, angleWeight, costWeight });
+                    }
+                }
+            }
+
+            return combinations;
+        }
+
+        // 计算TOPSIS评分
+        private double[] CalculateTopsisScores(List<ParetoSolution> solutions, double[] weights)
+        {
+            int n = solutions.Count;
+            int m = weights.Length;
+
+            // 构建决策矩阵
+            var decisionMatrix = new double[n, m];
+            for (int i = 0; i < n; i++)
+            {
+                for (int j = 0; j < m; j++)
+                {
+                    decisionMatrix[i, j] = solutions[i].Objectives[j];
+                }
+            }
+
+            // 规范化
+            var normalized = new double[n, m];
+            for (int j = 0; j < m; j++)
+            {
+                double sumSquares = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    sumSquares += decisionMatrix[i, j] * decisionMatrix[i, j];
+                }
+
+                double norm = Math.Sqrt(sumSquares);
+                if (norm > 0)
+                {
+                    for (int i = 0; i < n; i++)
+                    {
+                        normalized[i, j] = decisionMatrix[i, j] / norm;
+                    }
+                }
+            }
+
+            // 加权
+            var weighted = new double[n, m];
+            for (int i = 0; i < n; i++)
+            {
+                for (int j = 0; j < m; j++)
+                {
+                    weighted[i, j] = normalized[i, j] * weights[j];
+                }
+            }
+
+            // 计算理想解和负理想解
+            var idealSolution = new double[m];
+            var negativeIdealSolution = new double[m];
+
+            for (int j = 0; j < m; j++)
+            {
+                idealSolution[j] = weighted[0, j];
+                negativeIdealSolution[j] = weighted[0, j];
+
+                for (int i = 1; i < n; i++)
+                {
+                    idealSolution[j] = Math.Min(idealSolution[j], weighted[i, j]);
+                    negativeIdealSolution[j] = Math.Max(negativeIdealSolution[j], weighted[i, j]);
+                }
+            }
+
+            // 计算距离
+            var distancesToIdeal = new double[n];
+            var distancesToNegative = new double[n];
+
+            for (int i = 0; i < n; i++)
+            {
+                double sumIdeal = 0;
+                double sumNegative = 0;
+
+                for (int j = 0; j < m; j++)
+                {
+                    sumIdeal += Math.Pow(weighted[i, j] - idealSolution[j], 2);
+                    sumNegative += Math.Pow(weighted[i, j] - negativeIdealSolution[j], 2);
+                }
+
+                distancesToIdeal[i] = Math.Sqrt(sumIdeal);
+                distancesToNegative[i] = Math.Sqrt(sumNegative);
+            }
+
+            // 计算综合评价值
+            var scores = new double[n];
+            for (int i = 0; i < n; i++)
+            {
+                double denominator = distancesToIdeal[i] + distancesToNegative[i];
+                if (denominator > 0)
+                {
+                    scores[i] = distancesToNegative[i] / denominator;
+                }
+                else
+                {
+                    scores[i] = 0;
+                }
+            }
+
+            return scores;
+        }
+
+        // 选择最优解
+        private List<BestSolution> SelectBestSolutions(List<EvaluatedSolution> evaluated)
+        {
+            var bestSolutions = new List<BestSolution>();
+
+            // 按权重组合分组
+            var groups = evaluated.GroupBy(e => e.WeightIndex);
+
+            foreach (var group in groups)
+            {
+                var bestInGroup = group.OrderByDescending(e => e.TopsisScore).FirstOrDefault();
+                if (bestInGroup != null)
+                {
+                    bestSolutions.Add(new BestSolution
+                    {
+                        Solution = bestInGroup.Solution,
+                        WeightCombination = bestInGroup.WeightCombination,
+                        TopsisScore = bestInGroup.TopsisScore,
+                        WeightIndex = bestInGroup.WeightIndex
+                    });
+                }
+            }
+
+            return bestSolutions.OrderByDescending(b => b.TopsisScore).ToList();
+        }
+
+        // 更新Pareto解UI显示
+        private void UpdateParetoSolutionsUI(List<ParetoSolution> paretoFront, List<BestSolution> bestSolutions)
+        {
+            ParetoSolutions.Clear();
+
+            // 显示最佳的几个解
+            foreach (var best in bestSolutions.Take(10))
+            {
+                ParetoSolutions.Add(new ParetoSolutionViewModel
+                {
+                    Index = ParetoSolutions.Count + 1,
+                    PositionAccuracy = best.Solution.Objectives[0],
+                    AngleAccuracy = best.Solution.Objectives[1],
+                    Cost = best.Solution.Objectives[2],
+                    TopsisScore = best.TopsisScore,
+                    WeightDescription = $"(位置:{best.WeightCombination[0].ToString("F2")}, 角度:{best.WeightCombination[1].ToString("F2")}, 成本:{best.WeightCombination[2].ToString("F2")})"
+                });
+            }
+        }
+
+        // 应用精度分配方案
+        private void ApplyPrecisionAllocation(ParetoSolution solution)
         {
             try
             {
-                // 这里实现加载逻辑，从文件反序列化
-                // var json = System.IO.File.ReadAllText(filePath);
-                // var config = JsonConvert.DeserializeObject<ProjectConfiguration>(json);
+                // X轴
+                XAxis.SetInputParameter("DxX", solution.Position[0]);
+                XAxis.SetInputParameter("DyX", solution.Position[1]);
+                XAxis.SetInputParameter("DzX", solution.Position[2]);
+                XAxis.SetInputParameter("ExX", solution.Position[3]);
+                XAxis.SetInputParameter("EyX", solution.Position[4]);
+                XAxis.SetInputParameter("EzX", solution.Position[5]);
 
-                // 更新ViewModel
-                // AAxis.SetParameters(config.AAxisParameters);
-                // CAxis.SetParameters(config.CAxisParameters);
-                // XAxis.SetParameters(config.XAxisParameters);
-                // YAxis.SetParameters(config.YAxisParameters);
-                // ZAxis.SetParameters(config.ZAxisParameters);
+                // Y轴
+                YAxis.SetInputParameter("DxY", solution.Position[6]);
+                YAxis.SetInputParameter("DyY", solution.Position[7]);
+                YAxis.SetInputParameter("DzY", solution.Position[8]);
+                YAxis.SetInputParameter("ExY", solution.Position[9]);
+                YAxis.SetInputParameter("EyY", solution.Position[10]);
+                YAxis.SetInputParameter("EzY", solution.Position[11]);
 
-                // AAxis.OutputErrors = config.AAxisErrors;
-                // CAxis.OutputErrors = config.CAxisErrors;
-                // XAxis.OutputErrors = config.XAxisErrors;
-                // YAxis.OutputErrors = config.YAxisErrors;
-                // ZAxis.OutputErrors = config.ZAxisErrors;
+                // Z轴
+                ZAxis.SetInputParameter("DxZ", solution.Position[12]);
+                ZAxis.SetInputParameter("DyZ", solution.Position[13]);
+                ZAxis.SetInputParameter("DzZ", solution.Position[14]);
+                ZAxis.SetInputParameter("ExZ", solution.Position[15]);
+                ZAxis.SetInputParameter("EyZ", solution.Position[16]);
+                ZAxis.SetInputParameter("EzZ", solution.Position[17]);
+
+                // A轴
+                AAxis.SetInputParameter("DxA", solution.Position[18]);
+                AAxis.SetInputParameter("DyA", solution.Position[19]);
+                AAxis.SetInputParameter("DzA", solution.Position[20]);
+                AAxis.SetInputParameter("ExA", solution.Position[21]);
+                AAxis.SetInputParameter("EyA", solution.Position[22]);
+                AAxis.SetInputParameter("EzA", solution.Position[23]);
+
+                // C轴
+                CAxis.SetInputParameter("DxC", solution.Position[24]);
+                CAxis.SetInputParameter("DyC", solution.Position[25]);
+                CAxis.SetInputParameter("DzC", solution.Position[26]);
+                CAxis.SetInputParameter("ExC", solution.Position[27]);
+                CAxis.SetInputParameter("EyC", solution.Position[28]);
+                CAxis.SetInputParameter("EzC", solution.Position[29]);
+
+                // 重新计算误差
+                CalculateAllErrors(null);
+
+                MessageBox.Show("精度分配方案已应用！", "成功",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"加载配置文件时出错: {ex.Message}", "错误",
+                MessageBox.Show($"应用精度分配方案时出错: {ex.Message}", "错误",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
-        // 配置类用于序列化
-        private class ProjectConfiguration
+        // 辅助类和结构定义
+        public class TargetAccuracyParameters
         {
-            public Dictionary<string, double> AAxisParameters { get; set; }
-            public Dictionary<string, double> CAxisParameters { get; set; }
-            public Dictionary<string, double> XAxisParameters { get; set; }
-            public Dictionary<string, double> YAxisParameters { get; set; }
-            public Dictionary<string, double> ZAxisParameters { get; set; }
-            public AxisErrorsViewModel AAxisErrors { get; set; }
-            public AxisErrorsViewModel CAxisErrors { get; set; }
-            public AxisErrorsViewModel XAxisErrors { get; set; }
-            public AxisErrorsViewModel YAxisErrors { get; set; }
-            public AxisErrorsViewModel ZAxisErrors { get; set; }
+            public double MaxPositionAccuracy { get; set; } = 0.01;
+            public double MaxAngleAccuracy { get; set; } = 0.0001;
+            public double MaxCost { get; set; } = 10000;
+            public int GearAccuracyGrade { get; set; } = 5;
+            public double TargetPitchError { get; set; } = 8.0;
+        }
+
+        public class FuzzyCostCoefficients
+        {
+            public double A { get; set; }
+            public double B { get; set; }
+            public double C { get; set; }
+            public double D { get; set; }
+            public double MXY { get; set; }
+            public double MZX { get; set; }
+            public double MZY { get; set; }
+            public double MYA { get; set; }
+            public double MZA { get; set; }
+            public double MXC { get; set; }
+            public double MYC { get; set; }
+        }
+
+        public class VariableBounds
+        {
+            public double[] LowerBounds { get; set; }
+            public double[] UpperBounds { get; set; }
+        }
+
+        public class Wolf
+        {
+            public double[] Position { get; set; }
+            public double[] Objectives { get; set; }
+        }
+
+        public class ParetoSolution
+        {
+            public double[] Position { get; set; }
+            public double[] Objectives { get; set; }
+        }
+
+        public class EvaluatedSolution
+        {
+            public ParetoSolution Solution { get; set; }
+            public double[] WeightCombination { get; set; }
+            public double TopsisScore { get; set; }
+            public int WeightIndex { get; set; }
+        }
+
+        public class BestSolution
+        {
+            public ParetoSolution Solution { get; set; }
+            public double[] WeightCombination { get; set; }
+            public double TopsisScore { get; set; }
+            public int WeightIndex { get; set; }
+        }
+
+        public class MultiObjectiveOptimizationResult
+        {
+            public List<ParetoSolution> ParetoFront { get; set; }
+            public List<ParetoSolution> BestSolutions { get; set; }
+        }
+
+        public class ParetoSolutionViewModel
+        {
+            public int Index { get; set; }
+            public double PositionAccuracy { get; set; }
+            public double AngleAccuracy { get; set; }
+            public double Cost { get; set; }
+            public double TopsisScore { get; set; }
+            public string WeightDescription { get; set; }
         }
 
         protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
@@ -669,6 +1428,7 @@ namespace MainPage.ViewModels
         }
     }
 
+    // AxisDataViewModel 类保持不变
     public class AxisDataViewModel : INotifyPropertyChanged
     {
         public string AxisName { get; set; }
@@ -929,5 +1689,45 @@ namespace MainPage.ViewModels
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
+    }
+
+    // 对话框类（需要在实际项目中实现）
+    public class TargetAccuracyDialog
+    {
+        public bool ShowDialog()
+        {
+            // 这里需要实现实际对话框逻辑
+            // 简单起见，返回true表示用户确认
+            return true;
+        }
+
+        public AccuracyProjectViewModel.TargetAccuracyParameters TargetParameters
+        {
+            get
+            {
+                // 返回默认参数或从对话框获取的参数
+                return new AccuracyProjectViewModel.TargetAccuracyParameters();
+            }
+        }
+    }
+
+    public class OptimizationResultDialog
+    {
+        private List<AccuracyProjectViewModel.BestSolution> _bestSolutions;
+
+        public OptimizationResultDialog(List<AccuracyProjectViewModel.BestSolution> bestSolutions)
+        {
+            _bestSolutions = bestSolutions;
+        }
+
+        public bool ShowDialog()
+        {
+            // 这里需要实现显示优化结果的对话框
+            // 简单起见，选择第一个解
+            SelectedSolution = _bestSolutions.FirstOrDefault()?.Solution;
+            return SelectedSolution != null;
+        }
+
+        public AccuracyProjectViewModel.ParetoSolution SelectedSolution { get; set; }
     }
 }

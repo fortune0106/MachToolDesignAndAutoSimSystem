@@ -636,6 +636,7 @@ namespace MainPage.Views
                         //else if (page is NewAccuracyPage acc) acc.FilePath = selectedProject.FilePath;
                     }
 
+
                     var frame = new Frame
                     {
                         Content = page,
