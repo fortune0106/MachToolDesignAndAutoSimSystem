@@ -128,6 +128,41 @@ namespace VariableEditordll.ViewModels
         /// 变量校验命令
         /// </summary>
         public RelayCommand VariableCheckCommand { get; }
+        /// <summary>
+        /// 公式更新命令
+        /// </summary>
+        public RelayCommand UpdateEquationsCommand { get; }
+        /// <summary>
+        /// 查找命令
+        /// </summary>
+        public RelayCommand SearchCommand { get; }
+        /// <summary>
+        /// 逐个替换命令
+        /// </summary>
+        public RelayCommand ReplaceOneCommand { get; }
+        /// <summary>
+        /// 批量替换命令
+        /// </summary>
+        public RelayCommand ReplaceAllCommand { get; }
+        /// <summary>
+        /// 打开查找替换窗口命令
+        /// </summary>
+        public RelayCommand<Window> OpenSearchReplaceCommand { get; }
+
+        private string searchKeyword = "";
+        /// <summary>
+        /// 搜索关键字
+        /// </summary>
+        public string SearchKeyword { get => searchKeyword; set { searchKeyword = value; OnPropertyChanged(); } }
+
+        private string replaceKeyword = "";
+        /// <summary>
+        /// 替换关键字
+        /// </summary>
+        public string ReplaceKeyword { get => replaceKeyword; set { replaceKeyword = value; OnPropertyChanged(); } }
+
+        private readonly VariableSearchService _searchService = new VariableSearchService();
+        private SearchReplaceWindow _searchReplaceWindow;
 
         /// <summary>
         /// 是否选中时高亮变量
@@ -216,6 +251,11 @@ namespace VariableEditordll.ViewModels
             WriteToVariableListCommand = new AsyncRelayCommand<Window>(WriteToVariableList);
             VariableRangeSettingCommand = new RelayCommand<Window>(VariableRangeSetting);
             VariableCheckCommand = new RelayCommand(VariableCheck);
+            UpdateEquationsCommand = new RelayCommand(UpdateEquations);
+            SearchCommand = new RelayCommand(SearchNext);
+            ReplaceOneCommand = new RelayCommand(ReplaceOne);
+            ReplaceAllCommand = new RelayCommand(ReplaceAll);
+            OpenSearchReplaceCommand = new RelayCommand<Window>(OpenSearchReplace);
             SaveToSqlCommand = new RelayCommand(SaveToSql);
             SqlSettingCommand = new RelayCommand<Window>(SqlSetting);
             ReplaceSelectedOccurrenceCommand = new RelayCommand<Window>(ReplaceSelectedOccurrence);
@@ -226,6 +266,74 @@ namespace VariableEditordll.ViewModels
         }
 
         private SolidEdgeFrameworkSupport.Dimension lastSelectedDim = null;
+
+        /// <summary>
+        /// 查找下一个匹配项（名称或公式列）
+        /// </summary>
+        private void SearchNext()
+        {
+            var result = _searchService.FindNext(flatModel, searchKeyword);
+            if (result != null)
+                SelectedModel = result;
+            else if (!string.IsNullOrWhiteSpace(searchKeyword))
+                MessageBox.Show($"未找到匹配项：{searchKeyword.Trim()}", "查找", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        /// <summary>
+        /// 批量替换所有匹配项（名称 / 公式列）
+        /// </summary>
+        private void ReplaceAll()
+        {
+            if (string.IsNullOrWhiteSpace(searchKeyword))
+            {
+                MessageBox.Show("请先输入查找关键字", "替换", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            int count = _searchService.ReplaceAll(flatModel, searchKeyword, replaceKeyword);
+            if (count > 0)
+                MessageBox.Show($"已替换 {count} 个变量中的匹配文本", "替换", MessageBoxButton.OK, MessageBoxImage.Information);
+            else
+                MessageBox.Show($"未找到匹配项：{searchKeyword.Trim()}", "替换", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        /// <summary>
+        /// 逐个替换当前选中项，然后查找下一个
+        /// </summary>
+        private void ReplaceOne()
+        {
+            if (string.IsNullOrWhiteSpace(searchKeyword))
+            {
+                MessageBox.Show("请先输入查找关键字", "替换", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (selectedModel is VariableModel vm)
+            {
+                _searchService.ReplaceInModel(vm, searchKeyword.Trim(), replaceKeyword ?? string.Empty);
+            }
+
+            // 无论是否替换成功，都继续查找下一个
+            SearchNext();
+        }
+
+        /// <summary>
+        /// 打开查找替换窗口（非模态）
+        /// </summary>
+        private void OpenSearchReplace(Window owner)
+        {
+            if (_searchReplaceWindow != null && _searchReplaceWindow.IsLoaded)
+            {
+                _searchReplaceWindow.Activate();
+                return;
+            }
+
+            _searchReplaceWindow = new SearchReplaceWindow { DataContext = this };
+            var safeOwner = GetSafeOwnerWindow(owner);
+            if (safeOwner != null)
+                _searchReplaceWindow.Owner = safeOwner;
+            _searchReplaceWindow.Show();
+        }
 
         /// <summary>
         /// 保存到数据库
@@ -266,6 +374,9 @@ namespace VariableEditordll.ViewModels
                     string connectResult;
                     if (_database.SqlConnectCheck(DbConfig.ConnectionString, out connectResult))
                     {
+                        // 保存前同步公式到 OccurrenceSqlModel.Equation
+                        PopulateEquations(RootModel[0] as OccurrenceModel);
+
                         string resultInfo;
                         int result = _database.CreateAssemblyTable(treeViewModel[0], AssemblyType, AssemblySpecification, AssemblySpecificationRule, out resultInfo);
                         switch (result)
@@ -297,6 +408,114 @@ namespace VariableEditordll.ViewModels
                 MessageBox.Show($"保存到数据库错误：{ex.Message}", "提示", MessageBoxButton.OK, MessageBoxImage.Error);
             }
 
+        }
+
+        /// <summary>
+        /// 将所有有公式的变量更新到数据库 equation 列
+        /// </summary>
+        private void UpdateEquations()
+        {
+            try
+            {
+                if (flatModel == null || flatModel.Count == 0)
+                {
+                    MessageBox.Show("请先加载总装模型", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+                if (string.IsNullOrEmpty(assemblyType) || string.IsNullOrEmpty(assemblySpecification))
+                {
+                    MessageBox.Show("请先保存到数据库（需要机床类型和规格）", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+
+                string connectResult;
+                if (!_database.SqlConnectCheck(DbConfig.ConnectionString, out connectResult))
+                {
+                    MessageBox.Show($"数据库连接失败：{connectResult}", "提示", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                string tableName = $"{assemblyType}_{assemblySpecification}";
+                // 按部件路径收集公式：path → "变量名=公式; ..."
+                var equations = new Dictionary<string, string>();
+                CollectEquations(RootModel[0] as OccurrenceModel, tableName, equations);
+
+                string resultInfo;
+                int result = _database.UpdateEquations(tableName, equations, out resultInfo);
+                if (result == 0)
+                    MessageBox.Show($"公式更新成功，共更新 {equations.Count} 个部件", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                else
+                    MessageBox.Show(resultInfo, "提示", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"公式更新错误：{ex.Message}", "提示", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        /// <summary>
+        /// 递归收集每个部件中有公式的变量，存为 JSON 对象 {"DisplayName": "Formula", ...}
+        /// </summary>
+        private void CollectEquations(OccurrenceModel occ, string tableName, Dictionary<string, string> equations)
+        {
+            if (occ == null) return;
+
+            string path = $"{tableName}\\{occ.SqlModel.OccurrenceName}";
+            var formulaMap = new Dictionary<string, string>();
+
+            foreach (var child in occ.ChildNodes)
+            {
+                if (child is VariableTypeModel vtm)
+                {
+                    foreach (var node in vtm.ChildNodes)
+                    {
+                        if (node is VariableModel vm && !string.IsNullOrEmpty(vm.Formula))
+                        {
+                            string key = !string.IsNullOrEmpty(vm.DisplayName) ? vm.DisplayName : vm.VariableName;
+                            formulaMap[key] = vm.Formula;
+                        }
+                    }
+                }
+                else if (child is OccurrenceModel subOcc)
+                {
+                    CollectEquations(subOcc, tableName, equations);
+                }
+            }
+
+            if (formulaMap.Count > 0)
+                equations[path] = Newtonsoft.Json.JsonConvert.SerializeObject(formulaMap);
+        }
+
+        /// <summary>
+        /// 递归将公式 JSON 写入 OccurrenceSqlModel.Equation（保存前调用）
+        /// </summary>
+        private void PopulateEquations(OccurrenceModel occ)
+        {
+            if (occ == null) return;
+
+            var formulaMap = new Dictionary<string, string>();
+            foreach (var child in occ.ChildNodes)
+            {
+                if (child is VariableTypeModel vtm)
+                {
+                    foreach (var node in vtm.ChildNodes)
+                    {
+                        if (node is VariableModel vm && !string.IsNullOrEmpty(vm.Formula))
+                        {
+                            string key = !string.IsNullOrEmpty(vm.DisplayName) ? vm.DisplayName : vm.VariableName;
+                            formulaMap[key] = vm.Formula;
+                        }
+                    }
+                }
+                else if (child is OccurrenceModel subOcc)
+                {
+                    PopulateEquations(subOcc);
+                }
+            }
+
+            occ.SqlModel.Equation = formulaMap.Count > 0
+                ? Newtonsoft.Json.JsonConvert.SerializeObject(formulaMap)
+                : null;
         }
 
         /// <summary>
@@ -431,7 +650,7 @@ namespace VariableEditordll.ViewModels
                     AssemblyType = _createSpecificationViewModel.AssemblyType;
                     _propertyHandlerService.SetPropertyValue(assemblyDocument, "AssemblyType", AssemblyType);
                     _propertyHandlerService.SetPropertyValue(assemblyDocument, "AssemblySpec", AssemblySpecification);
-                    LoadVariableTable();
+                    LoadVariableTableFromDocument();
                     AssemblySpecification = _createSpecificationViewModel.NewSpecificationName;
                     AssemblyType = _createSpecificationViewModel.AssemblyType;
                     LeftSpecificationRule = _createSpecificationViewModel.LeftSpecificationRule;
@@ -578,99 +797,138 @@ namespace VariableEditordll.ViewModels
         }
 
         /// <summary>
-        /// 加载变量表
+        /// 加载变量表（先选择.asm文件打开，再读取变量）
         /// </summary>
         public void LoadVariableTable()
         {
             try
             {
+                // 1. 弹出文件选择对话框，让用户选择.asm文件
+                var openFileDialog = new Microsoft.Win32.OpenFileDialog
+                {
+                    Title = "选择装配文件",
+                    Filter = "Solid Edge 装配文件 (*.asm)|*.asm|所有文件 (*.*)|*.*",
+                    FilterIndex = 1
+                };
+
+                if (openFileDialog.ShowDialog() != true)
+                    return;
+
+                string selectedFilePath = openFileDialog.FileName;
+
+                // 2. 获取或启动 Solid Edge，打开选中的文件
                 AssemblyType = "";
                 AssemblySpecification = "";
                 LeftSpecificationRule = "";
                 RightSpecificationRule = "";
                 SelectedOperation = "";
-                SolidEdgeFramework.Application application = Marshal.GetActiveObject("SolidEdge.Application") as SolidEdgeFramework.Application;
-                if (application != null)
+                SolidEdgeFramework.Application application = null;
+                try
                 {
-                    RootModel = new TreeGridDataModel();
-                    TreeViewModel.Clear();
-                    if (application.Documents.Count > 0)
+                    application = Marshal.GetActiveObject("SolidEdge.Application") as SolidEdgeFramework.Application;
+                }
+                catch
+                {
+                    // Solid Edge 未运行，尝试自动启动
+                    try
                     {
-                        assemblyDocument = application.ActiveDocument as SolidEdgeAssembly.AssemblyDocument;
-                        if (assemblyDocument != null)
+                        Type seType = Type.GetTypeFromProgID("SolidEdge.Application");
+                        if (seType != null)
                         {
-                            string tempType = _propertyHandlerService.GetPropertyValue(assemblyDocument, "AssemblyType");
-                            string tempSpec = _propertyHandlerService.GetPropertyValue(assemblyDocument, "AssemblySpec");
-                            List<string> addedOccurrences = new List<string>();
-                            addedOccurrences.Add(assemblyDocument.FullName);
-                            int id = 1;
-                            OccurrenceSqlModel rootOccurrenceSqlModel = new OccurrenceSqlModel()
-                            {
-                                OccurrenceName = Path.GetFileName(assemblyDocument.FullName),
-                                ID = id,
-                                ImageExtension = Path.GetExtension(assemblyDocument.FullName),
-                            };
-                            OccurrenceModel rootOccurrenceModel = new OccurrenceModel()
-                            {
-                                Name = assemblyDocument.Name,
-                                Document = assemblyDocument,
-                                CopyLinkedVariableFromClipboard = CopyLinkedVariableToClipboard,
-                                HasChildNodes = true,
-                                ImageExtension = Path.GetExtension(assemblyDocument.FullName),
-                                AllVariableNames = new List<string>(),
-                                IsTopAssembly = true,
-                                SqlModel = rootOccurrenceSqlModel
-                            };
-                            rootOccurrenceModel.TopOccurrenceModel = rootOccurrenceModel;
-                            _loadVariableListService.LoadVariables(rootOccurrenceModel);
-                            RootModel.Add(rootOccurrenceModel);
-                            _allOccurrencesLoadService.LoadOccurrences(assemblyDocument.Occurrences, rootOccurrenceModel, rootOccurrenceModel, addedOccurrences, rootOccurrenceSqlModel, CopyLinkedVariableToClipboard, 1, ref id);
-                            FlatModel = rootModel.FlatNodeStore;
-                            TreeViewModel.Add(rootOccurrenceSqlModel);
-                            string assemblyType, assemblySpecification, rule;
-                            string connectResult;
-                            if (_database.SqlConnectCheck(DbConfig.ConnectionString, out connectResult))
-                            {
-                                if (!string.IsNullOrEmpty(tempType) && !string.IsNullOrEmpty(tempSpec))
-                                {
-                                    string checkPath = $"{tempType}_{tempSpec}\\{rootOccurrenceSqlModel.OccurrenceName}";
-                                    bool chekcResult = _database.GetStandardAssemblyInfo(checkPath, out assemblyType, out assemblySpecification, out rule);
-                                    if (chekcResult)
-                                    {
-                                        AssemblyType = assemblyType;
-                                        AssemblySpecification = assemblySpecification;
-                                        var (leftRule, op, rightRule) = _specificationRuleAnalysisService.Parse(rule);
-                                        LeftSpecificationRule = leftRule;
-                                        SelectedOperation = op;
-                                        RightSpecificationRule = rightRule;
-                                        rootOccurrenceModel.ExistTable = chekcResult;
-                                        rootOccurrenceModel.TableName = $"{assemblyType}_{assemblySpecification}";
-                                    }
-                                }
-                            }
-                            var variableModles = Tools.GetAllVariables(flatModel);
-                            _loadVariableListService.LoadKeyVariables(variableModles);
-                        }
-                        else
-                        {
-                            MessageBox.Show($"请在装配环境下运行", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                            application = Activator.CreateInstance(seType) as SolidEdgeFramework.Application;
+                            if (application != null)
+                                application.Visible = true;
                         }
                     }
-                    else
+                    catch
                     {
-                        MessageBox.Show($"请在装配环境下运行", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                        MessageBox.Show("无法启动 Solid Edge，请确认已安装 Solid Edge", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
                     }
                 }
-                else
+
+                if (application == null)
                 {
-                    MessageBox.Show($"请在装配环境下运行", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show("无法连接到 Solid Edge", "提示", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
                 }
+
+                // 3. 在 Solid Edge 中打开选中的装配文件
+                assemblyDocument = application.Documents.Open(selectedFilePath) as SolidEdgeAssembly.AssemblyDocument;
+                if (assemblyDocument == null)
+                {
+                    MessageBox.Show("选择的文件不是有效的装配文件", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+
+                // 4. 后续与原来一致：从打开的装配文档加载变量表
+                LoadVariableTableFromDocument();
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"加载错误:{ex.Message}", "提示", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
 
+        /// <summary>
+        /// 从当前已打开的 assemblyDocument 加载变量表（核心逻辑，供 LoadVariableTable 和 CreateSpecification 调用）
+        /// </summary>
+        private void LoadVariableTableFromDocument()
+        {
+            RootModel = new TreeGridDataModel();
+            TreeViewModel.Clear();
+
+            string tempType = _propertyHandlerService.GetPropertyValue(assemblyDocument, "AssemblyType");
+            string tempSpec = _propertyHandlerService.GetPropertyValue(assemblyDocument, "AssemblySpec");
+            List<string> addedOccurrences = new List<string>();
+            addedOccurrences.Add(assemblyDocument.FullName);
+            int id = 1;
+            OccurrenceSqlModel rootOccurrenceSqlModel = new OccurrenceSqlModel()
+            {
+                OccurrenceName = Path.GetFileName(assemblyDocument.FullName),
+                ID = id,
+                ImageExtension = Path.GetExtension(assemblyDocument.FullName),
+            };
+            OccurrenceModel rootOccurrenceModel = new OccurrenceModel()
+            {
+                Name = assemblyDocument.Name,
+                Document = assemblyDocument,
+                CopyLinkedVariableFromClipboard = CopyLinkedVariableToClipboard,
+                HasChildNodes = true,
+                ImageExtension = Path.GetExtension(assemblyDocument.FullName),
+                AllVariableNames = new List<string>(),
+                IsTopAssembly = true,
+                SqlModel = rootOccurrenceSqlModel
+            };
+            rootOccurrenceModel.TopOccurrenceModel = rootOccurrenceModel;
+            _loadVariableListService.LoadVariables(rootOccurrenceModel);
+            RootModel.Add(rootOccurrenceModel);
+            _allOccurrencesLoadService.LoadOccurrences(assemblyDocument.Occurrences, rootOccurrenceModel, rootOccurrenceModel, addedOccurrences, rootOccurrenceSqlModel, CopyLinkedVariableToClipboard, 1, ref id);
+            FlatModel = rootModel.FlatNodeStore;
+            TreeViewModel.Add(rootOccurrenceSqlModel);
+            string assemblyType, assemblySpecification, rule;
+            string connectResult;
+            if (_database.SqlConnectCheck(DbConfig.ConnectionString, out connectResult))
+            {
+                if (!string.IsNullOrEmpty(tempType) && !string.IsNullOrEmpty(tempSpec))
+                {
+                    string checkPath = $"{tempType}_{tempSpec}\\{rootOccurrenceSqlModel.OccurrenceName}";
+                    bool chekcResult = _database.GetStandardAssemblyInfo(checkPath, out assemblyType, out assemblySpecification, out rule);
+                    if (chekcResult)
+                    {
+                        AssemblyType = assemblyType;
+                        AssemblySpecification = assemblySpecification;
+                        var (leftRule, op, rightRule) = _specificationRuleAnalysisService.Parse(rule);
+                        LeftSpecificationRule = leftRule;
+                        SelectedOperation = op;
+                        RightSpecificationRule = rightRule;
+                        rootOccurrenceModel.ExistTable = chekcResult;
+                        rootOccurrenceModel.TableName = $"{assemblyType}_{assemblySpecification}";
+                    }
+                }
+            }
+            var variableModles = Tools.GetAllVariables(flatModel);
+            _loadVariableListService.LoadKeyVariables(variableModles);
         }
         /// <summary>
         /// 复制链接的变量表链接

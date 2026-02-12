@@ -130,6 +130,7 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Compile Include="ControlHelper\DataGridScrollBehavior.cs" />
     <Compile Include="ControlHelper\TreeViewHelper.cs" />
     <Compile Include="Converters\BoolToBorderColorConverter.cs" />
     <Compile Include="Converters\ExtensionToImagePathConverter.cs" />
@@ -168,6 +169,7 @@
     <Compile Include="Services\RegisterMessageService.cs" />
     <Compile Include="Services\ReplaceOccurrenceService.cs" />
     <Compile Include="Services\SpecificationRuleAnalysisService.cs" />
+    <Compile Include="Services\VariableSearchService.cs" />
     <Compile Include="Services\WriteToVariableService.cs" />
     <Compile Include="Tools.cs" />
     <Compile Include="ViewModels\CreateSpecificationViewModel.cs" />
@@ -211,6 +213,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Views\SearchReplaceWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
@@ -233,6 +239,9 @@
     </Compile>
     <Compile Include="Views\VariableEditorControl.xaml.cs">
       <DependentUpon>VariableEditorControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SearchReplaceWindow.xaml.cs">
+      <DependentUpon>SearchReplaceWindow.xaml</DependentUpon>
     </Compile>
     <Page Include="Views\CreateSpecificationWindow.xaml">
       <SubType>Designer</SubType>
