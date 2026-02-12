@@ -99,7 +99,17 @@
                 <Button Content="函数向导" Margin=" 10,0,0,0" Command="{Binding FunctionWizardCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}"></Button>
                 <Button Content="新增规格" Margin=" 10,0,0,0" Command="{Binding CreateSpecificationCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}"></Button>
                 <Button Content="替换部件" Margin="10,0,0,0" Command="{Binding ReplaceSelectedOccurrenceCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}"></Button>
+                <Button Content="公式更新" Margin="10,0,0,0" Command="{Binding UpdateEquationsCommand}"></Button>
                 <CheckBox Content="选择尺寸变量时模型中高亮尺寸对象" IsChecked="{Binding IsHighLightVariable}" VerticalAlignment="Center" Margin=" 10,0,0,0"></CheckBox>
+                <Separator Margin="10,0,5,0"/>
+                <Button Margin="3,0,0,0" Command="{Binding OpenSearchReplaceCommand}"
+                        CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}"
+                        ToolTip="查找和替换">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#x1F50D;" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text=" 查找替换" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
             </StackPanel>
             <DataGrid
                 ItemsSource="{Binding FlatModel}"
@@ -112,10 +122,15 @@
             CanUserReorderColumns="False"
             DockPanel.Dock="Bottom"
             SelectedItem="{Binding SelectedModel}"
+            h:DataGridScrollBehavior.ScrollTarget="{Binding SelectedModel}"
             CanUserAddRows="False"
             FrozenColumnCount="1"
                 >
                 <DataGrid.Resources>
+                    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#CCDFF1"/>
+                    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#CCDFF1"/>
+                    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="Black"/>
+                    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="Black"/>
                     <Style x:Key="ReadOnlyCellStyle" TargetType="TextBox">
                         <Setter Property="Background" Value="LightGray"/>
                         <Style.Triggers>

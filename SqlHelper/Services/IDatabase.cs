@@ -83,5 +83,14 @@ namespace SqlHelper.Services
         /// <param name="resultInfo">返回的信息</param>
         /// <returns>0 成功；-1 错误</returns>
         int GetFieldValues(string tableName, IEnumerable<string> fieldNames, bool distinct, out List<Dictionary<string, string>> rows, out string resultInfo);
+
+        /// <summary>
+        /// 更新公式列（equation）到数据表
+        /// </summary>
+        /// <param name="tableName">数据表名（类型_规格）</param>
+        /// <param name="equations">部件路径 → 公式文本 的映射</param>
+        /// <param name="resultInfo">执行结果信息</param>
+        /// <returns>0 成功；-1 错误</returns>
+        int UpdateEquations(string tableName, Dictionary<string, string> equations, out string resultInfo);
     }
 }
