@@ -334,21 +334,6 @@ namespace MainPage.Services
                 var sendData = JsonConvert.DeserializeObject<dynamic>(jsonString);
                 bool needUpdatePath = string.IsNullOrEmpty(sendData?.StandardAssemblyPath?.ToString());
 
-                // 发送前弹窗确认，显示要发送的内容
-                string previewContent = jsonString.Length > 2000 
-                    ? jsonString.Substring(0, 2000) + "\n\n... (内容过长，已截断)"
-                    : jsonString;
-                var confirmResult = System.Windows.MessageBox.Show(
-                    $"即将发送以下内容到服务器：\n\n{previewContent}",
-                    "发送确认",
-                    System.Windows.MessageBoxButton.OKCancel,
-                    System.Windows.MessageBoxImage.Question);
-                
-                if (confirmResult != System.Windows.MessageBoxResult.OK)
-                {
-                    return (false, "用户取消发送");
-                }
-
                 using (var client = new System.Net.Http.HttpClient())
                 {
                     client.Timeout = TimeSpan.FromMinutes(5);

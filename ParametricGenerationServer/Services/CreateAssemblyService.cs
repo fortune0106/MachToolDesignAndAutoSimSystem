@@ -102,6 +102,7 @@ namespace ParametricGenerationServer.Services
                             _saveChangePartsService.SaveChangeParts(topAssemblyDocument, topAssemblyPath, suppressModels, out saveInfo);
                             if (!string.IsNullOrEmpty(saveInfo))
                                 resultInfo += saveInfo;
+                            _logger.LogInformation($"开始保存修改部件json文件");
                             _saveChangePartsService.SaveChangePartsJson(changeParts, topAssemblyPath, out saveInfo);
                             if (!string.IsNullOrEmpty(saveInfo))
                             {
