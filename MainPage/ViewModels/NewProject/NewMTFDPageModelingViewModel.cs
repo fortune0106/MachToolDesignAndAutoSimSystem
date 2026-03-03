@@ -453,7 +453,8 @@ namespace MainPage.ViewModels.NewProject
                         VariablesJson = part.VariablesJson?.ToString() ?? "[]",
                         ParentName = part.ParentName?.ToString() ?? "",
                         Replace = part.Replace != null && (bool)part.Replace,
-                        OldPartName = part.OldPartName?.ToString() ?? ""
+                        OldPartName = part.OldPartName?.ToString() ?? "",
+                        SourceTable = part.SourceTable?.ToString() ?? ""
                     };
 
                     // 查找对应的编辑后的零件（先按 PartName 匹配，再按 OldPartName 匹配）
@@ -591,6 +592,7 @@ namespace MainPage.ViewModels.NewProject
         public string ParentName { get; set; }
         public bool Replace { get; set; }
         public string OldPartName { get; set; } // 被替换前的旧零件名
+        public string SourceTable { get; set; } // 替换来源的数据库表名
         
         // 可编辑参数（用于尺寸修改）
         public string EditableParameters

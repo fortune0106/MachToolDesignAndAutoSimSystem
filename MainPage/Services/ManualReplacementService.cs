@@ -40,7 +40,7 @@ namespace MainPage.Services
                         {
                             { newPartName, oldPartName }
                         };
-                        AutoReplaceService.UpdateMTResultJson(replacements, asmPath);
+                        AutoReplaceService.UpdateMTResultJson(replacements, asmPath, out _);
                         System.Diagnostics.Debug.WriteLine($"已更新MTresult.json: {oldPartName} → {newPartName}, SavePath: {asmPath}");
                     }
                     catch (Exception ex)

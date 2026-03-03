@@ -295,8 +295,16 @@ namespace ParametricGenerationServer.Services
                 if (string.IsNullOrEmpty(part)) continue;
                 
                 string baseName = part.Split('(')[0];
+                // 去掉前缀
+                baseName = baseName.Contains(':') ? baseName.Split(':')[1] : baseName;
+                
                 // 移除相同基础名称的其他版本
-                changeParts.RemoveAll(p => p.Split('(')[0] == baseName);
+                changeParts.RemoveAll(p => 
+                {
+                    string pBaseName = p.Split('(')[0];
+                    pBaseName = pBaseName.Contains(':') ? pBaseName.Split(':')[1] : pBaseName;
+                    return pBaseName == baseName;
+                });
                 // 添加当前版本
                 changeParts.Add(part);
             }
@@ -312,7 +320,12 @@ namespace ParametricGenerationServer.Services
             suppressModels.RemoveAll(s =>
             {
                 string fileName = s.suppressOccurrence.Name.Split(':')[0];
-                return changeParts.Any(part => part.Split('(')[0] == fileName);
+                return changeParts.Any(part => 
+                {
+                    string partBaseName = part.Split('(')[0];
+                    partBaseName = partBaseName.Contains(':') ? partBaseName.Split(':')[1] : partBaseName;
+                    return partBaseName == fileName;
+                });
             });
         }
 

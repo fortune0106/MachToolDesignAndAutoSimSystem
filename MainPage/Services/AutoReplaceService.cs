@@ -368,16 +368,8 @@ namespace MainPage.Services
                     return 0;
                 }
 
-                // 更新MTresult.json并保存ASM路径
-                UpdateMTResultJson(replacements, resultAssemblyPath);
-
-                // 构建零件库路径
-                string componentLibraryPath = IOPath.Combine(standardAssemblyPath, "Component_Library");
-                if (!Directory.Exists(componentLibraryPath))
-                {
-                    MessageBox.Show($"零件库目录不存在: {componentLibraryPath}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return 0;
-                }
+                // 更新MTresult.json并保存ASM路径，同时获取来源表映射
+                UpdateMTResultJson(replacements, resultAssemblyPath, out var sourceTableMap);
 
                 // 创建replace文件夹（如果已存在则沿用）
                 string replaceFolderPath = IOPath.Combine(outputPath, "replace");
@@ -405,31 +397,43 @@ namespace MainPage.Services
                 int replaceCount = 0;
                 foreach (var replacement in replacements)
                 {
-                    string newPartName = replacement.Key;   // 用来替换的新零件（从零件库）
+                    string newPartName = replacement.Key;   // 用来替换的新零件
                     string oldPartName = replacement.Value; // 被替换的旧零件（在装配中）
                     
-                    // 构建源路径：PAR 直接在根目录，ASM 在同名子文件夹中
-                    string ext = IOPath.GetExtension(newPartName).ToLower();
-                    string sourcePartPath;
-                    if (ext == ".asm")
+                    // 根据来源表名在对应文件夹中递归查找模型文件
+                    string sourcePartPath = null;
+                    if (sourceTableMap.TryGetValue(newPartName, out string srcTable))
                     {
-                        // ASM: Component_Library/{asmNameNoExt}/{asmName}
-                        string asmNameNoExt = IOPath.GetFileNameWithoutExtension(newPartName);
-                        sourcePartPath = IOPath.Combine(componentLibraryPath, asmNameNoExt, newPartName);
-                    }
-                    else
-                    {
-                        // PAR: Component_Library/{partName}
-                        sourcePartPath = IOPath.Combine(componentLibraryPath, newPartName);
+                        string tableFolderPath = IOPath.Combine(standardAssemblyPath, srcTable);
+                        if (Directory.Exists(tableFolderPath))
+                        {
+                            var found = Directory.GetFiles(tableFolderPath, newPartName, SearchOption.AllDirectories);
+                            if (found.Length > 0)
+                                sourcePartPath = found[0];
+                        }
                     }
 
-                    if (!File.Exists(sourcePartPath))
+                    // 回退：如果来源表文件夹找不到，尝试 Component_Library
+                    if (sourcePartPath == null)
                     {
-                        string message = $"零件库中未找到: {newPartName}";
+                        string fallbackPath = IOPath.Combine(standardAssemblyPath, "Component_Library");
+                        if (Directory.Exists(fallbackPath))
+                        {
+                            var found = Directory.GetFiles(fallbackPath, newPartName, SearchOption.AllDirectories);
+                            if (found.Length > 0)
+                                sourcePartPath = found[0];
+                        }
+                    }
+
+                    if (sourcePartPath == null)
+                    {
+                        string message = $"未找到模型文件: {newPartName}（来源表: {(sourceTableMap.ContainsKey(newPartName) ? sourceTableMap[newPartName] : "未知")})）";
                         Debug.WriteLine(message);
                         skippedItems.Add(message);
                         continue;
                     }
+
+                    Debug.WriteLine($"找到模型文件: {newPartName} → {sourcePartPath}");
 
                     // 目标零件路径
                     string targetPartPath = IOPath.Combine(replaceFolderPath, newPartName);
@@ -444,6 +448,7 @@ namespace MainPage.Services
                         // 复制零件到replace文件夹
                         try
                         {
+                            string ext = IOPath.GetExtension(newPartName).ToLower();
                             if (ext == ".asm")
                             {
                                 // ASM 文件需要使用 DesignManager 打包，以复制所有依赖的子零件
@@ -664,8 +669,10 @@ namespace MainPage.Services
         /// </summary>
         /// <param name="replacements">替换清单（新零件名:旧零件名）</param>
         /// <param name="asmPath">ASM文件完整路径（可选，用于更新SavePath字段）</param>
-        public static void UpdateMTResultJson(Dictionary<string, string> replacements, string asmPath = null)
+        /// <param name="sourceTableMap">输出：新零件名 → 数据库来源表名的映射</param>
+        public static void UpdateMTResultJson(Dictionary<string, string> replacements, string asmPath, out Dictionary<string, string> sourceTableMap)
         {
+            sourceTableMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             try
             {
                 if (!File.Exists(PathConfig.MTResultJson))
@@ -698,7 +705,8 @@ namespace MainPage.Services
                         VariablesJson_modify = part.VariablesJson_modify?.ToString() ?? "[]",
                         ParentName = part.ParentName?.ToString() ?? "",
                         Replace = part.Replace != null ? (bool)part.Replace : false,
-                        OldPartName = part.OldPartName?.ToString() ?? ""
+                        OldPartName = part.OldPartName?.ToString() ?? "",
+                        SourceTable = part.SourceTable?.ToString() ?? ""
                     });
                 }
 
@@ -712,7 +720,9 @@ namespace MainPage.Services
                     
                     if (ext == ".asm")
                     {
-                        AutoasmReplaceService.HandleAsmReplacement(newPartFileName, oldPartFileName, asmPath);
+                        string asmSourceTable = AutoasmReplaceService.HandleAsmReplacement(newPartFileName, oldPartFileName, asmPath);
+                        if (!string.IsNullOrEmpty(asmSourceTable))
+                            sourceTableMap[newPartFileName] = asmSourceTable;
                         hasAsmReplacement = true;
                     }
                 }
@@ -738,12 +748,26 @@ namespace MainPage.Services
                             VariablesJson_modify = part.VariablesJson_modify?.ToString() ?? "[]",
                             ParentName = part.ParentName?.ToString() ?? "",
                             Replace = part.Replace != null ? (bool)part.Replace : false,
-                            OldPartName = part.OldPartName?.ToString() ?? ""
+                            OldPartName = part.OldPartName?.ToString() ?? "",
+                            SourceTable = part.SourceTable?.ToString() ?? ""
                         });
                     }
                 }
 
+                // 读取当前机床表名（用于 PAR 替换的前缀）
+                string currentTable = null;
+                try
+                {
+                    var chooseJson = File.ReadAllText(PathConfig.ChooseResultJson);
+                    var choose = JsonConvert.DeserializeObject<Dictionary<string, string>>(chooseJson);
+                    if (choose != null && choose.ContainsKey("AssemblyType") && choose.ContainsKey("Specification"))
+                        currentTable = $"{choose["AssemblyType"]}_{choose["Specification"]}";
+                }
+                catch { }
+
                 // ====== 第二阶段：处理所有非 ASM 替换（PAR、PSM 等单零件替换）======
+                var parReplacements = new List<(string oldName, string newName, string sourceTable)>();
+                
                 foreach (var replacement in replacements)
                 {
                     string newPartFileName = replacement.Key;
@@ -760,8 +784,12 @@ namespace MainPage.Services
                         Debug.WriteLine($"数据库中未找到新零件: {newPartFileName}");
                         continue;
                     }
-                    Debug.WriteLine($"[PAR替换] 查询到新零件: {newPartInfo.Name}, VariablesJson长度: {newPartInfo.VariablesJson?.Length ?? 0}");
-                    Debug.WriteLine($"[PAR替换] VariablesJson内容: {newPartInfo.VariablesJson?.Substring(0, Math.Min(200, newPartInfo.VariablesJson?.Length ?? 0))}");
+
+                    // 记录来源表
+                    if (!string.IsNullOrEmpty(newPartInfo.SourceTable))
+                        sourceTableMap[newPartFileName] = newPartInfo.SourceTable;
+
+                    Debug.WriteLine($"[PAR替换] 查询到新零件: {newPartInfo.Name}, 来源表: {newPartInfo.SourceTable}");
 
                     // 在MTresult中查找旧零件（通过PartName匹配）
                     var oldPart = parts.FirstOrDefault(p => p.PartName.Equals(oldPartFileName, StringComparison.OrdinalIgnoreCase));
@@ -773,6 +801,9 @@ namespace MainPage.Services
 
                     // 保存旧零件名
                     oldPart.OldPartName = oldPart.PartName;
+                    
+                    // 记录 PAR 替换信息（用于更新 RemovedParts 和 AddedParts）
+                    parReplacements.Add((oldPartFileName, newPartInfo.Name, newPartInfo.SourceTable));
                     
                     // 更新零件信息
                     oldPart.PartName = newPartInfo.Name;
@@ -798,6 +829,7 @@ namespace MainPage.Services
                     }
                     
                     oldPart.Replace = true;
+                    oldPart.SourceTable = newPartInfo.SourceTable;
                     
                     // 只更新被替换零件的 VariablesJson_modify
                     oldPart.VariablesJson_modify = oldPart.VariablesJson;
@@ -805,9 +837,11 @@ namespace MainPage.Services
                     Debug.WriteLine($"已更新MTresult.json: {oldPartFileName} → {newPartInfo.Name}, Path: {oldPart.Path}");
                 }
 
-                // 保留原有的 RemovedParts 和 AddedParts（ASM 替换信息）
+                // 合并 RemovedParts 和 AddedParts（ASM + PAR 替换信息）
                 var removedParts = new List<string>();
                 var addedParts = new List<string>();
+                
+                // 保留 ASM 替换的信息
                 if (mtResult?.RemovedParts != null)
                 {
                     foreach (var item in mtResult.RemovedParts)
@@ -817,6 +851,15 @@ namespace MainPage.Services
                 {
                     foreach (var item in mtResult.AddedParts)
                         addedParts.Add(item.ToString());
+                }
+                
+                // 添加 PAR 替换的信息
+                foreach (var (oldName, newName, sourceTable) in parReplacements)
+                {
+                    // 旧 PAR 来源 = 当前机床表
+                    removedParts.Add(string.IsNullOrEmpty(currentTable) ? oldName : $"{currentTable}:{oldName}");
+                    // 新 PAR 来源 = 数据库查到的表
+                    addedParts.Add(string.IsNullOrEmpty(sourceTable) ? newName : $"{sourceTable}:{newName}");
                 }
 
                 // 保存更新后的MTresult.json
@@ -845,7 +888,7 @@ namespace MainPage.Services
         /// <summary>
         /// 从数据库遍历所有机床表查询零件信息（排除 StandardAssembliesTable）
         /// </summary>
-        private static (string Name, string VariablesJson) QueryFunctionalComponent(string partFileName)
+        private static (string Name, string VariablesJson, string SourceTable) QueryFunctionalComponent(string partFileName)
         {
             try
             {
@@ -878,7 +921,7 @@ namespace MainPage.Services
                                     string name = reader["name"]?.ToString() ?? "";
                                     string variables = reader["variables"]?.ToString() ?? "[]";
                                     Debug.WriteLine($"[QueryFunctionalComponent] 在表 {tableName} 中找到零件: {name}");
-                                    return (name, variables);
+                                    return (name, variables, tableName);
                                 }
                             }
                         }
@@ -886,12 +929,12 @@ namespace MainPage.Services
                 }
 
                 Debug.WriteLine($"数据库中未找到零件: {partFileName}");
-                return (null, null);
+                return (null, null, null);
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"查询零件失败: {ex.Message}");
-                return (null, null);
+                return (null, null, null);
             }
         }
 
