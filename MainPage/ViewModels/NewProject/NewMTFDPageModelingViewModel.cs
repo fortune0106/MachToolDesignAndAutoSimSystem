@@ -37,6 +37,9 @@ namespace MainPage.ViewModels.NewProject
         
         // 请求重新加载结果模型的委托（由 View 层注入）
         public Action RequestResultModelReload { get; set; }
+        
+        // 请求刷新零件列表的委托（替换完成后调用）
+        public Action RequestPartSelectionsRefresh { get; set; }
 
         // 尺寸修改相关属性
         public bool IsEditingSize
@@ -133,6 +136,28 @@ namespace MainPage.ViewModels.NewProject
                 // 自动转换为MTresultSend.json
                 Services.MTresultConversionService.ConvertToSendFormat();
                 AddLog("已自动生成 MTresultSend.json");
+            });
+        }
+
+        /// <summary>
+        /// 公共方法：从MTresult.json刷新零件列表（替换完成后调用）
+        /// </summary>
+        public void RefreshFromJson()
+        {
+            Application.Current?.Dispatcher.Invoke(() =>
+            {
+                System.Threading.Thread.Sleep(100); // 确保文件写入完成
+                
+                // 如果在编辑模式，先退出编辑模式
+                if (IsEditingSize)
+                {
+                    SizeModifyButtonText = "尺寸修改";
+                    IsEditingSize = false;
+                    _originalParameters = null;
+                    AddLog("检测到零件替换，已自动退出编辑模式");
+                }
+                
+                LoadFromLocalJson();
             });
         }
 
@@ -431,8 +456,11 @@ namespace MainPage.ViewModels.NewProject
                         OldPartName = part.OldPartName?.ToString() ?? ""
                     };
 
-                    // 查找对应的编辑后的零件（在界面上显示的）
-                    var editedPart = PartSelections.FirstOrDefault(p => p.PartName == partInfo.PartName);
+                    // 查找对应的编辑后的零件（先按 PartName 匹配，再按 OldPartName 匹配）
+                    var editedPart = PartSelections.FirstOrDefault(p => p.PartName == partInfo.PartName)
+                                  ?? (!string.IsNullOrEmpty(partInfo.OldPartName) 
+                                      ? PartSelections.FirstOrDefault(p => p.PartName == partInfo.OldPartName) 
+                                      : null);
                     
                     if (editedPart != null && !string.IsNullOrEmpty(editedPart.EditableParameters))
                     {
@@ -451,6 +479,20 @@ namespace MainPage.ViewModels.NewProject
                     parts.Add(partInfo);
                 }
 
+                // 保留原有的 RemovedParts 和 AddedParts（ASM 替换信息）
+                var removedParts = new List<string>();
+                var addedParts = new List<string>();
+                if (mtResult?.RemovedParts != null)
+                {
+                    foreach (var item in mtResult.RemovedParts)
+                        removedParts.Add(item.ToString());
+                }
+                if (mtResult?.AddedParts != null)
+                {
+                    foreach (var item in mtResult.AddedParts)
+                        addedParts.Add(item.ToString());
+                }
+
                 // 保存更新后的MTresult.json
                 var updatedData = new
                 {
@@ -458,6 +500,8 @@ namespace MainPage.ViewModels.NewProject
                     Parameter2Info = mtResult.Parameter2Info?.ToString() ?? "",
                     SavePath = mtResult.SavePath?.ToString() ?? "",
                     Parts = parts,
+                    RemovedParts = removedParts,
+                    AddedParts = addedParts,
                     SaveTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
                 };
 

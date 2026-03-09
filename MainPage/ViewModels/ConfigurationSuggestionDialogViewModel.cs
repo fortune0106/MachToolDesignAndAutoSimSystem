@@ -129,12 +129,8 @@ namespace MainPage.ViewModels
                     };
                     AutoReplaceRequested?.Invoke(this, eventArgs);
                     
-                    // 显示成功提示
-                    System.Windows.MessageBox.Show(
-                        "替换成功！",
-                        "成功",
-                        System.Windows.MessageBoxButton.OK,
-                        System.Windows.MessageBoxImage.Information);
+                    // 替换成功，事件已触发，不再弹窗
+                    System.Diagnostics.Debug.WriteLine($"自动替换成功，共替换 {replaceCount} 个零件");
                 }
                 else
                 {
