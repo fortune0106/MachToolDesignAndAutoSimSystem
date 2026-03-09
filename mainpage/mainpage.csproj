@@ -114,6 +114,12 @@
     <Compile Include="Models\Y_AxisSimulation.cs" />
     <Compile Include="Models\Z_AxisSimulation.cs" />
     <Compile Include="Models\Z_AxisErrorModel.cs" />
+    <Compile Include="Services\ComprehensiveEvaluator.cs" />
+    <Compile Include="Services\CostCalculator.cs" />
+    <Compile Include="Services\GearfaceErrorCalculator.cs" />
+    <Compile Include="Services\GeoErrorsGenerator.cs" />
+    <Compile Include="Services\InnerOptimizer.cs" />
+    <Compile Include="Services\MultiObjectiveGreyWolfOptimizer.cs" />
     <Compile Include="ViewModels\AccuracyProjectViewModel.cs" />
     <Compile Include="ViewModels\BatchSettingDialog.cs" />
     <Compile Include="ViewModels\GearAccuracyAnalyzerModel.cs" />
@@ -380,6 +386,9 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="System.Numerics.Vectors">
+      <Version>4.5.0</Version>
+    </PackageReference>
   </ItemGroup>
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.8">
