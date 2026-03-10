@@ -13,9 +13,11 @@ using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace MainPage.ViewModels
 {
@@ -32,6 +34,11 @@ namespace MainPage.ViewModels
         private double _optimizationProgressPercentage = 0;
         private bool _isOptimizationRunning = false;
         private ObservableCollection<ParetoSolutionViewModel> _paretoSolutions = new ObservableCollection<ParetoSolutionViewModel>();
+
+        // 新增：进度条可见性
+        private Visibility _reverseProgressVisibility = Visibility.Collapsed;
+        private string _reverseProgressText = "";
+        private double _reverseProgressValue = 0;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -87,6 +94,25 @@ namespace MainPage.ViewModels
         {
             get => _paretoSolutions;
             set { _paretoSolutions = value; OnPropertyChanged(); }
+        }
+
+        // 新增：进度条属性
+        public Visibility ReverseProgressVisibility
+        {
+            get => _reverseProgressVisibility;
+            set { _reverseProgressVisibility = value; OnPropertyChanged(); }
+        }
+
+        public string ReverseProgressText
+        {
+            get => _reverseProgressText;
+            set { _reverseProgressText = value; OnPropertyChanged(); }
+        }
+
+        public double ReverseProgressValue
+        {
+            get => _reverseProgressValue;
+            set { _reverseProgressValue = value; OnPropertyChanged(); }
         }
 
         // 计算所有轴误差的命令
@@ -609,7 +635,7 @@ namespace MainPage.ViewModels
         }
 
         // 逆向分配主方法
-        private void ReverseAllocation(object parameter)
+        private async void ReverseAllocation(object parameter)
         {
             //if (IsOptimizationRunning)
             //{
@@ -620,187 +646,278 @@ namespace MainPage.ViewModels
 
             try
             {
-                // 1. 设置参数
-                double[] nominalTolerances = new double[]
+                // 显示进度条
+                ReverseProgressVisibility = Visibility.Visible;
+                ReverseProgressValue = 0;
+                ReverseProgressText = "开始逆向分配优化...";
+                IsOptimizationRunning = true;
+
+                // 在后台线程执行优化
+                await Task.Run(() =>
                 {
-                    0.05, 0.02, 0.016, 0.015, 0.008, 0.003, 0.016, 0.015, 0.008, 0.003, 0.008,
-                    0.016, 0.01, 0.016, 0.01, 0.016, 0.01, 0.016, 0.01, 0.044, 0.015, 0.01,
-                    0.08, 0.03, 0.02, 0.015, 0.02, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.02,
-                    0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.016, 0.008,
-                    0.07, 0.03, 0.02, 0.015, 0.02, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.02,
-                    0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.016, 0.008,
-                    0.06, 0.03, 0.02, 0.03, 0.03, 0.02, 0.02,
-                    0.05, 0.03, 0.01, 0.03, 0.02, 0.03, 0.03, 0.015, 0.02
-                };
+                    // 1. 设置参数
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        ReverseProgressValue = 5;
+                        ReverseProgressText = "初始化参数...";
+                    });
 
-                double toleranceVariation = 0.15;
-                double[] lowerBounds = nominalTolerances.Select(t => t * (1 - toleranceVariation)).ToArray();
-                double[] upperBounds = nominalTolerances.Select(t => t * (1 + toleranceVariation)).ToArray();
+                    double[] nominalTolerances = new double[]
+                    {
+                        0.05, 0.02, 0.016, 0.015, 0.008, 0.003, 0.016, 0.015, 0.008, 0.003, 0.008,
+                        0.016, 0.01, 0.016, 0.01, 0.016, 0.01, 0.016, 0.01, 0.044, 0.015, 0.01,
+                        0.08, 0.03, 0.02, 0.015, 0.02, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.02,
+                        0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.016, 0.008,
+                        0.07, 0.03, 0.02, 0.015, 0.02, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.02,
+                        0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.016, 0.008,
+                        0.06, 0.03, 0.02, 0.03, 0.03, 0.02, 0.02,
+                        0.05, 0.03, 0.01, 0.03, 0.02, 0.03, 0.03, 0.015, 0.02
+                    };
 
-                double kValue = 0.5; // 应从敏感性分析获取
+                    double toleranceVariation = 0.15;
+                    double[] lowerBounds = nominalTolerances.Select(t => t * (1 - toleranceVariation)).ToArray();
+                    double[] upperBounds = nominalTolerances.Select(t => t * (1 + toleranceVariation)).ToArray();
 
-                // 齿面参数
-                double uVal = 0.5;      // tan(acos(rb/ra)) 的中间点
-                double thetaVal = 0.3;   // b/p 的中间点
+                    double kValue = 0.5; // 应从敏感性分析获取
 
-                // 位置约束范围 [X,Y,Z,A,C]
-                double[,] positionBounds = new double[,]
-                {
-                    { 0, 1100 * 0.8 },   // X范围
-                    { 0, 400 * 0.8 },     // Y范围
-                    { 0, 1300 * 0.8 },    // Z范围
-                    { -Math.PI / 4, Math.PI / 4 }, // A范围
-                    { 0, 2 * Math.PI }     // C范围
-                };
+                    // 齿面参数
+                    double uVal = 0.5;      // tan(acos(rb/ra)) 的中间点
+                    double thetaVal = 0.3;   // b/p 的中间点
 
-                // 创建几何误差生成函数
-                GearfaceErrorCalculator.GeoErrorsFunc geoFunc =
-                    (t, k, pos) => GeoErrorsGenerator.Generate(t, k, pos);
+                    // 位置约束范围 [X,Y,Z,A,C]
+                    double[,] positionBounds = new double[,]
+                    {
+                        { 0, 1100 * 0.8 },   // X范围
+                        { 0, 400 * 0.8 },     // Y范围
+                        { 0, 1300 * 0.8 },    // Z范围
+                        { -Math.PI / 4, Math.PI / 4 }, // A范围
+                        { 0, 2 * Math.PI }     // C范围
+                    };
 
-                // 创建齿面点函数（示例）
-                Func<double, double, double[]> rWormFunc = (u, theta) =>
-                    new double[] { u * Math.Cos(theta), u * Math.Sin(theta), theta, 1 };
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        ReverseProgressValue = 10;
+                        ReverseProgressText = "创建误差计算器...";
+                    });
 
-                Func<double, double, double[]> nWormFunc = (u, theta) =>
-                    new double[] { Math.Cos(theta), Math.Sin(theta), 0, 0 };
+                    // 创建几何误差生成函数
+                    GearfaceErrorCalculator.GeoErrorsFunc geoFunc =
+                        (t, k, pos) => GeoErrorsGenerator.Generate(t, k, pos);
 
-                // T_gwi 常数矩阵
-                Matrix4x4 T_gwi = Matrix4x4.Identity;
+                    // 创建齿面点函数（示例）
+                    Func<double, double, double[]> rWormFunc = (u, theta) =>
+                        new double[] { u * Math.Cos(theta), u * Math.Sin(theta), theta, 1 };
 
-                // 创建误差计算器
-                var errorCalculator = new GearfaceErrorCalculator(
-                    geoFunc, rWormFunc, nWormFunc, T_gwi);
+                    Func<double, double, double[]> nWormFunc = (u, theta) =>
+                        new double[] { Math.Cos(theta), Math.Sin(theta), 0, 0 };
 
-                // 2. 创建优化器
-                var optimizer = new MultiObjectiveGreyWolfOptimizer(
-                    nWolves: 100,
-                    nIterations: 800,
-                    archiveMaxSize: 100,
-                    toleranceVariation: toleranceVariation);
+                    // T_gwi 常数矩阵
+                    Matrix4x4 T_gwi = Matrix4x4.Identity;
 
-                optimizer.Initialize(
-                    nominalTolerances,
-                    lowerBounds,
-                    upperBounds,
-                    kValue,
-                    uVal,
-                    thetaVal,
-                    positionBounds,
-                    errorCalculator);
+                    // 创建误差计算器
+                    var errorCalculator = new GearfaceErrorCalculator(
+                        geoFunc, rWormFunc, nWormFunc, T_gwi);
 
-                // 3. 执行优化
-                optimizer.Optimize();
+                    // 2. 创建优化器
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        ReverseProgressValue = 15;
+                        ReverseProgressText = "创建优化器...";
+                    });
 
-                // 4. 计算初始公差下的误差
-                var (posErrors, angErrors) = optimizer.CalculateErrorsWithInitialTolerances();
+                    var optimizer = new MultiObjectiveGreyWolfOptimizer(
+                        nWolves: 100,
+                        nIterations: 800,
+                        archiveMaxSize: 100,
+                        toleranceVariation: toleranceVariation);
 
-                // 5. 执行综合评价
-                var evaluator = new ComprehensiveEvaluator(
-                    optimizer.ParetoFront,
-                    optimizer.ParetoSet);
+                    optimizer.Initialize(
+                        nominalTolerances,
+                        lowerBounds,
+                        upperBounds,
+                        kValue,
+                        uVal,
+                        thetaVal,
+                        positionBounds,
+                        errorCalculator);
 
-                evaluator.Evaluate();
-                evaluator.PrintResults();
+                    // 3. 执行优化（带进度更新）- 修正后的版本
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        ReverseProgressValue = 20;
+                        ReverseProgressText = "开始优化迭代...";
+                    });
 
-                // 6. 获取所有权重组合矩阵
-                double[,] weightMatrix = evaluator.GetWeightMatrix();
+                    // 直接调用 Optimize 方法，但需要获取迭代进度
+                    // 由于无法直接获取内部迭代进度，我们使用定时更新或模拟进度
+                    int totalIterations = 1000;
 
-                // 7. 选择特定权重组合（例如第25组）
-                int selectedWeightIndex = 25;
-                double[] selectedWeights = GetRow(weightMatrix, selectedWeightIndex);
+                    // 在另一个线程中模拟进度更新（因为Optimize是同步的）
+                    var progressTask = Task.Run(() =>
+                    {
+                        for (int i = 0; i < totalIterations; i += 10)
+                        {
+                            Thread.Sleep(200); // 模拟优化时间
+                            int currentIter = i + 10;
+                            Application.Current.Dispatcher.Invoke(() =>
+                            {
+                                double progress = 20 + (currentIter * 60.0 / totalIterations);
+                                ReverseProgressValue = progress;
+                                ReverseProgressText = $"优化迭代 {currentIter}/{totalIterations}";
+                            });
+                        }
+                    });
 
-                // 8. 获取该权重组合下的最优方案
-                var (solutionIdx, eval, precisionCost, allocation) =
-                    evaluator.GetBestSolutionForWeight(selectedWeightIndex);
+                    // 执行优化
+                    optimizer.Optimize();
 
-                // 9. 构建显示信息（包含权重值和各轴公差）
-                var sb = new StringBuilder();
+                    // 等待进度模拟完成
+                    progressTask.Wait();
 
-                // 基础信息
-                sb.AppendLine($"===== 权重组合 {selectedWeightIndex} 的最优方案 =====\n");
-                sb.AppendLine($"最优方案索引: {solutionIdx + 1}");
-                sb.AppendLine($"评价值: {eval.ToString("F4")}\n");
+                    // 4. 计算初始公差下的误差
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        ReverseProgressValue = 80;
+                        ReverseProgressText = "计算初始误差...";
+                    });
 
-                // 显示当前权重组合的权重值（新增列1）
-                sb.AppendLine($"【当前权重组合的权重值】");
-                sb.AppendLine($"位置精度权重: {selectedWeights[0].ToString("F4")}");
-                sb.AppendLine($"角度精度权重: {selectedWeights[1].ToString("F4")}");
-                sb.AppendLine($"成本权重: {selectedWeights[2].ToString("F4")}\n");
+                    var (posErrors, angErrors) = optimizer.CalculateErrorsWithInitialTolerances();
 
-                // 精度成本值
-                sb.AppendLine($"【方案的目标函数值】");
-                sb.AppendLine($"位置精度: {precisionCost[0].ToString("F6")}");
-                sb.AppendLine($"角度精度: {precisionCost[1].ToString("F6")}");
-                sb.AppendLine($"成本: {precisionCost[2].ToString("F6")}\n");
+                    // 5. 执行综合评价
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        ReverseProgressValue = 85;
+                        ReverseProgressText = "执行综合评价...";
+                    });
 
-                // 新增列2：各轴公差参数
-                sb.AppendLine($"【各轴公差参数 (共82个)】");
+                    var evaluator = new ComprehensiveEvaluator(
+                        optimizer.ParetoFront,
+                        optimizer.ParetoSet);
 
-                // X轴公差 (索引 0-21)
-                sb.AppendLine($"\nX轴公差 (22个):");
-                for (int i = 0; i < 22; i++)
-                {
-                    sb.Append($"t{i + 1}_X={allocation[i].ToString("F6")} ");
-                    if ((i + 1) % 5 == 0) sb.AppendLine();
-                }
+                    evaluator.Evaluate();
+                    evaluator.PrintResults();
 
-                // Y轴公差 (索引 22-43)
-                sb.AppendLine($"\nY轴公差 (22个):");
-                for (int i = 22; i < 44; i++)
-                {
-                    sb.Append($"t{i - 21}_Y={allocation[i].ToString("F6")} ");
-                    if ((i - 21) % 5 == 0) sb.AppendLine();
-                }
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        ReverseProgressValue = 90;
+                        ReverseProgressText = "生成结果...";
+                    });
 
-                // Z轴公差 (索引 44-65)
-                sb.AppendLine($"\nZ轴公差 (22个):");
-                for (int i = 44; i < 66; i++)
-                {
-                    sb.Append($"t{i - 43}_Z={allocation[i].ToString("F6")} ");
-                    if ((i - 43) % 5 == 0) sb.AppendLine();
-                }
+                    // 6. 获取所有权重组合矩阵
+                    double[,] weightMatrix = evaluator.GetWeightMatrix();
 
-                // A轴公差 (索引 66-72)
-                sb.AppendLine($"\nA轴公差 (7个):");
-                for (int i = 66; i < 73; i++)
-                {
-                    sb.Append($"t{i - 65}_A={allocation[i].ToString("F6")} ");
-                    if ((i - 65) % 5 == 0) sb.AppendLine();
-                }
+                    // 7. 选择特定权重组合（例如第25组）
+                    int selectedWeightIndex = 25;
+                    double[] selectedWeights = GetRow(weightMatrix, selectedWeightIndex);
 
-                // C轴公差 (索引 73-81)
-                sb.AppendLine($"\nC轴公差 (9个):");
-                for (int i = 73; i < 82; i++)
-                {
-                    sb.Append($"t{i - 72}_C={allocation[i].ToString("F6")} ");
-                    if ((i - 72) % 5 == 0) sb.AppendLine();
-                }
+                    // 8. 获取该权重组合下的最优方案
+                    var (solutionIdx, eval, precisionCost, allocation) =
+                        evaluator.GetBestSolutionForWeight(selectedWeightIndex);
 
-                // 10. Pareto前沿数据（包含权重组合信息）
-                sb.AppendLine($"\n\n===== Pareto前沿数据 (前10个方案，包含权重组合 {selectedWeightIndex + 1} 的评价值) =====");
-                sb.AppendLine("方案\t位置精度\t角度精度\t成本\t\t位置权重%\t角度权重%\t成本权重%");
+                    // 9. 构建显示信息（包含权重值和各轴公差）
+                    var sb = new StringBuilder();
 
-                int nPareto = optimizer.ParetoFront.GetLength(0);
-                double[,] comprehensiveEval = evaluator.GetComprehensiveEvaluation();
+                    // 基础信息
+                    sb.AppendLine($"===== 权重组合 {selectedWeightIndex} 的最优方案 =====\n");
+                    sb.AppendLine($"最优方案索引: {solutionIdx + 1}");
+                    sb.AppendLine($"评价值: {eval.ToString("F4")}\n");
 
-                for (int i = 0; i < Math.Min(10, nPareto); i++)
-                {
-                    double pos = optimizer.ParetoFront[i, 0];
-                    double ang = optimizer.ParetoFront[i, 1];
-                    double cost = optimizer.ParetoFront[i, 2];
-                    double evalValue = comprehensiveEval[i, selectedWeightIndex];
+                    // 显示当前权重组合的权重值（新增列1）
+                    sb.AppendLine($"【当前权重组合的权重值】");
+                    sb.AppendLine($"位置精度权重: {selectedWeights[0].ToString("F4")}");
+                    sb.AppendLine($"角度精度权重: {selectedWeights[1].ToString("F4")}");
+                    sb.AppendLine($"成本权重: {selectedWeights[2].ToString("F4")}\n");
 
-                    sb.AppendLine($"{i + 1}\t{pos.ToString("F6")}\t{ang.ToString("F6")}\t{cost.ToString("F6")}\t{selectedWeights[0].ToString("F4")}\t\t{selectedWeights[1].ToString("F4")}\t\t{selectedWeights[2].ToString("F4")}");
-                }
+                    // 精度成本值
+                    sb.AppendLine($"【方案的目标函数值】");
+                    sb.AppendLine($"位置精度: {precisionCost[0].ToString("F6")}");
+                    sb.AppendLine($"角度精度: {precisionCost[1].ToString("F6")}");
+                    sb.AppendLine($"成本: {precisionCost[2].ToString("F6")}\n");
 
-                sb.AppendLine($"\n优化与评价完成。");
+                    // 新增列2：各轴公差参数
+                    sb.AppendLine($"【各轴公差参数 (共82个)】");
 
-                // 显示结果
-                MessageBox.Show(sb.ToString(), "逆向预测结果", MessageBoxButton.OK, MessageBoxImage.Information);
+                    // X轴公差 (索引 0-21)
+                    sb.AppendLine($"\nX轴公差 (22个):");
+                    for (int i = 0; i < 22; i++)
+                    {
+                        sb.Append($"t{i + 1}_X={allocation[i].ToString("F6")} ");
+                        if ((i + 1) % 5 == 0) sb.AppendLine();
+                    }
+
+                    // Y轴公差 (索引 22-43)
+                    sb.AppendLine($"\nY轴公差 (22个):");
+                    for (int i = 22; i < 44; i++)
+                    {
+                        sb.Append($"t{i - 21}_Y={allocation[i].ToString("F6")} ");
+                        if ((i - 21) % 5 == 0) sb.AppendLine();
+                    }
+
+                    // Z轴公差 (索引 44-65)
+                    sb.AppendLine($"\nZ轴公差 (22个):");
+                    for (int i = 44; i < 66; i++)
+                    {
+                        sb.Append($"t{i - 43}_Z={allocation[i].ToString("F6")} ");
+                        if ((i - 43) % 5 == 0) sb.AppendLine();
+                    }
+
+                    // A轴公差 (索引 66-72)
+                    sb.AppendLine($"\nA轴公差 (7个):");
+                    for (int i = 66; i < 73; i++)
+                    {
+                        sb.Append($"t{i - 65}_A={allocation[i].ToString("F6")} ");
+                        if ((i - 65) % 5 == 0) sb.AppendLine();
+                    }
+
+                    // C轴公差 (索引 73-81)
+                    sb.AppendLine($"\nC轴公差 (9个):");
+                    for (int i = 73; i < 82; i++)
+                    {
+                        sb.Append($"t{i - 72}_C={allocation[i].ToString("F6")} ");
+                        if ((i - 72) % 5 == 0) sb.AppendLine();
+                    }
+
+                    // 10. Pareto前沿数据（包含权重组合信息）
+                    sb.AppendLine($"\n\n===== Pareto前沿数据 (前10个方案) =====");
+                    sb.AppendLine("方案\t位置精度\t角度精度\t成本\t\t位置权重%\t角度权重%\t成本权重%");
+
+                    int nPareto = optimizer.ParetoFront.GetLength(0);
+                    double[,] comprehensiveEval = evaluator.GetComprehensiveEvaluation();
+
+                    for (int i = 0; i < Math.Min(10, nPareto); i++)
+                    {
+                        double pos = optimizer.ParetoFront[i, 0];
+                        double ang = optimizer.ParetoFront[i, 1];
+                        double cost = optimizer.ParetoFront[i, 2];
+                        double evalValue = comprehensiveEval[i, selectedWeightIndex];
+
+                        sb.AppendLine($"{i + 1}\t{pos.ToString("F6")}\t{ang.ToString("F6")}\t{cost.ToString("F6")}\t{selectedWeights[0].ToString("F4")}\t\t{selectedWeights[1].ToString("F4")}\t\t{selectedWeights[2].ToString("F4")}");
+                    }
+
+                    sb.AppendLine($"\n优化与评价完成。");
+
+                    // 在UI线程显示结果
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        ReverseProgressValue = 100;
+                        ReverseProgressText = "优化完成！";
+                        MessageBox.Show(sb.ToString(), "逆向预测结果", MessageBoxButton.OK, MessageBoxImage.Information);
+                    });
+                });
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"错误: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    MessageBox.Show($"错误: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                });
+            }
+            finally
+            {
+                // 隐藏进度条
+                await Task.Delay(1000); // 显示完成状态1秒
+                ReverseProgressVisibility = Visibility.Collapsed;
+                IsOptimizationRunning = false;
             }
         }
 

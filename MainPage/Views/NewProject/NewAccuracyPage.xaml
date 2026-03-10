@@ -32,9 +32,9 @@
         <!-- 主要内容区域 -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="1.1*"/>
                 <ColumnDefinition Width="2"/>
-                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="0.9*"/>
             </Grid.ColumnDefinitions>
 
             <!-- 左侧：输入参数 -->
@@ -65,37 +65,37 @@
                                     <GroupBox Header="几何参数" Grid.Row="0" Margin="0,0,0,10">
                                         <UniformGrid Columns="2">
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="A_angle (旋转角度)" Margin="2"/>
+                                                <TextBlock Text="A_angle(旋转角度)" Margin="2"/>
                                                 <TextBox Text="{Binding AAxis.DisplayParameters[A_angle], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="longth_motor_y" Margin="2"/>
+                                                <TextBlock Text="longth_motor_y(转轴安装台长度)" Margin="2"/>
                                                 <TextBox Text="{Binding AAxis.DisplayParameters[longth_motor_y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="width_motor_z" Margin="2"/>
+                                                <TextBlock Text="width_motor_z(转轴安装台宽度)" Margin="2"/>
                                                 <TextBox Text="{Binding AAxis.DisplayParameters[width_motor_z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="L_Adriveaix" Margin="2"/>
+                                                <TextBlock Text="L_Adriveaix(轴长)" Margin="2"/>
                                                 <TextBox Text="{Binding AAxis.DisplayParameters[L_Adriveaix], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="R_Aaix" Margin="2"/>
+                                                <TextBlock Text="R_Aaix(转轴半径)" Margin="2"/>
                                                 <TextBox Text="{Binding AAxis.DisplayParameters[R_Aaix], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="height_horizontal_plate" Margin="2"/>
+                                                <TextBlock Text="height_horizontal_plate(旋转托板厚度)" Margin="2"/>
                                                 <TextBox Text="{Binding AAxis.DisplayParameters[height_horizontal_plate], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="diameter_horizontal_plate" Margin="2"/>
+                                                <TextBlock Text="diameter_horizontal_plate(转轴与旋转托板接触面直径)" Margin="2"/>
                                                 <TextBox Text="{Binding AAxis.DisplayParameters[diameter_horizontal_plate], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
@@ -169,47 +169,47 @@
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="longth_bed_x" Margin="2"/>
+                                                <TextBlock Text="longth_bed_x(床身长度)" Margin="2"/>
                                                 <TextBox Text="{Binding CAxis.DisplayParameters[longth_bed_x], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="width_bed_y" Margin="2"/>
+                                                <TextBlock Text="width_bed_y(床身宽度)" Margin="2"/>
                                                 <TextBox Text="{Binding CAxis.DisplayParameters[width_bed_y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="longth_WM_x" Margin="2"/>
+                                                <TextBlock Text="longth_WM_x(转轴安装台长度)" Margin="2"/>
                                                 <TextBox Text="{Binding CAxis.DisplayParameters[longth_WM_x], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="width_WM_y" Margin="2"/>
+                                                <TextBlock Text="width_WM_y(转轴安装台宽度)" Margin="2"/>
                                                 <TextBox Text="{Binding CAxis.DisplayParameters[width_WM_y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="height_axisplatform" Margin="2"/>
+                                                <TextBlock Text="height_axisplatform(安装台高度)" Margin="2"/>
                                                 <TextBox Text="{Binding CAxis.DisplayParameters[height_axisplatform], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="R_Caix" Margin="2"/>
+                                                <TextBlock Text="R_Caix(转轴半径)" Margin="2"/>
                                                 <TextBox Text="{Binding CAxis.DisplayParameters[R_Caix], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="L_Caix" Margin="2"/>
+                                                <TextBlock Text="L_Caix(转轴长度)" Margin="2"/>
                                                 <TextBox Text="{Binding CAxis.DisplayParameters[L_Caix], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="height_workplatform" Margin="2"/>
+                                                <TextBlock Text="height_workplatform(工件台高度)" Margin="2"/>
                                                 <TextBox Text="{Binding CAxis.DisplayParameters[height_workplatform], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="diameter_workplatform" Margin="2"/>
+                                                <TextBlock Text="diameter_workplatform(工件台直径)" Margin="2"/>
                                                 <TextBox Text="{Binding CAxis.DisplayParameters[diameter_workplatform], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
@@ -291,52 +291,52 @@
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="longth_guiderail_x" Margin="2"/>
+                                                <TextBlock Text="longth_guiderail_x(导轨与床身接触面的长度)" Margin="2"/>
                                                 <TextBox Text="{Binding XAxis.DisplayParameters[longth_guiderail_x], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="width_guiderail_y" Margin="2"/>
+                                                <TextBlock Text="width_guiderail_y(导轨与床身接触面的宽度)" Margin="2"/>
                                                 <TextBox Text="{Binding XAxis.DisplayParameters[width_guiderail_y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="h_guide" Margin="2"/>
+                                                <TextBlock Text="h_guide(导轨高度)" Margin="2"/>
                                                 <TextBox Text="{Binding XAxis.DisplayParameters[h_guide], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="d_guide" Margin="2"/>
+                                                <TextBlock Text="d_guide(两根导轨的安装间隔距离)" Margin="2"/>
                                                 <TextBox Text="{Binding XAxis.DisplayParameters[d_guide], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="slider_height" Margin="2"/>
+                                                <TextBlock Text="slider_height(滑块高度)" Margin="2"/>
                                                 <TextBox Text="{Binding XAxis.DisplayParameters[slider_height], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="slider_longth_x" Margin="2"/>
+                                                <TextBlock Text="slider_longth_x(滑块长度)" Margin="2"/>
                                                 <TextBox Text="{Binding XAxis.DisplayParameters[slider_longth_x], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="slider_longth_y" Margin="2"/>
+                                                <TextBlock Text="slider_longth_y(滑块宽度)" Margin="2"/>
                                                 <TextBox Text="{Binding XAxis.DisplayParameters[slider_longth_y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="d_sliders" Margin="2"/>
+                                                <TextBlock Text="d_sliders(同一根导轨上两个滑块的安装间隔)" Margin="2"/>
                                                 <TextBox Text="{Binding XAxis.DisplayParameters[d_sliders], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="P_X" Margin="2"/>
+                                                <TextBlock Text="P_X(丝杆导程mm)" Margin="2"/>
                                                 <TextBox Text="{Binding XAxis.DisplayParameters[P_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="screw_length" Margin="2"/>
+                                                <TextBlock Text="screw_length(丝杠的长度)" Margin="2"/>
                                                 <TextBox Text="{Binding XAxis.DisplayParameters[screw_length], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
@@ -380,52 +380,52 @@
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="longth_guiderail_y_Carriage" Margin="2"/>
+                                                <TextBlock Text="longth_guiderail_y_Carriage(横向移动托板导轨Y向长度)" Margin="2"/>
                                                 <TextBox Text="{Binding YAxis.DisplayParameters[longth_guiderail_y_Carriage], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="width_guiderail_z_Carriage" Margin="2"/>
+                                                <TextBlock Text="width_guiderail_z_Carriage(横向移动托板导轨Z向宽度)" Margin="2"/>
                                                 <TextBox Text="{Binding YAxis.DisplayParameters[width_guiderail_z_Carriage], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="h_guide_VP" Margin="2"/>
+                                                <TextBlock Text="h_guide_VP(导轨高度)" Margin="2"/>
                                                 <TextBox Text="{Binding YAxis.DisplayParameters[h_guide_VP], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="d_guide_VP" Margin="2"/>
+                                                <TextBlock Text="d_guide_VP(左右导轨间距)" Margin="2"/>
                                                 <TextBox Text="{Binding YAxis.DisplayParameters[d_guide_VP], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="d_sliders_VP" Margin="2"/>
+                                                <TextBlock Text="d_sliders_VP(同导轨滑块间距)" Margin="2"/>
                                                 <TextBox Text="{Binding YAxis.DisplayParameters[d_sliders_VP], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="slider_height_VP" Margin="2"/>
+                                                <TextBlock Text="slider_height_VP(滑块高度(导轨顶面至平台底面))" Margin="2"/>
                                                 <TextBox Text="{Binding YAxis.DisplayParameters[slider_height_VP], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="slider_longth_y_VP" Margin="2"/>
+                                                <TextBlock Text="slider_longth_y_VP(滑块Y向长度)" Margin="2"/>
                                                 <TextBox Text="{Binding YAxis.DisplayParameters[slider_longth_y_VP], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="slider_longth_z_VP" Margin="2"/>
+                                                <TextBlock Text="slider_longth_z_VP(滑块Z向长度)" Margin="2"/>
                                                 <TextBox Text="{Binding YAxis.DisplayParameters[slider_longth_z_VP], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="P_Y" Margin="2"/>
+                                                <TextBlock Text="P_Y(丝杆导程mm)" Margin="2"/>
                                                 <TextBox Text="{Binding YAxis.DisplayParameters[P_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="screw_length_VP" Margin="2"/>
+                                                <TextBlock Text="screw_length_VP(丝杠长度)" Margin="2"/>
                                                 <TextBox Text="{Binding YAxis.DisplayParameters[screw_length_VP], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
@@ -469,52 +469,52 @@
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="longth_guiderail_z_pillar" Margin="2"/>
+                                                <TextBlock Text="longth_guiderail_z_pillar(立柱上导轨z向长度)" Margin="2"/>
                                                 <TextBox Text="{Binding ZAxis.DisplayParameters[longth_guiderail_z_pillar], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="width_guiderail_y_pillar" Margin="2"/>
+                                                <TextBlock Text="width_guiderail_y_pillar(立柱上导轨y向宽度(接触面宽度))" Margin="2"/>
                                                 <TextBox Text="{Binding ZAxis.DisplayParameters[width_guiderail_y_pillar], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="h_guide_pillar" Margin="2"/>
+                                                <TextBlock Text="h_guide_pillar(导轨高度)" Margin="2"/>
                                                 <TextBox Text="{Binding ZAxis.DisplayParameters[h_guide_pillar], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="d_guide_pillar" Margin="2"/>
+                                                <TextBlock Text="d_guide_pillar(左右导轨间距)" Margin="2"/>
                                                 <TextBox Text="{Binding ZAxis.DisplayParameters[d_guide_pillar], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="d_sliders_pillar" Margin="2"/>
+                                                <TextBlock Text="d_sliders_pillar(同导轨滑块间距)" Margin="2"/>
                                                 <TextBox Text="{Binding ZAxis.DisplayParameters[d_sliders_pillar], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="slider_height_pillar" Margin="2"/>
+                                                <TextBlock Text="slider_height_pillar(滑块高度(导轨顶面至平台底面))" Margin="2"/>
                                                 <TextBox Text="{Binding ZAxis.DisplayParameters[slider_height_pillar], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="slider_longth_z_pillar" Margin="2"/>
+                                                <TextBlock Text="slider_longth_z_pillar(滑块X向长度)" Margin="2"/>
                                                 <TextBox Text="{Binding ZAxis.DisplayParameters[slider_longth_z_pillar], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="slider_longth_y_pillar" Margin="2"/>
+                                                <TextBlock Text="slider_longth_y_pillar(滑块Y向长度)" Margin="2"/>
                                                 <TextBox Text="{Binding ZAxis.DisplayParameters[slider_longth_y_pillar], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="P_Z" Margin="2"/>
+                                                <TextBlock Text="P_Z(丝杆导程mm)" Margin="2"/>
                                                 <TextBox Text="{Binding ZAxis.DisplayParameters[P_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>
                                             <StackPanel Margin="5">
-                                                <TextBlock Text="screw_length_pillar" Margin="2"/>
+                                                <TextBlock Text="screw_length_pillar(丝杆长度)" Margin="2"/>
                                                 <TextBox Text="{Binding ZAxis.DisplayParameters[screw_length_pillar], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                                          Margin="2"/>
                                             </StackPanel>

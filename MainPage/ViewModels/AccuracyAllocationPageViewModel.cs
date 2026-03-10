@@ -423,27 +423,27 @@ namespace MainPage.ViewModels
                     errRepeat * errRepeat
                 );
 
-            double totalUm = total * 1000.0;
+            double totalUm = total;
 
             // ========= 输出 =========
             var sb = new StringBuilder();
             sb.AppendLine("=== 正向精度预测（完整参数）===");
             sb.AppendLine($"综合齿距误差：{totalUm.ToString("F2")} μm");
-            sb.AppendLine($"目标齿距误差：{GearParams.TargetPitchError.ToString("F1")} μm");
+            sb.AppendLine($"目标齿距误差：{GearParams.TargetPitchError.ToString("F2")} μm");
             sb.AppendLine();
             sb.AppendLine($"判定结果：{(totalUm <= GearParams.TargetPitchError ? "✅ 满足" : "❌ 不满足")}");
 
             sb.AppendLine();
-            sb.AppendLine("—— 主要误差贡献（μm）——");
-            sb.AppendLine($"X轴：{(errX * 1000).ToString("F2")}");
-            sb.AppendLine($"Y轴：{(errY * 1000).ToString("F2")}");
-            sb.AppendLine($"Z轴：{(errZ * 1000).ToString("F2")}");
-            sb.AppendLine($"A轴：{(errA * 1000).ToString("F2")}");
-            sb.AppendLine($"C轴：{(errC * 1000).ToString("F2")}");
-            sb.AppendLine($"C轴回转精度：{(errCAxis * 1000).ToString("F2")}");
-            sb.AppendLine($"安装误差：{(errInstall * 1000).ToString("F2")}");
-            sb.AppendLine($"主轴跳动：{(errSpindle * 1000).ToString("F2")}");
-            sb.AppendLine($"重复定位：{(errRepeat * 1000).ToString("F2")}");
+            //sb.AppendLine("—— 主要误差贡献（μm）——");
+            //sb.AppendLine($"X轴：{(errX * 1000).ToString("F6")}");
+            //sb.AppendLine($"Y轴：{(errY * 1000).ToString("F6")}");
+            //sb.AppendLine($"Z轴：{(errZ * 1000).ToString("F6")}");
+            //sb.AppendLine($"A轴：{(errA * 1000).ToString("F6")}");
+            //sb.AppendLine($"C轴：{(errC * 1000).ToString("F6")}");
+            //sb.AppendLine($"C轴回转精度：{(errCAxis * 1000).ToString("F6")}");
+            //sb.AppendLine($"安装误差：{(errInstall * 1000).ToString("F6")}");
+            //sb.AppendLine($"主轴跳动：{(errSpindle * 1000).ToString("F6")}");
+            //sb.AppendLine($"重复定位：{(errRepeat * 1000).ToString("F6")}");
 
             return sb.ToString();
         }
