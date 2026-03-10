@@ -21,12 +21,12 @@
         </Grid.RowDefinitions>
 
         <!-- 标题 -->
-        <TextBlock Text="精度分配系统" 
+        <!--<TextBlock Text="精度分配系统" 
                    FontSize="36" 
                    FontWeight="Bold" 
                    Foreground="#2c3e50"
                    HorizontalAlignment="Center" 
-                   Margin="0,0,0,20"/>
+                   Margin="0,0,0,20"/>-->
 
 
         <!-- 主要内容区域 -->

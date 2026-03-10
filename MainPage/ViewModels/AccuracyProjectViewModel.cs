@@ -488,18 +488,18 @@ namespace MainPage.ViewModels
                 };
 
                 // 这里需要实现 BatchSettingDialog
-                // var dialog = new BatchSettingDialog($"批量设置{axis}轴{type[0]}参数", count, type[0].ToString());
-                // if (dialog.ShowDialog() == true)
-                // {
-                //     string prefix = type[0].ToString();
-                //     for (int i = 1; i <= count; i++)
-                //     {
-                //         axisData.SetInputParameter($"{prefix}{i}_{axis}", dialog.GetValue(i - 1));
-                //     }
-                // }
+                var dialog = new BatchSettingDialog($"批量设置{axis}轴{type[0]}参数", count, type[0].ToString());
+                if (dialog.ShowDialog() == true)
+                {
+                    string prefix = type[0].ToString();
+                    for (int i = 1; i <= count; i++)
+                    {
+                        axisData.SetInputParameter($"{prefix}{i}_{axis}", dialog.GetValue(i - 1));
+                    }
+                }
 
-                MessageBox.Show($"批量设置{axis}轴{type}参数功能需要实现BatchSettingDialog", "提示",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                //MessageBox.Show($"批量设置{axis}轴{type}参数功能需要实现BatchSettingDialog", "提示",
+                //    MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
