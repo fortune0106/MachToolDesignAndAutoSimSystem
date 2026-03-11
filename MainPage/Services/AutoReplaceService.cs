@@ -360,7 +360,10 @@ namespace MainPage.Services
                 }
 
                 string jsonContent = File.ReadAllText(PathConfig.ModifySuggestionsModifyJson);
-                var replacements = JsonConvert.DeserializeObject<Dictionary<string, string>>(jsonContent);
+                var wrapper = JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, string>>>(jsonContent);
+                Dictionary<string, string> replacements = null;
+                if (wrapper != null && wrapper.ContainsKey("替换零件"))
+                    replacements = wrapper["替换零件"];
 
                 if (replacements == null || replacements.Count == 0)
                 {

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using AdvancedWpfTreeGrid;
 using VariableEditordll.Models;
@@ -142,6 +143,52 @@ namespace VariableEditordll.Services
         }
 
         /// <summary>
+        /// 判断变量名是否以 i_、j_、k_ 开头
+        /// </summary>
+        private bool IsInterfaceVariable(string variableName)
+        {
+            return variableName.StartsWith("i_") || variableName.StartsWith("j_") || variableName.StartsWith("k_");
+        }
+
+        /// <summary>
+        /// 获取变量所属的总装下一级装配体名称（不含扩展名）
+        /// 从当前 OccurrenceModel 向上追溯，找到 ParentNode 为 TopAssembly 的那一级
+        /// </summary>
+        private string GetFirstLevelAsmName(OccurrenceModel occurrenceModel)
+        {
+            OccurrenceModel current = occurrenceModel;
+            while (current != null && current.ParentNode is OccurrenceModel parent)
+            {
+                if (parent.IsTopAssembly)
+                    return Path.GetFileNameWithoutExtension(current.Name);
+                current = parent;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// 获取一级装配体安全前缀（将 - 替换为 _）；总装层级返回 null
+        /// </summary>
+        private string GetSafePrefix(OccurrenceModel occurrenceModel)
+        {
+            if (occurrenceModel.IsTopAssembly) return null;
+            string name = GetFirstLevelAsmName(occurrenceModel);
+            return name?.Replace("-", "_");
+        }
+
+        /// <summary>
+        /// 计算变量的显示名称：非总装层级的所有变量添加一级装配体名称前缀
+        /// 已有前缀的不重复添加
+        /// </summary>
+        private string ComputeDisplayName(VariableModel model, OccurrenceModel occurrenceModel)
+        {
+            string prefix = GetSafePrefix(occurrenceModel);
+            if (prefix != null && !model.VariableName.StartsWith(prefix + "_"))
+                return prefix + "_" + model.VariableName;
+            return model.VariableName;
+        }
+
+        /// <summary>
         /// 加载关键变量
         /// </summary>
         public void LoadKeyVariables(IEnumerable<VariableModel> variableModels)
@@ -150,16 +197,37 @@ namespace VariableEditordll.Services
             foreach (var model in variableModels)
             {
                 OccurrenceModel occurrenceModel = model.ParentNode.ParentNode as OccurrenceModel;
+                string displayName = ComputeDisplayName(model, occurrenceModel);
+                bool needsRename = displayName != model.VariableName;
+
                 var sameVariableModels = variableModels.Where((v) => v.VariableName == model.VariableName).ToList();
                 if (sameVariableModels.Count == 1
                     || model.VariableType == "物理属性" || model.VariableType == "材料变量" || model.VariableType == "仿真变量"
-                   || model.VariableName == "PhysicalProperties_Density" || model.VariableName == "PhysicalProperties_Accuracy")
+                   || model.VariableName == "PhysicalProperties_Density" || model.VariableName == "PhysicalProperties_Accuracy"
+                   || needsRename)  // 需要加前缀的变量通过前缀保证唯一性，始终赋值
                 {
-                    if (!occurrenceModel.TopOccurrenceModel.AllVariableNames.Contains(model.VariableName))
-                        occurrenceModel.TopOccurrenceModel.AllVariableNames.Add(model.VariableName);
-                    // IsLoading 防止 setter 写入 SE COM 对象
+                    // 如果需要加前缀，直接调用 SE API 重命名
+                    if (needsRename)
+                    {
+                        try
+                        {
+                            if (!occurrenceModel.IsTopAssembly)
+                                occurrenceModel.Occurrence.MakeWritable();
+                            if (model.Variable is SolidEdgeFrameworkSupport.Dimension)
+                                model.Variable.VariableTableName = displayName;
+                            else
+                                model.Variable.Name = displayName;
+                        }
+                        catch
+                        {
+                            continue;
+                        }
+                    }
+                    if (!occurrenceModel.TopOccurrenceModel.AllVariableNames.Contains(displayName))
+                        occurrenceModel.TopOccurrenceModel.AllVariableNames.Add(displayName);
                     model.IsLoading = true;
-                    model.DisplayName = model.VariableName;
+                    model.DisplayName = displayName;
+                    model.VariableName = displayName;
                     model.IsLoading = false;
                     model.VariableDisplayNameValid = true;
                     if (occurrenceModel.TopOccurrenceModel.ExistTable)
@@ -196,6 +264,30 @@ namespace VariableEditordll.Services
                         sameVariableModel.IsLoading = false;
                     }
                 }
+            }
+
+            // 第二遍：变量重命名后从 SE 刷新公式
+            RefreshFormulas(variableModels);
+        }
+
+        /// <summary>
+        /// 变量重命名后，从 SE 重新读取公式以刷新 UI（SE 会自动更新公式中的变量引用）
+        /// </summary>
+        private void RefreshFormulas(IEnumerable<VariableModel> variableModels)
+        {
+            foreach (var model in variableModels)
+            {
+                try
+                {
+                    string seFormula = model.Variable.Formula;
+                    if (model.Formula != seFormula)
+                    {
+                        model.IsLoading = true;
+                        model.Formula = seFormula;
+                        model.IsLoading = false;
+                    }
+                }
+                catch { /* 变量可能已失效，跳过 */ }
             }
         }
         /// <summary>

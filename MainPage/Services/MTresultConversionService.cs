@@ -179,7 +179,9 @@ namespace MainPage.Services
                     string partName = part.PartName?.ToString() ?? "";
                     if (!string.IsNullOrEmpty(partName))
                     {
-                        result.Add(partName);
+                        result.Add(string.IsNullOrEmpty(currentTable)
+                            ? partName
+                            : $"{currentTable}:{partName}");
                         // 添加上级装配
                         AddParentAssemblies(result, parentName);
                     }

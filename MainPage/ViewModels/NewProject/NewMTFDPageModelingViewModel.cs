@@ -29,7 +29,7 @@ namespace MainPage.ViewModels.NewProject
         private ObservableCollection<PartSelectionInfo> _partSelections;
         private FileSystemWatcher _fileWatcher;
         private bool _isEditingSize = false;
-        private string _sizeModifyButtonText = "尺寸修改";
+        private string _sizeModifyButtonText = "手动尺寸修改";
         private Dictionary<string, string> _originalParameters; // 保存编辑前的原始参数
 
         // 优化建议对话框打开委托（由 View 层注入）
@@ -151,7 +151,7 @@ namespace MainPage.ViewModels.NewProject
                 // 如果在编辑模式，先退出编辑模式
                 if (IsEditingSize)
                 {
-                    SizeModifyButtonText = "尺寸修改";
+                    SizeModifyButtonText = "手动尺寸修改";
                     IsEditingSize = false;
                     _originalParameters = null;
                     AddLog("检测到零件替换，已自动退出编辑模式");
@@ -284,7 +284,7 @@ namespace MainPage.ViewModels.NewProject
                     // 转换为发送格式
                     Services.MTresultConversionService.ConvertToSendFormat();
                     
-                    SizeModifyButtonText = "尺寸修改";
+                    SizeModifyButtonText = "手动尺寸修改";
                     IsEditingSize = false;
                     _originalParameters = null; // 清空原始参数
                     AddLog("尺寸修改已保存");
@@ -295,7 +295,7 @@ namespace MainPage.ViewModels.NewProject
                 else
                 {
                     // 没有修改，直接退出编辑模式
-                    SizeModifyButtonText = "尺寸修改";
+                    SizeModifyButtonText = "手动尺寸修改";
                     IsEditingSize = false;
                     _originalParameters = null;
                     AddLog("未检测到参数修改，已退出编辑模式");
@@ -337,7 +337,7 @@ namespace MainPage.ViewModels.NewProject
             }
 
             // 退出编辑模式
-            SizeModifyButtonText = "尺寸修改";
+            SizeModifyButtonText = "手动尺寸修改";
             IsEditingSize = false;
             _originalParameters = null;
             AddLog("取消尺寸修改");
