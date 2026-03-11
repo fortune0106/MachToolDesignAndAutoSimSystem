@@ -513,6 +513,7 @@ namespace MainPage.ViewModels
             return true;
         }
 
+        // 正向预测主方法
         private void ForwardPrediction(object parameter)
         {
             try
