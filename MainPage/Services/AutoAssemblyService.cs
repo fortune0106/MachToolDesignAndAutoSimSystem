@@ -35,8 +35,8 @@ namespace MainPage.Services
         /// </summary>
         public static readonly string[] TagAlignmentPipeline = new[]
         {
-            "LIB_TAG_MATE",    // 第一步：主定位对位
-            // "LIB_TAG_ALIGN",   // 第二步：辅助对位（暂时禁用，测试中）
+            "LIB_TAG_MATE",    // 第一步：主定位对位（平移）
+            "LIB_TAG_ALIGN",   // 第二步：辅助对位（平移）
             // 如需更多标签，在此处继续追加，例如：
             // "LIB_TAG_CUSTOM",
         };
@@ -80,118 +80,91 @@ namespace MainPage.Services
             string[] pipeline = customPipeline ?? TagAlignmentPipeline;
 
             var messages = new System.Collections.Generic.List<string>();
+            double[] matePivotGlobal = null; // MATE 完成后记录全局点，供 ALIGN 旋转修正使用
 
             foreach (string tagName in pipeline)
             {
-                string result = AlignBySingleTag(seApp, newOcc, oldTransform, oldAsmFilePath, newAsmFilePath, tagName);
+                bool isAlignTag = !tagName.Equals("LIB_TAG_MATE", StringComparison.OrdinalIgnoreCase);
+                string result;
+
+                if (isAlignTag && matePivotGlobal != null)
+                    result = AlignByRotationTag(seApp, newOcc, oldTransform, oldAsmFilePath, newAsmFilePath, tagName, matePivotGlobal);
+                else
+                    result = AlignBySingleTag(seApp, newOcc, oldTransform, oldAsmFilePath, newAsmFilePath, tagName,
+                        out double[] _dummy, ref matePivotGlobal);
+
                 if (result == null)
                 {
-                    // 成功，记录成功消息
                     messages.Add(string.Format("[自动对位] ✓ {0}→{1} [{2}] 对位完成", oldName, newName, tagName));
                 }
                 else if (result.StartsWith("[自动对位] 跳过"))
                 {
-                    // 标签不存在，跳过，记录但不视为错误
                     Debug.WriteLine(result);
                 }
                 else
                 {
-                    // 真正的错误（警告/异常），追加标签名后返回
                     return result;
                 }
             }
 
-            // 返回所有成功消息，或表示无可用标签
             if (messages.Count == 0)
                 return string.Format("[自动对位] {0}→{1}：流水线中所有标签均未找到，已跳过对位", oldName, newName);
 
-            return null; // 至少一个标签成功 → 上层记录各条成功日志
+            return null;
         }
 
         /// <summary>
-        /// 替换完成后，将新 Occurrence 的指定标签平面对齐到旧 Occurrence 的对应标签平面全局位置
-        /// （单步，内部使用）。
+        /// 平移对位：将新 Occurrence 的指定标签平面原点移到旧装配对应位置。
+        /// 成功时将全局原点写入 matePivotGlobal（供后续 ALIGN 旋转修正使用）。
         /// </summary>
-        /// <returns>null = 成功；以"[自动对位] 跳过"开头 = 标签缺失可跳过；其他字符串 = 错误/警告</returns>
         private static string AlignBySingleTag(
             SEApp seApp,
             Occurrence newOcc,
             double[] oldTransform,
             string oldAsmFilePath,
             string newAsmFilePath,
-            string tagName)
+            string tagName,
+            out double[] tagGlobalPoint,
+            ref double[] matePivotGlobal)
         {
+            tagGlobalPoint = null;
             string oldName = System.IO.Path.GetFileName(oldAsmFilePath);
             string newName = System.IO.Path.GetFileName(newAsmFilePath);
             try
             {
-                // ── Step 1：读取旧子装配标签平面局部原点 ─────────────────────────
-                double[] pOldLocal = GetTagPlaneOrigin(seApp, oldAsmFilePath, tagName, out string oldPlaneErr);
+                double[] dummy1;
+                double[] pOldLocal = GetTagPlaneData(seApp, oldAsmFilePath, tagName, out dummy1, out string oldPlaneErr);
                 if (pOldLocal == null)
-                {
-                    return string.Format("[自动对位] 跳过 {0}→{1} [{2}]：旧文件中未找到（{3}）",
-                        oldName, newName, tagName, oldPlaneErr ?? "未知原因");
-                }
-                Debug.WriteLine(string.Format("[AutoAssembly] 旧 {0} [{1}] 局部原点: ({2:F6}, {3:F6}, {4:F6})",
-                    oldName, tagName, pOldLocal[0], pOldLocal[1], pOldLocal[2]));
+                    return string.Format("[自动对位] 跳过 {0}→{1} [{2}]：旧文件中未找到（{3}）", oldName, newName, tagName, oldPlaneErr ?? "未知原因");
 
-                // ── Step 2：计算旧标签平面全局原点 ───────────────────────────────
-                Debug.WriteLine(string.Format("[AutoAssembly] 旧变换: T=({0:F6},{1:F6},{2:F6}) A=({3:F6},{4:F6},{5:F6})",
-                    oldTransform[0], oldTransform[1], oldTransform[2],
-                    oldTransform[3], oldTransform[4], oldTransform[5]));
                 double[,] R_old = EulerToMatrix(oldTransform[3], oldTransform[4], oldTransform[5]);
-                double[] pOldGlobal = new double[]
-                {
-                    R_old[0,0]*pOldLocal[0] + R_old[0,1]*pOldLocal[1] + R_old[0,2]*pOldLocal[2] + oldTransform[0],
-                    R_old[1,0]*pOldLocal[0] + R_old[1,1]*pOldLocal[1] + R_old[1,2]*pOldLocal[2] + oldTransform[1],
-                    R_old[2,0]*pOldLocal[0] + R_old[2,1]*pOldLocal[1] + R_old[2,2]*pOldLocal[2] + oldTransform[2]
-                };
-                Debug.WriteLine(string.Format("[AutoAssembly] [{0}] 目标全局坐标: ({1:F6}, {2:F6}, {3:F6})",
-                    tagName, pOldGlobal[0], pOldGlobal[1], pOldGlobal[2]));
+                double[] pOldGlobal = MatMulVec(R_old, pOldLocal);
+                pOldGlobal[0] += oldTransform[0]; pOldGlobal[1] += oldTransform[1]; pOldGlobal[2] += oldTransform[2];
+                tagGlobalPoint = pOldGlobal;
 
-                // ── Step 3：读取新子装配标签平面局部原点 ─────────────────────────
-                double[] pNewLocal = GetTagPlaneOrigin(seApp, newAsmFilePath, tagName, out string newPlaneErr);
+                double[] dummy2;
+                double[] pNewLocal = GetTagPlaneData(seApp, newAsmFilePath, tagName, out dummy2, out string newPlaneErr);
                 if (pNewLocal == null)
-                {
-                    return string.Format("[自动对位] 跳过 {0}→{1} [{2}]：新文件中未找到（{3}）",
-                        oldName, newName, tagName, newPlaneErr ?? "未知原因");
-                }
-                Debug.WriteLine(string.Format("[AutoAssembly] 新 {0} [{1}] 局部原点: ({2:F6}, {3:F6}, {4:F6})",
-                    newName, tagName, pNewLocal[0], pNewLocal[1], pNewLocal[2]));
+                    return string.Format("[自动对位] 跳过 {0}→{1} [{2}]：新文件中未找到（{3}）", oldName, newName, tagName, newPlaneErr ?? "未知原因");
 
-                // ── Step 4：读取新 Occurrence 当前变换 ───────────────────────────
                 double cox = 0, coy = 0, coz = 0, cax = 0, cay = 0, caz = 0;
                 newOcc.GetTransform(out cox, out coy, out coz, out cax, out cay, out caz);
-                Debug.WriteLine(string.Format("[AutoAssembly] 新 Occurrence 当前变换: T=({0:F6},{1:F6},{2:F6}) A=({3:F6},{4:F6},{5:F6})",
-                    cox, coy, coz, cax, cay, caz));
 
-                // ── Step 5：计算修正平移 T_new = p_old_global - R_new * p_b_local ─
                 double[,] R_new = EulerToMatrix(cax, cay, caz);
-                double newOx = pOldGlobal[0] - (R_new[0,0]*pNewLocal[0] + R_new[0,1]*pNewLocal[1] + R_new[0,2]*pNewLocal[2]);
-                double newOy = pOldGlobal[1] - (R_new[1,0]*pNewLocal[0] + R_new[1,1]*pNewLocal[1] + R_new[1,2]*pNewLocal[2]);
-                double newOz = pOldGlobal[2] - (R_new[2,0]*pNewLocal[0] + R_new[2,1]*pNewLocal[1] + R_new[2,2]*pNewLocal[2]);
-                Debug.WriteLine(string.Format("[AutoAssembly] [{0}] 修正后平移: T=({1:F6},{2:F6},{3:F6})", tagName, newOx, newOy, newOz));
+                double[] pNewInGlobal = MatMulVec(R_new, pNewLocal);
+                double newOx = pOldGlobal[0] - pNewInGlobal[0];
+                double newOy = pOldGlobal[1] - pNewInGlobal[1];
+                double newOz = pOldGlobal[2] - pNewInGlobal[2];
 
-                // ── Step 6：写回变换（保持旋转角不变）──────────────────────────
                 newOcc.PutTransform(newOx, newOy, newOz, cax, cay, caz);
                 seApp.DoIdle();
 
-                // 验证写回是否生效
-                double vox = 0, voy = 0, voz = 0, vax = 0, vay = 0, vaz = 0;
-                newOcc.GetTransform(out vox, out voy, out voz, out vax, out vay, out vaz);
-                bool changed = Math.Abs(vox - cox) > 1e-9 || Math.Abs(voy - coy) > 1e-9 || Math.Abs(voz - coz) > 1e-9;
-                if (!changed && (Math.Abs(newOx - cox) > 1e-9 || Math.Abs(newOy - coy) > 1e-9 || Math.Abs(newOz - coz) > 1e-9))
-                {
-                    string warn = string.Format("[自动对位] 警告 {0}→{1} [{2}]：PutTransform 调用成功但位置未发生变化，" +
-                        "可能受装配约束限制。当前T=({3:F6},{4:F6},{5:F6})",
-                        oldName, newName, tagName, vox, voy, voz);
-                    Debug.WriteLine(warn);
-                    return warn;
-                }
+                // 记录 MATE 全局点
+                if (tagName.Equals("LIB_TAG_MATE", StringComparison.OrdinalIgnoreCase))
+                    matePivotGlobal = pOldGlobal;
 
-                Debug.WriteLine(string.Format("[AutoAssembly] ✓ [{0}] 对位成功 {1}→{2}，已到达全局 ({3:F4},{4:F4},{5:F4})",
-                    tagName, oldName, newName, pOldGlobal[0], pOldGlobal[1], pOldGlobal[2]));
-                return null; // 成功
+                Debug.WriteLine(string.Format("[AutoAssembly] ✓ [{0}] 平移对位完成 {1}→{2}", tagName, oldName, newName));
+                return null;
             }
             catch (Exception ex)
             {
@@ -202,9 +175,124 @@ namespace MainPage.Services
         }
 
         /// <summary>
-        /// 向后兼容包装 — 仅执行 LIB_TAG_MATE 对位（等同于旧行为）。
-        /// 新代码请使用 <see cref="AlignByTagPipeline"/>。
+        /// 旋转对位：修正新 Occurrence 的旋转角，使其 ALIGN 平面法向量与旧装配一致，
+        /// 以 MATE 全局点（pivot）为旋转中心，旋转后重新计算平移保持 MATE 点不动。
         /// </summary>
+        private static string AlignByRotationTag(
+            SEApp seApp,
+            Occurrence newOcc,
+            double[] oldTransform,
+            string oldAsmFilePath,
+            string newAsmFilePath,
+            string tagName,
+            double[] pivot)
+        {
+            string oldName = System.IO.Path.GetFileName(oldAsmFilePath);
+            string newName = System.IO.Path.GetFileName(newAsmFilePath);
+            try
+            {
+                // 旧零件 ALIGN 平面局部法向量 → 全局法向量
+                double[] nOldLocal;
+                GetTagPlaneData(seApp, oldAsmFilePath, tagName, out nOldLocal, out string oldErr);
+                if (nOldLocal == null)
+                    return string.Format("[自动对位] 跳过 {0}→{1} [{2}]：旧文件中未找到法向量（{3}）", oldName, newName, tagName, oldErr ?? "");
+
+                double[,] R_old = EulerToMatrix(oldTransform[3], oldTransform[4], oldTransform[5]);
+                double[] nOld = Normalize(MatMulVec(R_old, nOldLocal));
+
+                // 新零件 ALIGN 平面局部法向量 → 当前全局法向量
+                double[] nNewLocal;
+                GetTagPlaneData(seApp, newAsmFilePath, tagName, out nNewLocal, out string newErr);
+                if (nNewLocal == null)
+                    return string.Format("[自动对位] 跳过 {0}→{1} [{2}]：新文件中未找到法向量（{3}）", oldName, newName, tagName, newErr ?? "");
+
+                double cox = 0, coy = 0, coz = 0, cax = 0, cay = 0, caz = 0;
+                newOcc.GetTransform(out cox, out coy, out coz, out cax, out cay, out caz);
+                double[,] R_cur = EulerToMatrix(cax, cay, caz);
+                double[] nNew = Normalize(MatMulVec(R_cur, nNewLocal));
+
+                // 选与 nOld 夹角更小的方向（考虑贴合可能反向）
+                double[] nTarget = Dot(nNew, nOld) >= 0 ? nOld : new[] { -nOld[0], -nOld[1], -nOld[2] };
+
+                // 旋转轴 = nNew × nTarget，旋转角 = arccos(nNew · nTarget)
+                double[] axis = Cross(nNew, nTarget);
+                double sinA = Length(axis);
+                double cosA = Dot(nNew, nTarget);
+                if (sinA < 1e-9) return null; // 已对齐，无需旋转
+
+                axis = new[] { axis[0] / sinA, axis[1] / sinA, axis[2] / sinA };
+                double angle = Math.Atan2(sinA, cosA);
+
+                // Rodrigues 旋转矩阵
+                double[,] dR = RodriguesMatrix(axis, angle);
+
+                // 新旋转矩阵 R_result = dR * R_cur
+                double[,] R_result = MulMat(dR, R_cur);
+
+                // 提取新欧拉角（ZYX: R = Rz*Ry*Rx）
+                double newAy = Math.Asin(-R_result[2, 0]);
+                double newAx = Math.Atan2(R_result[2, 1], R_result[2, 2]);
+                double newAz = Math.Atan2(R_result[1, 0], R_result[0, 0]);
+
+                // 旋转后，重新计算平移使 pivot 在新旧位置保持一致
+                // pivot_global = R_cur * (pivot - T_cur) + T_cur （pivot 在当前 occurrence 中的局部坐标）
+                // 新: pivot_global = R_result * p_pivot_local + T_new  →  T_new = pivot_global - R_result * p_pivot_local
+                double[] pPivotLocal = new double[]
+                {
+                    R_cur[0,0]*(pivot[0]-cox) + R_cur[1,0]*(pivot[1]-coy) + R_cur[2,0]*(pivot[2]-coz),
+                    R_cur[0,1]*(pivot[0]-cox) + R_cur[1,1]*(pivot[1]-coy) + R_cur[2,1]*(pivot[2]-coz),
+                    R_cur[0,2]*(pivot[0]-cox) + R_cur[1,2]*(pivot[1]-coy) + R_cur[2,2]*(pivot[2]-coz),
+                };
+                double[] pPivotInNew = MatMulVec(R_result, pPivotLocal);
+                double newOx = pivot[0] - pPivotInNew[0];
+                double newOy = pivot[1] - pPivotInNew[1];
+                double newOz = pivot[2] - pPivotInNew[2];
+
+                newOcc.PutTransform(newOx, newOy, newOz, newAx, newAy, newAz);
+                seApp.DoIdle();
+
+                Debug.WriteLine(string.Format("[AutoAssembly] ✓ [{0}] 旋转修正完成 angle={1:F4}rad", tagName, angle));
+                return null;
+            }
+            catch (Exception ex)
+            {
+                string err = string.Format("[自动对位] 异常 {0}→{1} [{2}]：{3}", oldName, newName, tagName, ex.Message);
+                Debug.WriteLine(err);
+                return err;
+            }
+        }
+
+        // ─── 数学辅助 ─────────────────────────────────────────────────────────
+        private static double[] MatMulVec(double[,] m, double[] v) =>
+            new[] { m[0,0]*v[0]+m[0,1]*v[1]+m[0,2]*v[2],
+                    m[1,0]*v[0]+m[1,1]*v[1]+m[1,2]*v[2],
+                    m[2,0]*v[0]+m[2,1]*v[1]+m[2,2]*v[2] };
+
+        private static double[,] MulMat(double[,] a, double[,] b) => new double[,]
+        {
+            { a[0,0]*b[0,0]+a[0,1]*b[1,0]+a[0,2]*b[2,0], a[0,0]*b[0,1]+a[0,1]*b[1,1]+a[0,2]*b[2,1], a[0,0]*b[0,2]+a[0,1]*b[1,2]+a[0,2]*b[2,2] },
+            { a[1,0]*b[0,0]+a[1,1]*b[1,0]+a[1,2]*b[2,0], a[1,0]*b[0,1]+a[1,1]*b[1,1]+a[1,2]*b[2,1], a[1,0]*b[0,2]+a[1,1]*b[1,2]+a[1,2]*b[2,2] },
+            { a[2,0]*b[0,0]+a[2,1]*b[1,0]+a[2,2]*b[2,0], a[2,0]*b[0,1]+a[2,1]*b[1,1]+a[2,2]*b[2,1], a[2,0]*b[0,2]+a[2,1]*b[1,2]+a[2,2]*b[2,2] },
+        };
+
+        private static double[] Normalize(double[] v) { double l = Length(v); return l < 1e-12 ? v : new[] { v[0]/l, v[1]/l, v[2]/l }; }
+        private static double Length(double[] v) => Math.Sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]);
+        private static double Dot(double[] a, double[] b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+        private static double[] Cross(double[] a, double[] b) => new[] { a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0] };
+
+        private static double[,] RodriguesMatrix(double[] k, double angle)
+        {
+            double c = Math.Cos(angle), s = Math.Sin(angle), t = 1 - c;
+            double kx = k[0], ky = k[1], kz = k[2];
+            return new double[,]
+            {
+                { t*kx*kx+c,    t*kx*ky-s*kz, t*kx*kz+s*ky },
+                { t*kx*ky+s*kz, t*ky*ky+c,    t*ky*kz-s*kx },
+                { t*kx*kz-s*ky, t*ky*kz+s*kx, t*kz*kz+c    },
+            };
+        }
+
+
         [Obsolete("请使用 AlignByTagPipeline 以支持多标签流水线")]
         public static string AlignByLibTagMate(
             SEApp seApp,
@@ -218,14 +306,17 @@ namespace MainPage.Services
         }
 
         /// <summary>
-        /// 在指定子装配文件中查找指定名称的参考平面的局部原点坐标（通用）
+        /// 在指定子装配文件中查找指定名称的参考平面的局部原点和法向量（通用）
+        /// normal 可为 null（调用方不需要法向量时传 null 接收即可）
         /// </summary>
-        private static double[] GetTagPlaneOrigin(SEApp seApp, string asmFilePath, string tagName, out string errorMsg)
+        private static double[] GetTagPlaneData(SEApp seApp, string asmFilePath, string tagName,
+            out double[] normal, out string errorMsg)
         {
             errorMsg = null;
+            normal = null;
             AssemblyDocument doc = null;
             bool openedHere = false;
-            Debug.WriteLine(string.Format("[AutoAssembly] GetTagPlaneOrigin 文件={0}, tag={1}",
+            Debug.WriteLine(string.Format("[AutoAssembly] GetTagPlaneData 文件={0}, tag={1}",
                 System.IO.Path.GetFileName(asmFilePath), tagName));
             try
             {
@@ -275,29 +366,32 @@ namespace MainPage.Services
                         {
                             // GetRootPoint 参数为 [In][Out]，COM 期望传入已分配数组（不能传 null）
                             Array rootPt = new double[3];
-                            try
-                            {
-                                plane.GetRootPoint(ref rootPt);
-                            }
+                            try { plane.GetRootPoint(ref rootPt); }
                             catch (Exception grEx)
                             {
                                 errorMsg = string.Format("找到平面 {0} 但 GetRootPoint 调用失败: {1}", tagName, grEx.Message);
                                 return null;
                             }
-                            if (rootPt != null && rootPt.Length >= 3)
-                            {
-                                double px = (double)rootPt.GetValue(0);
-                                double py = (double)rootPt.GetValue(1);
-                                double pz = (double)rootPt.GetValue(2);
-                                Debug.WriteLine(string.Format("[AutoAssembly] 在 {0} 中找到 {1}，原点: ({2:F6}, {3:F6}, {4:F6})",
-                                    System.IO.Path.GetFileName(asmFilePath), tagName, px, py, pz));
-                                return new[] { px, py, pz };
-                            }
-                            else
+                            if (rootPt == null || rootPt.Length < 3)
                             {
                                 errorMsg = string.Format("找到平面 {0} 但 GetRootPoint 返回空数组", tagName);
                                 return null;
                             }
+                            double px = (double)rootPt.GetValue(0);
+                            double py = (double)rootPt.GetValue(1);
+                            double pz = (double)rootPt.GetValue(2);
+                            // 同时读取法向量（局部坐标系）
+                            Array normArr = new double[3];
+                            try
+                            {
+                                plane.GetNormal(ref normArr);
+                                if (normArr != null && normArr.Length >= 3)
+                                    normal = new[] { (double)normArr.GetValue(0), (double)normArr.GetValue(1), (double)normArr.GetValue(2) };
+                            }
+                            catch { /* 法向量读取失败不影响平移模式 */ }
+                            Debug.WriteLine(string.Format("[AutoAssembly] 在 {0} 中找到 {1}，原点: ({2:F6}, {3:F6}, {4:F6})",
+                                System.IO.Path.GetFileName(asmFilePath), tagName, px, py, pz));
+                            return new[] { px, py, pz };
                         }
                     }
                     catch (Exception iex)
