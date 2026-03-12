@@ -665,14 +665,14 @@ namespace MainPage.ViewModels
 
                     double[] nominalTolerances = new double[]
                     {
-                        0.05, 0.02, 0.016, 0.015, 0.008, 0.003, 0.016, 0.015, 0.008, 0.003, 0.008,
-                        0.016, 0.01, 0.016, 0.01, 0.016, 0.01, 0.016, 0.01, 0.044, 0.015, 0.01,
-                        0.08, 0.03, 0.02, 0.015, 0.02, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.02,
-                        0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.016, 0.008,
-                        0.07, 0.03, 0.02, 0.015, 0.02, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.02,
-                        0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.016, 0.008,
-                        0.06, 0.03, 0.02, 0.03, 0.03, 0.02, 0.02,
-                        0.05, 0.03, 0.01, 0.03, 0.02, 0.03, 0.03, 0.015, 0.02
+                0.05, 0.02, 0.016, 0.015, 0.008, 0.003, 0.016, 0.015, 0.008, 0.003, 0.008,
+                0.016, 0.01, 0.016, 0.01, 0.016, 0.01, 0.016, 0.01, 0.044, 0.015, 0.01,
+                0.08, 0.03, 0.02, 0.015, 0.02, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.02,
+                0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.016, 0.008,
+                0.07, 0.03, 0.02, 0.015, 0.02, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.02,
+                0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.016, 0.008,
+                0.06, 0.03, 0.02, 0.03, 0.03, 0.02, 0.02,
+                0.05, 0.03, 0.01, 0.03, 0.02, 0.03, 0.03, 0.015, 0.02
                     };
 
                     double toleranceVariation = 0.15;
@@ -688,11 +688,11 @@ namespace MainPage.ViewModels
                     // 位置约束范围 [X,Y,Z,A,C]
                     double[,] positionBounds = new double[,]
                     {
-                        { 0, 1100 * 0.8 },   // X范围
-                        { 0, 400 * 0.8 },     // Y范围
-                        { 0, 1300 * 0.8 },    // Z范围
-                        { -Math.PI / 4, Math.PI / 4 }, // A范围
-                        { 0, 2 * Math.PI }     // C范围
+                { 0, 1100 * 0.8 },   // X范围
+                { 0, 400 * 0.8 },     // Y范围
+                { 0, 1300 * 0.8 },    // Z范围
+                { -Math.PI / 4, Math.PI / 4 }, // A范围
+                { 0, 2 * Math.PI }     // C范围
                     };
 
                     Application.Current.Dispatcher.Invoke(() =>
@@ -815,72 +815,66 @@ namespace MainPage.ViewModels
                     var (solutionIdx, eval, precisionCost, allocation) =
                         evaluator.GetBestSolutionForWeight(selectedWeightIndex);
 
-                    // 9. 构建显示信息（包含权重值和各轴公差）
+                    // 9. 构建显示信息（表格格式）
                     var sb = new StringBuilder();
 
-                    // 基础信息
-                    sb.AppendLine($"===== 权重组合 {selectedWeightIndex} 的最优方案 =====\n");
-                    sb.AppendLine($"最优方案索引: {solutionIdx + 1}");
-                    sb.AppendLine($"评价值: {eval.ToString("F4")}\n");
+                    // 基础信息（紧凑表格）
+                    sb.AppendLine("===== 最优方案详情 =====\n");
+                    sb.AppendLine($"{"项目"} {"值"}");
+                    sb.AppendLine(new string('-', 35));
+                    sb.AppendLine($"{"最优方案索引"} {solutionIdx + 1}");
+                    sb.AppendLine($"{"综合评价值"} {eval.ToString("F4")}");
+                    sb.AppendLine(new string('-', 35));
+                    //sb.AppendLine();
 
-                    // 显示当前权重组合的权重值（新增列1）
-                    sb.AppendLine($"【当前权重组合的权重值】");
-                    sb.AppendLine($"位置精度权重: {selectedWeights[0].ToString("F4")}");
-                    sb.AppendLine($"角度精度权重: {selectedWeights[1].ToString("F4")}");
-                    sb.AppendLine($"成本权重: {selectedWeights[2].ToString("F4")}\n");
+                    // 权重值表格
+                    sb.AppendLine("【权重组合】");
+                    sb.AppendLine($"{"权重类型"} {"数值"}");
+                    sb.AppendLine(new string('-', 30));
+                    sb.AppendLine($"{"位置精度权重"} {selectedWeights[0].ToString("F4")}");
+                    sb.AppendLine($"{"角度精度权重"} {selectedWeights[1].ToString("F4")}");
+                    sb.AppendLine($"{"成本权重"} {selectedWeights[2].ToString("F4")}");
+                    sb.AppendLine(new string('-', 30));
+                    //sb.AppendLine();
 
-                    // 精度成本值
-                    sb.AppendLine($"【方案的目标函数值】");
-                    sb.AppendLine($"位置精度: {precisionCost[0].ToString("F6")}");
-                    sb.AppendLine($"角度精度: {precisionCost[1].ToString("F6")}");
-                    sb.AppendLine($"成本: {precisionCost[2].ToString("F6")}\n");
+                    // 目标函数值表格
+                    sb.AppendLine("【目标函数值】");
+                    sb.AppendLine($"{"指标"} {"数值"}");
+                    sb.AppendLine(new string('-', 30));
+                    sb.AppendLine($"{"位置精度"} {precisionCost[0].ToString("F6")}");
+                    sb.AppendLine($"{"角度精度"} {precisionCost[1].ToString("F6")}");
+                    sb.AppendLine($"{"成本"} {precisionCost[2].ToString("F6")}");
+                    sb.AppendLine(new string('-', 30));
+                    //sb.AppendLine();
 
-                    // 新增列2：各轴公差参数
-                    sb.AppendLine($"【各轴公差参数 (共82个)】");
+                    // 各轴公差参数（紧凑表格，每行6列）
+                    sb.AppendLine("【各轴公差参数 (共82个)】");
+                    sb.AppendLine(new string('=', 80));
 
                     // X轴公差 (索引 0-21)
-                    sb.AppendLine($"\nX轴公差 (22个):");
-                    for (int i = 0; i < 22; i++)
-                    {
-                        sb.Append($"t{i + 1}_X={allocation[i].ToString("F6")} ");
-                        if ((i + 1) % 5 == 0) sb.AppendLine();
-                    }
+                    sb.AppendLine("\nX轴公差 (22个):");
+                    AppendToleranceTable(sb, allocation, 0, 22, "X", 6);
 
                     // Y轴公差 (索引 22-43)
-                    sb.AppendLine($"\nY轴公差 (22个):");
-                    for (int i = 22; i < 44; i++)
-                    {
-                        sb.Append($"t{i - 21}_Y={allocation[i].ToString("F6")} ");
-                        if ((i - 21) % 5 == 0) sb.AppendLine();
-                    }
+                    sb.AppendLine("\nY轴公差 (22个):");
+                    AppendToleranceTable(sb, allocation, 22, 22, "Y", 6);
 
                     // Z轴公差 (索引 44-65)
-                    sb.AppendLine($"\nZ轴公差 (22个):");
-                    for (int i = 44; i < 66; i++)
-                    {
-                        sb.Append($"t{i - 43}_Z={allocation[i].ToString("F6")} ");
-                        if ((i - 43) % 5 == 0) sb.AppendLine();
-                    }
+                    sb.AppendLine("\nZ轴公差 (22个):");
+                    AppendToleranceTable(sb, allocation, 44, 22, "Z", 6);
 
                     // A轴公差 (索引 66-72)
-                    sb.AppendLine($"\nA轴公差 (7个):");
-                    for (int i = 66; i < 73; i++)
-                    {
-                        sb.Append($"t{i - 65}_A={allocation[i].ToString("F6")} ");
-                        if ((i - 65) % 5 == 0) sb.AppendLine();
-                    }
+                    sb.AppendLine("\nA轴公差 (7个):");
+                    AppendToleranceTable(sb, allocation, 66, 7, "A", 6);
 
                     // C轴公差 (索引 73-81)
-                    sb.AppendLine($"\nC轴公差 (9个):");
-                    for (int i = 73; i < 82; i++)
-                    {
-                        sb.Append($"t{i - 72}_C={allocation[i].ToString("F6")} ");
-                        if ((i - 72) % 5 == 0) sb.AppendLine();
-                    }
+                    sb.AppendLine("\nC轴公差 (9个):");
+                    AppendToleranceTable(sb, allocation, 73, 9, "C", 6);
 
-                    // 10. Pareto前沿数据（包含权重组合信息）
+                    // Pareto前沿数据（结构化表格）
                     sb.AppendLine($"\n\n===== Pareto前沿数据 (前10个方案) =====");
-                    sb.AppendLine("方案\t位置精度\t角度精度\t成本\t\t位置权重%\t角度权重%\t成本权重%");
+                    sb.AppendLine($"{"方案"} {"位置精度"} {"角度精度"} {"成本"} {"位置权重"} {"角度权重"} {"成本权重"}");
+                    sb.AppendLine(new string('-', 72));
 
                     int nPareto = optimizer.ParetoFront.GetLength(0);
                     double[,] comprehensiveEval = evaluator.GetComprehensiveEvaluation();
@@ -890,9 +884,9 @@ namespace MainPage.ViewModels
                         double pos = optimizer.ParetoFront[i, 0];
                         double ang = optimizer.ParetoFront[i, 1];
                         double cost = optimizer.ParetoFront[i, 2];
-                        double evalValue = comprehensiveEval[i, selectedWeightIndex];
 
-                        sb.AppendLine($"{i + 1}\t{pos.ToString("F6")}\t{ang.ToString("F6")}\t{cost.ToString("F6")}\t{selectedWeights[0].ToString("F4")}\t\t{selectedWeights[1].ToString("F4")}\t\t{selectedWeights[2].ToString("F4")}");
+                        sb.AppendLine($"{i + 1} {pos.ToString("F6")} {ang.ToString("F6")} {cost.ToString("F6")} " +
+                                      $"{selectedWeights[0].ToString("F4")} {selectedWeights[1].ToString("F4")} {selectedWeights[2].ToString("F4")}");
                     }
 
                     sb.AppendLine($"\n优化与评价完成。");
@@ -930,6 +924,26 @@ namespace MainPage.ViewModels
             for (int j = 0; j < cols; j++)
                 result[j] = matrix[row, j];
             return result;
+        }
+
+        // 辅助方法：生成紧凑的公差表格
+        private void AppendToleranceTable(StringBuilder sb, double[] allocation, int startIndex, int count, string axis, int colsPerLine)
+        {
+            int index = 0;
+            while (index < count)
+            {
+                int remaining = count - index;
+                int currentCols = Math.Min(colsPerLine, remaining);
+
+                for (int i = 0; i < currentCols; i++)
+                {
+                    int allocIndex = startIndex + index + i;
+                    int displayIndex = index + i + 1;
+                    sb.Append($"t{displayIndex}_{axis}={allocation[allocIndex].ToString("F6")}\t");
+                }
+                //sb.AppendLine();
+                index += currentCols;
+            }
         }
 
         // 异步执行逆向分配
