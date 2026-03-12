@@ -114,6 +114,7 @@
     <Compile Include="Models\Y_AxisSimulation.cs" />
     <Compile Include="Models\Z_AxisSimulation.cs" />
     <Compile Include="Models\Z_AxisErrorModel.cs" />
+    <Compile Include="Services\AutoAssemblyService.cs" />
     <Compile Include="Services\SizeModificationService.cs" />
     <Compile Include="ViewModels\AccuracyProjectViewModel.cs" />
     <Compile Include="ViewModels\BatchSettingDialog.cs" />

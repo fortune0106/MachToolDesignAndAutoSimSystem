@@ -480,11 +480,52 @@ namespace MainPage.Services
                     {
                         try
                         {
+                            // 替换前：如果是 .asm，记录旧 Occurrence 的变换矩阵，用于替换后自动对位
+                            string partExt = IOPath.GetExtension(newPartName).ToLower();
+                            double[] oldTransform = null;
+                            string oldOccFilePath = null;
+                            if (partExt == ".asm")
+                            {
+                                oldTransform = AutoAssemblyService.CaptureTransform(foundOcc);
+                                try { oldOccFilePath = foundOcc.OccurrenceFileName; } catch { }
+                                Debug.WriteLine($"[AutoAssembly] 替换前记录变换矩阵: {oldPartName}");
+                            }
+
                             // 替换（ReplaceAll=true表示替换所有相同的实例）
                             foundOcc.Replace(targetPartPath, true, Type.Missing);
                             seApp.DoIdle();
                             replaceCount++;
                             Debug.WriteLine($"成功替换: {oldPartName} → {newPartName}");
+
+                            // 替换后：对 .asm 执行 LIB_TAG_MATE 自动对位
+                            if (partExt == ".asm" && oldTransform != null)
+                            {
+                                // 替换后需要重新查找新的 Occurrence（已替换为 newPartName）
+                                Occurrence newOcc = FindOccurrenceByName(asmDoc.Occurrences, newPartName);
+                                if (newOcc != null)
+                                {
+                                    string srcFilePath = oldOccFilePath ?? IOPath.Combine(standardAssemblyPath, oldPartName);
+                                    string alignErr = AutoAssemblyService.AlignByTagPipeline(
+                                        seApp, newOcc,
+                                        oldTransform,
+                                        srcFilePath,
+                                        targetPartPath);
+                                    if (alignErr != null)
+                                        skippedItems.Add(alignErr);
+                                    else
+                                        skippedItems.Add($"[自动对位] ✓ {oldPartName}→{newPartName} 标签流水线对位完成");
+                                }
+                                else
+                                {
+                                    string alignWarn = $"[自动对位] 替换后未找到新 Occurrence: {newPartName}，跳过对位";
+                                    Debug.WriteLine(alignWarn);
+                                    skippedItems.Add(alignWarn);
+                                }
+                            }
+                            else if (partExt == ".asm" && oldTransform == null)
+                            {
+                                skippedItems.Add($"[自动对位] {oldPartName} 替换前未能记录变换矩阵（CaptureTransform 失败），跳过对位");
+                            }
                         }
                         catch (Exception replaceEx)
                         {
@@ -501,25 +542,18 @@ namespace MainPage.Services
                     }
                 }
 
-                // 如果有跳过的项目，弹窗提醒
-                if (skippedItems.Count > 0)
-                {
-                    string skippedMsg = string.Join("\n", skippedItems);
-                    MessageBox.Show($"以下替换项被跳过:\n\n{skippedMsg}", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
-                }
-
-                // 保存装配体
+                // 保存装配体（先保存，再弹窗，避免弹窗阻塞导致模型不显示）
                 if (replaceCount > 0)
                 {
                     asmDoc.Save();
                     Debug.WriteLine($"替换成功！共替换了 {replaceCount} 个零件");
-                    return replaceCount;
                 }
                 else
                 {
                     Debug.WriteLine("未找到需要替换的零件，请检查ModifySuggestions_modify.json文件");
-                    return 0;
                 }
+
+                return replaceCount;
             }
             catch (Exception ex)
             {
