@@ -38,7 +38,8 @@ namespace MainPage.Services
         /// <summary>
         /// 处理 ASM 替换
         /// </summary>
-        public static void HandleAsmReplacement(string newAsmName, string oldAsmName, string asmPath = null)
+        /// <returns>数据库来源表名，失败返回 null</returns>
+        public static string HandleAsmReplacement(string newAsmName, string oldAsmName, string asmPath = null)
         {
             Debug.WriteLine($"[AutoasmReplaceService] 新ASM: {newAsmName}, 旧ASM: {oldAsmName}");
             
@@ -51,7 +52,7 @@ namespace MainPage.Services
                 if (!File.Exists(PathConfig.MTResultJson))
                 {
                     MessageBox.Show($"MTresult.json 不存在: {PathConfig.MTResultJson}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
+                    return null;
                 }
 
                 string jsonContent = File.ReadAllText(PathConfig.MTResultJson);
@@ -60,7 +61,7 @@ namespace MainPage.Services
                 if (mtResult?.Parts == null)
                 {
                     MessageBox.Show("MTresult.json 格式错误或 Parts 为空", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
+                    return null;
                 }
 
                 // 2. 转换为 PartSelectionInfo 列表
@@ -88,7 +89,7 @@ namespace MainPage.Services
                 if (oldAsm == null)
                 {
                     MessageBox.Show($"MTresult.json 中未找到旧 ASM: {oldAsmName}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
+                    return null;
                 }
 
                 int oldAsmId = oldAsm.Id;
@@ -97,17 +98,30 @@ namespace MainPage.Services
 
                 Debug.WriteLine($"[AutoasmReplaceService] 找到旧 ASM: Id={oldAsmId}, ParentId={oldAsmParentId}");
 
+                // 读取当前机床表名（用于标注 RemovedParts 来源）
+                string currentTable = null;
+                try
+                {
+                    var chooseJson = File.ReadAllText(PathConfig.ChooseResultJson);
+                    var choose = JsonConvert.DeserializeObject<Dictionary<string, string>>(chooseJson);
+                    if (choose != null && choose.ContainsKey("AssemblyType") && choose.ContainsKey("Specification"))
+                        currentTable = $"{choose["AssemblyType"]}_{choose["Specification"]}";
+                }
+                catch { }
+
                 // 4. 递归删除旧 ASM + 所有子零件，并保存被删除的子零件名称
                 var idsToRemove = GetAllDescendantIds(parts, oldAsmId);
                 idsToRemove.Add(oldAsmId);
                 
-                // 保存被删除的子零件名称（不含顶层 ASM）
+                // 保存被删除的子零件名称（不含顶层 ASM），带来源表名前缀
                 foreach (var id in idsToRemove)
                 {
                     var part = parts.FirstOrDefault(p => p.Id == id);
                     if (part != null && id != oldAsmId)
                     {
-                        LastRemovedChildParts.Add(part.PartName);
+                        LastRemovedChildParts.Add(string.IsNullOrEmpty(currentTable)
+                            ? part.PartName
+                            : $"{currentTable}:{part.PartName}");
                     }
                 }
                 
@@ -117,14 +131,16 @@ namespace MainPage.Services
                 Debug.WriteLine($"[AutoasmReplaceService] 已删除 {removedCount} 条记录（旧ASM + 子零件），子零件: {string.Join(", ", LastRemovedChildParts)}");
 
                 // 5. 从数据库查询新 ASM + 子零件
-                var newAsmParts = QueryAsmWithChildrenFromDatabase(newAsmName);
+                var queryResult = QueryAsmWithChildrenFromDatabase(newAsmName);
+                var newAsmParts = queryResult.Parts;
+                string sourceTable = queryResult.SourceTable;
                 if (newAsmParts == null || newAsmParts.Count == 0)
                 {
                     MessageBox.Show($"数据库中未找到新 ASM: {newAsmName}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
+                    return null;
                 }
 
-                Debug.WriteLine($"[AutoasmReplaceService] 从数据库查询到 {newAsmParts.Count} 条记录");
+                Debug.WriteLine($"[AutoasmReplaceService] 从数据库查询到 {newAsmParts.Count} 条记录，来源表: {sourceTable}");
 
                 // 6. ID 重映射
                 int maxId = parts.Count > 0 ? parts.Max(p => p.Id) : 0;
@@ -165,10 +181,12 @@ namespace MainPage.Services
                         }
                     }
 
-                    // 保存新增的子零件名称（不含顶层 ASM）
+                    // 保存新增的子零件名称（不含顶层 ASM），带来源表名前缀
                     if (!isFirstPart)
                     {
-                        LastAddedChildParts.Add(newPart.PartName);
+                        LastAddedChildParts.Add(string.IsNullOrEmpty(sourceTable)
+                            ? newPart.PartName
+                            : $"{sourceTable}:{newPart.PartName}");
                     }
 
                     parts.Add(new PartSelectionInfo
@@ -181,7 +199,8 @@ namespace MainPage.Services
                         VariablesJson_modify = newPart.VariablesJson,
                         ParentName = "",
                         Replace = true,
-                        OldPartName = isFirstPart ? oldAsmName : ""
+                        OldPartName = isFirstPart ? oldAsmName : "",
+                        SourceTable = sourceTable
                     });
                     
                     isFirstPart = false;
@@ -208,11 +227,13 @@ namespace MainPage.Services
                 File.WriteAllText(PathConfig.MTResultJson, updatedJson);
 
                 Debug.WriteLine($"ASM 替换完成: {oldAsmName} → {newAsmName}, 删除 {removedCount} 条, 添加 {newAsmParts.Count} 条");
+                return sourceTable;
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"ASM 替换失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 Debug.WriteLine($"[AutoasmReplaceService] 异常: {ex.Message}\n{ex.StackTrace}");
+                return null;
             }
         }
 
@@ -271,7 +292,7 @@ namespace MainPage.Services
         /// <summary>
         /// 从数据库查询 ASM + 所有子零件
         /// </summary>
-        private static List<PartSelectionInfo> QueryAsmWithChildrenFromDatabase(string asmName)
+        private static (List<PartSelectionInfo> Parts, string SourceTable) QueryAsmWithChildrenFromDatabase(string asmName)
         {
             var result = new List<PartSelectionInfo>();
 
@@ -321,10 +342,12 @@ namespace MainPage.Services
                         }
                     }
 
-                    if (asmId == -1) return result;
+                    if (asmId == -1) return (result, null);
 
                     // 3. 递归查询子零件
                     QueryChildrenRecursive(conn, asmId, result, foundTable);
+
+                    return (result, foundTable);
                 }
             }
             catch (Exception ex)
@@ -332,7 +355,7 @@ namespace MainPage.Services
                 Debug.WriteLine($"[AutoasmReplaceService] 查询数据库失败: {ex.Message}");
             }
 
-            return result;
+            return (result, null);
         }
 
         /// <summary>

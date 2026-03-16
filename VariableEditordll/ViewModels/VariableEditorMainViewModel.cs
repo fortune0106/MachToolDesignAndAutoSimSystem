@@ -411,7 +411,7 @@ namespace VariableEditordll.ViewModels
         }
 
         /// <summary>
-        /// 将所有有公式的变量更新到数据库 equation 列
+        /// 从 SolidEdge 读取最新公式，更新界面，再写入数据库 equation 列
         /// </summary>
         private void UpdateEquations()
         {
@@ -422,28 +422,32 @@ namespace VariableEditordll.ViewModels
                     MessageBox.Show("请先加载总装模型", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
+
+                // 1. 从 SE 重新读取公式并更新 UI
+                int refreshCount = RefreshFormulasFromSE(RootModel[0] as OccurrenceModel);
+
+                // 2. 写入数据库
                 if (string.IsNullOrEmpty(assemblyType) || string.IsNullOrEmpty(assemblySpecification))
                 {
-                    MessageBox.Show("请先保存到数据库（需要机床类型和规格）", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show($"已从3D设计平台刷新 {refreshCount} 个变量的公式。\n未设置机床类型和规格，未写入数据库。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
 
                 string connectResult;
                 if (!_database.SqlConnectCheck(DbConfig.ConnectionString, out connectResult))
                 {
-                    MessageBox.Show($"数据库连接失败：{connectResult}", "提示", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show($"已刷新 {refreshCount} 个变量的公式，但数据库连接失败：{connectResult}", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
                 string tableName = $"{assemblyType}_{assemblySpecification}";
-                // 按部件路径收集公式：path → "变量名=公式; ..."
                 var equations = new Dictionary<string, string>();
                 CollectEquations(RootModel[0] as OccurrenceModel, tableName, equations);
 
                 string resultInfo;
                 int result = _database.UpdateEquations(tableName, equations, out resultInfo);
                 if (result == 0)
-                    MessageBox.Show($"公式更新成功，共更新 {equations.Count} 个部件", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show($"已从3D设计平台刷新 {refreshCount} 个变量的公式，并更新 {equations.Count} 个部件到数据库", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                 else
                     MessageBox.Show(resultInfo, "提示", MessageBoxButton.OK, MessageBoxImage.Error);
             }
@@ -451,6 +455,44 @@ namespace VariableEditordll.ViewModels
             {
                 MessageBox.Show($"公式更新错误：{ex.Message}", "提示", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        /// <summary>
+        /// 递归遍历装配体树，从 SE COM 对象重新读取每个变量的公式并更新 UI
+        /// </summary>
+        private int RefreshFormulasFromSE(OccurrenceModel occ)
+        {
+            if (occ == null) return 0;
+            int count = 0;
+            foreach (var child in occ.ChildNodes)
+            {
+                if (child is VariableTypeModel vtm)
+                {
+                    foreach (var node in vtm.ChildNodes)
+                    {
+                        if (node is VariableModel vm)
+                        {
+                            try
+                            {
+                                string seFormula = vm.Variable.Formula;
+                                if (vm.Formula != seFormula)
+                                {
+                                    vm.IsLoading = true;
+                                    vm.Formula = seFormula;
+                                    vm.IsLoading = false;
+                                    count++;
+                                }
+                            }
+                            catch { /* 变量可能已失效，跳过 */ }
+                        }
+                    }
+                }
+                else if (child is OccurrenceModel subOcc)
+                {
+                    count += RefreshFormulasFromSE(subOcc);
+                }
+            }
+            return count;
         }
 
         /// <summary>
