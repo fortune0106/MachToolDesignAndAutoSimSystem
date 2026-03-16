@@ -1,4 +1,5 @@
-﻿using MainPage.Services;
+﻿using MainPage.Models;
+using MainPage.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,6 +23,7 @@ namespace MainPage.Services
         private double toleranceVariation;      // 公差变化范围 (±15%)
         private double kValue;                  // 制造随机性常数
         private int archiveMaxSize;              // Pareto存档最大容量
+        private WeightParameters _weights;
 
         // 齿面参数
         private double uVal;
@@ -44,12 +46,19 @@ namespace MainPage.Services
             int nWolves = 100,
             int nIterations = 800,
             int archiveMaxSize = 100,
-            double toleranceVariation = 0.15)
+            double toleranceVariation = 0.15,
+            WeightParameters weights = null)
         {
             this.nWolves = nWolves;
             this.nIterations = nIterations;
             this.archiveMaxSize = archiveMaxSize;
             this.toleranceVariation = toleranceVariation;
+            _weights = weights ?? new WeightParameters
+            {
+                PositionWeight = 0.33,
+                AngleWeight = 0.33,
+                CostWeight = 0.34
+            };
         }
 
         /// <summary>
