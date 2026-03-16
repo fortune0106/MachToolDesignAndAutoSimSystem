@@ -36,7 +36,8 @@ namespace MainPage.Services
         public static readonly string[] TagAlignmentPipeline = new[]
         {
             "LIB_TAG_MATE",    // 第一步：主定位对位（平移）
-            "LIB_TAG_ALIGN",   // 第二步：辅助对位（平移）
+            "LIB_TAG_ALIGN",   // 第二步：法向量旋转 + 沿法向量平移贴合
+            "LIB_TAG_REGISTER",// 第三步：沿法向量平移贴合（不改旋转）
             // 如需更多标签，在此处继续追加，例如：
             // "LIB_TAG_CUSTOM",
         };
@@ -84,11 +85,14 @@ namespace MainPage.Services
 
             foreach (string tagName in pipeline)
             {
-                bool isAlignTag = !tagName.Equals("LIB_TAG_MATE", StringComparison.OrdinalIgnoreCase);
+                bool isAlignTag = tagName.Equals("LIB_TAG_ALIGN", StringComparison.OrdinalIgnoreCase);
+                bool isRegisterTag = tagName.Equals("LIB_TAG_REGISTER", StringComparison.OrdinalIgnoreCase);
                 string result;
 
                 if (isAlignTag && matePivotGlobal != null)
                     result = AlignByRotationTag(seApp, newOcc, oldTransform, oldAsmFilePath, newAsmFilePath, tagName, matePivotGlobal);
+                else if (isRegisterTag)
+                    result = AlignByNormalOnlyTag(seApp, newOcc, oldTransform, oldAsmFilePath, newAsmFilePath, tagName);
                 else
                     result = AlignBySingleTag(seApp, newOcc, oldTransform, oldAsmFilePath, newAsmFilePath, tagName,
                         out double[] _dummy, ref matePivotGlobal);
@@ -277,6 +281,72 @@ namespace MainPage.Services
                 }
 
                 Debug.WriteLine(string.Format("[AutoAssembly] ✓ [{0}] 旋转修正完成 angle={1:F4}rad", tagName, angle));
+                return null;
+            }
+            catch (Exception ex)
+            {
+                string err = string.Format("[自动对位] 异常 {0}→{1} [{2}]：{3}", oldName, newName, tagName, ex.Message);
+                Debug.WriteLine(err);
+                return err;
+            }
+        }
+
+        /// <summary>
+        /// 仅沿法向量方向平移贴合：不改变当前旋转角。
+        /// 适用于 REGISTER 这类只需要消除平面间距的标签。
+        /// </summary>
+        private static string AlignByNormalOnlyTag(
+            SEApp seApp,
+            Occurrence newOcc,
+            double[] oldTransform,
+            string oldAsmFilePath,
+            string newAsmFilePath,
+            string tagName)
+        {
+            string oldName = System.IO.Path.GetFileName(oldAsmFilePath);
+            string newName = System.IO.Path.GetFileName(newAsmFilePath);
+            try
+            {
+                double[] nOldLocal;
+                double[] pOldLocal = GetTagPlaneData(seApp, oldAsmFilePath, tagName, out nOldLocal, out string oldErr);
+                if (pOldLocal == null || nOldLocal == null)
+                    return string.Format("[自动对位] 跳过 {0}→{1} [{2}]：旧文件中未找到平面/法向量（{3}）", oldName, newName, tagName, oldErr ?? "");
+
+                double[,] R_old = EulerToMatrix(oldTransform[3], oldTransform[4], oldTransform[5]);
+                double[] pOldGlobal = MatMulVec(R_old, pOldLocal);
+                pOldGlobal[0] += oldTransform[0]; pOldGlobal[1] += oldTransform[1]; pOldGlobal[2] += oldTransform[2];
+                double[] nTarget = Normalize(MatMulVec(R_old, nOldLocal));
+
+                double[] nNewLocal;
+                double[] pNewLocal = GetTagPlaneData(seApp, newAsmFilePath, tagName, out nNewLocal, out string newErr);
+                if (pNewLocal == null)
+                    return string.Format("[自动对位] 跳过 {0}→{1} [{2}]：新文件中未找到平面（{3}）", oldName, newName, tagName, newErr ?? "");
+
+                double cox = 0, coy = 0, coz = 0, cax = 0, cay = 0, caz = 0;
+                newOcc.GetTransform(out cox, out coy, out coz, out cax, out cay, out caz);
+                double[,] R_cur = EulerToMatrix(cax, cay, caz);
+
+                // 让法向量方向与目标一致（仅用于确定投影方向，不改当前姿态）
+                if (nNewLocal != null)
+                {
+                    double[] nCur = Normalize(MatMulVec(R_cur, nNewLocal));
+                    if (Dot(nCur, nTarget) < 0)
+                        nTarget = new[] { -nTarget[0], -nTarget[1], -nTarget[2] };
+                }
+
+                double[] pNewGlobal = MatMulVec(R_cur, pNewLocal);
+                pNewGlobal[0] += cox; pNewGlobal[1] += coy; pNewGlobal[2] += coz;
+
+                double[] diff = new[] { pOldGlobal[0] - pNewGlobal[0], pOldGlobal[1] - pNewGlobal[1], pOldGlobal[2] - pNewGlobal[2] };
+                double proj = Dot(diff, nTarget);
+                double newOx = cox + proj * nTarget[0];
+                double newOy = coy + proj * nTarget[1];
+                double newOz = coz + proj * nTarget[2];
+
+                newOcc.PutTransform(newOx, newOy, newOz, cax, cay, caz);
+                seApp.DoIdle();
+
+                Debug.WriteLine(string.Format("[AutoAssembly] ✓ [{0}] 沿法向量平移贴合完成 proj={1:F6}", tagName, proj));
                 return null;
             }
             catch (Exception ex)
