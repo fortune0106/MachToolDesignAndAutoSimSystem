@@ -251,6 +251,31 @@ namespace MainPage.Services
                 newOcc.PutTransform(newOx, newOy, newOz, newAx, newAy, newAz);
                 seApp.DoIdle();
 
+                // ── 第三步：平移修正，消除 ALIGN 平面间距 ─────────────────────────
+                // 旋转后新零件 ALIGN 平面原点 = R_result * pAlignNewLocal + T_after_rotation
+                double[] nAlignNewLocal2;
+                double[] pAlignNewLocal2 = GetTagPlaneData(seApp, newAsmFilePath, tagName, out nAlignNewLocal2, out string _);
+                double[] nAlignOldLocal2;
+                double[] pAlignOldLocal2 = GetTagPlaneData(seApp, oldAsmFilePath, tagName, out nAlignOldLocal2, out string _);
+                if (pAlignNewLocal2 != null && pAlignOldLocal2 != null)
+                {
+                    // 旋转后新 ALIGN 平面全局原点
+                    double[] pNewAlignGlobal = MatMulVec(R_result, pAlignNewLocal2);
+                    pNewAlignGlobal[0] += newOx; pNewAlignGlobal[1] += newOy; pNewAlignGlobal[2] += newOz;
+                    // 旧 ALIGN 平面全局原点
+                    double[] pOldAlignGlobal = MatMulVec(R_old, pAlignOldLocal2);
+                    pOldAlignGlobal[0] += oldTransform[0]; pOldAlignGlobal[1] += oldTransform[1]; pOldAlignGlobal[2] += oldTransform[2];
+                    // 沿法向量方向的间距修正（只取法向量分量，避免破坏垂直方向的尺寸）
+                    double[] diff = new[] { pOldAlignGlobal[0]-pNewAlignGlobal[0], pOldAlignGlobal[1]-pNewAlignGlobal[1], pOldAlignGlobal[2]-pNewAlignGlobal[2] };
+                    double proj = Dot(diff, nTarget);
+                    double finalOx = newOx + proj * nTarget[0];
+                    double finalOy = newOy + proj * nTarget[1];
+                    double finalOz = newOz + proj * nTarget[2];
+                    newOcc.PutTransform(finalOx, finalOy, finalOz, newAx, newAy, newAz);
+                    seApp.DoIdle();
+                    Debug.WriteLine(string.Format("[AutoAssembly] [{0}] 平面间距修正 proj={1:F6}", tagName, proj));
+                }
+
                 Debug.WriteLine(string.Format("[AutoAssembly] ✓ [{0}] 旋转修正完成 angle={1:F4}rad", tagName, angle));
                 return null;
             }
