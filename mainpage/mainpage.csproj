@@ -123,6 +123,8 @@
     <Compile Include="Services\GeoErrorsGenerator.cs" />
     <Compile Include="Services\InnerOptimizer.cs" />
     <Compile Include="Services\MultiObjectiveGreyWolfOptimizer.cs" />
+    <Compile Include="Services\AutoAssemblyService.cs" />
+    <Compile Include="Services\SizeModificationService.cs" />
     <Compile Include="ViewModels\AccuracyProjectViewModel.cs" />
     <Compile Include="ViewModels\BatchSettingDialog.cs" />
     <Compile Include="ViewModels\GearAccuracyAnalyzerModel.cs" />

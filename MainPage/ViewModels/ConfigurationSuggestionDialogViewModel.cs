@@ -36,6 +36,9 @@ namespace MainPage.ViewModels
             ManualReplaceCommand = new RelayCommand(ExecuteManualReplace);
             CloseCommand = new RelayCommand(ExecuteClose);
             RemoveSuggestionCommand = new RelayCommand(ExecuteRemoveSuggestion);
+            RemoveSizeModificationCommand = new RelayCommand(ExecuteRemoveSizeModification);
+            SizeModifyCommand = new RelayCommand(ExecuteSizeModify);
+            CombinedReplaceAndModifyCommand = new RelayCommand(ExecuteCombinedReplaceAndModify);
         }
 
         #region 属性
@@ -48,6 +51,17 @@ namespace MainPage.ViewModels
             get => _suggestions;
             set => SetProperty(ref _suggestions, value);
         }
+
+        /// <summary>
+        /// 尺寸修改数据（透传保存，暂不处理）
+        /// </summary>
+        public Dictionary<string, string> SizeModifications { get; set; }
+
+        /// <summary>
+        /// 用于界面绑定的尺寸修改列表
+        /// </summary>
+        public IEnumerable<KeyValuePair<string, string>> SizeModificationItems =>
+            SizeModifications?.ToList() ?? new List<KeyValuePair<string, string>>();
 
         #endregion
 
@@ -73,6 +87,21 @@ namespace MainPage.ViewModels
         /// </summary>
         public ICommand RemoveSuggestionCommand { get; }
 
+        /// <summary>
+        /// 删除尺寸修改命令
+        /// </summary>
+        public ICommand RemoveSizeModificationCommand { get; }
+
+        /// <summary>
+        /// 尺寸修改命令
+        /// </summary>
+        public ICommand SizeModifyCommand { get; }
+
+        /// <summary>
+        /// 替换+尺寸修改组合命令
+        /// </summary>
+        public ICommand CombinedReplaceAndModifyCommand { get; }
+
         #endregion
 
         #region 事件
@@ -91,6 +120,11 @@ namespace MainPage.ViewModels
         /// 关闭请求事件
         /// </summary>
         public event EventHandler CloseRequested;
+
+        /// <summary>
+        /// 尺寸修改完成事件
+        /// </summary>
+        public event EventHandler<SizeModifyEventArgs> SizeModifyCompleted;
 
         #endregion
 
@@ -176,6 +210,145 @@ namespace MainPage.ViewModels
             }
         }
 
+        private void ExecuteRemoveSizeModification(object parameter)
+        {
+            if (parameter is KeyValuePair<string, string> kvp && SizeModifications != null)
+            {
+                SizeModifications.Remove(kvp.Key);
+                OnPropertyChanged(nameof(SizeModificationItems));
+            }
+        }
+
+        private async void ExecuteSizeModify(object parameter)
+        {
+            if (SizeModifications == null || SizeModifications.Count == 0)
+            {
+                System.Windows.MessageBox.Show("没有尺寸修改数据", "提示",
+                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+                return;
+            }
+
+            var loadingWindow = new Views.LoadingWindow("正在修改尺寸中......");
+            loadingWindow.Show();
+
+            try
+            {
+                var (success, message) = await SizeModificationService.ApplyAndSendAsync(
+                    new Dictionary<string, string>(SizeModifications));
+
+                loadingWindow.Close();
+                System.Windows.Application.Current.MainWindow?.Activate();
+
+                SizeModifyCompleted?.Invoke(this, new SizeModifyEventArgs
+                {
+                    Success = success,
+                    Message = message
+                });
+
+                if (success)
+                {
+                    System.Windows.MessageBox.Show(message, "成功",
+                        System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+                }
+                else
+                {
+                    System.Windows.MessageBox.Show(message, "错误",
+                        System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                loadingWindow.Close();
+                System.Windows.Application.Current.MainWindow?.Activate();
+
+                System.Windows.MessageBox.Show($"尺寸修改异常:\n{ex.Message}", "错误",
+                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            }
+        }
+
+        private async void ExecuteCombinedReplaceAndModify(object parameter)
+        {
+            var loadingWindow = new Views.LoadingWindow("正在自动替换中......");
+            loadingWindow.Show();
+
+            try
+            {
+                // ── 第一步：自动替换 ──
+                SaveRemainingToJson();
+
+                var service = new AutoReplaceService();
+                string outputPath = service.Execute(out string errorMessage, out int replaceCount, out List<string> skippedItems, out string asmFilePath);
+
+                if (outputPath == null)
+                {
+                    loadingWindow.Close();
+                    System.Windows.Application.Current.MainWindow?.Activate();
+                    System.Windows.MessageBox.Show($"自动替换失败:\n{errorMessage}", "错误",
+                        System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                    return;
+                }
+
+                // 通知替换完成
+                AutoReplaceRequested?.Invoke(this, new AutoReplaceEventArgs
+                {
+                    OutputPath = outputPath,
+                    AsmFilePath = asmFilePath,
+                    ReplaceCount = replaceCount,
+                    SkippedItems = skippedItems ?? new List<string>()
+                });
+
+                // ── 第二步：尺寸修改 ──
+                bool sizeModifySuccess = false;
+                string sizeModifyMessage = "";
+
+                if (SizeModifications != null && SizeModifications.Count > 0)
+                {
+                    loadingWindow.SetMessage("正在修改尺寸中......");
+
+                    var (success, message) = await SizeModificationService.ApplyAndSendAsync(
+                        new Dictionary<string, string>(SizeModifications));
+
+                    sizeModifySuccess = success;
+                    sizeModifyMessage = message;
+
+                    SizeModifyCompleted?.Invoke(this, new SizeModifyEventArgs
+                    {
+                        Success = success,
+                        Message = message
+                    });
+                }
+
+                loadingWindow.Close();
+                System.Windows.Application.Current.MainWindow?.Activate();
+
+                // 汇报结果
+                string resultMsg = $"自动替换完成：共替换 {replaceCount} 个零件";
+                if (skippedItems != null && skippedItems.Count > 0)
+                    resultMsg += $"\n跳过 {skippedItems.Count} 条";
+
+                if (SizeModifications != null && SizeModifications.Count > 0)
+                {
+                    resultMsg += sizeModifySuccess
+                        ? "\n尺寸修改成功"
+                        : $"\n尺寸修改失败: {sizeModifyMessage}";
+                }
+
+                System.Windows.MessageBox.Show(resultMsg,
+                    sizeModifySuccess || SizeModifications == null || SizeModifications.Count == 0 ? "成功" : "部分完成",
+                    System.Windows.MessageBoxButton.OK,
+                    sizeModifySuccess || SizeModifications == null || SizeModifications.Count == 0
+                        ? System.Windows.MessageBoxImage.Information
+                        : System.Windows.MessageBoxImage.Warning);
+            }
+            catch (Exception ex)
+            {
+                loadingWindow.Close();
+                System.Windows.Application.Current.MainWindow?.Activate();
+                System.Windows.MessageBox.Show($"操作异常:\n{ex.Message}", "错误",
+                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            }
+        }
+
         /// <summary>
         /// 保存剩余建议到JSON文件
         /// </summary>
@@ -185,15 +358,18 @@ namespace MainPage.ViewModels
             
             try
             {
-                // 将建议列表转为字典格式
+                // 将建议列表转为字典格式（带"替换零件"包装层）
                 var dict = new Dictionary<string, string>();
                 foreach (var suggestion in Suggestions)
                 {
                     dict[suggestion.FromPart] = suggestion.ToPart;
                 }
+                var wrapper = new Dictionary<string, object> { ["替换零件"] = dict };
+                if (SizeModifications != null && SizeModifications.Count > 0)
+                    wrapper["尺寸修改"] = SizeModifications;
 
                 // 序列化为JSON并保存
-                string jsonContent = JsonConvert.SerializeObject(dict, Formatting.Indented);
+                string jsonContent = JsonConvert.SerializeObject(wrapper, Formatting.Indented);
                 File.WriteAllText(jsonPath, jsonContent);
             }
             catch (Exception ex)
@@ -204,5 +380,14 @@ namespace MainPage.ViewModels
         }
 
         #endregion
+    }
+
+    /// <summary>
+    /// 尺寸修改完成事件参数
+    /// </summary>
+    public class SizeModifyEventArgs : EventArgs
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; }
     }
 }

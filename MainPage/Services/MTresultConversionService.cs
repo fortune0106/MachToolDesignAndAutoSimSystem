@@ -104,7 +104,7 @@ namespace MainPage.Services
             sb.Append("  ],\n");
             
             // 构建 sizechangeparts：只要是替换（Replace=true）就添加，格式为 "旧零件名(remove) 新零件名(replace)"
-            List<string> changedParts = BuildSizeChangeParts(parts, removedParts, addedParts);
+            List<string> changedParts = BuildSizeChangeParts(parts, removedParts, addedParts, $"{type}_{spec}");
             sb.Append("  \"sizechangeparts\": [\n");
             sb.Append(string.Join(",\n", changedParts.Select(p => $"    \"{JsonEscape(p)}\"")) + "\n");
             sb.Append("  ]\n");
@@ -119,7 +119,7 @@ namespace MainPage.Services
         /// 3. 尺寸修改（VariablesJson != VariablesJson_modify）：添加零件名
         /// 4. 自动添加变更零件的上级装配（排除顶层总装）
         /// </summary>
-        private static List<string> BuildSizeChangeParts(dynamic parts, List<string> removedParts, List<string> addedParts)
+        private static List<string> BuildSizeChangeParts(dynamic parts, List<string> removedParts, List<string> addedParts, string currentTable)
         {
             var result = new List<string>();
             if (parts == null) return result;
@@ -134,12 +134,19 @@ namespace MainPage.Services
                 {
                     string oldPartName = part.OldPartName?.ToString() ?? "";
                     string newPartName = part.PartName?.ToString() ?? "";
+                    string sourceTable = part.SourceTable?.ToString() ?? "";
                     
                     // 只处理有 OldPartName 的（顶层替换件）
                     if (!string.IsNullOrEmpty(oldPartName) && !string.IsNullOrEmpty(newPartName))
                     {
-                        result.Add($"{oldPartName}(remove)");
-                        result.Add($"{newPartName}(replace)");
+                        // 旧件来源 = 当前机床表
+                        result.Add(string.IsNullOrEmpty(currentTable)
+                            ? $"{oldPartName}(remove)"
+                            : $"{currentTable}:{oldPartName}(remove)");
+                        // 新件来源 = 数据库查到的表
+                        result.Add(string.IsNullOrEmpty(sourceTable)
+                            ? $"{newPartName}(replace)"
+                            : $"{sourceTable}:{newPartName}(replace)");
                         
                         // 如果是 ASM 替换，添加子零件的 remove/replace（从 JSON 读取）
                         if (newPartName.EndsWith(".asm", StringComparison.OrdinalIgnoreCase))
@@ -172,7 +179,9 @@ namespace MainPage.Services
                     string partName = part.PartName?.ToString() ?? "";
                     if (!string.IsNullOrEmpty(partName))
                     {
-                        result.Add(partName);
+                        result.Add(string.IsNullOrEmpty(currentTable)
+                            ? partName
+                            : $"{currentTable}:{partName}");
                         // 添加上级装配
                         AddParentAssemblies(result, parentName);
                     }
@@ -333,21 +342,6 @@ namespace MainPage.Services
                 string jsonString = File.ReadAllText(jsonFilePath);
                 var sendData = JsonConvert.DeserializeObject<dynamic>(jsonString);
                 bool needUpdatePath = string.IsNullOrEmpty(sendData?.StandardAssemblyPath?.ToString());
-
-                // 发送前弹窗确认，显示要发送的内容
-                string previewContent = jsonString.Length > 2000 
-                    ? jsonString.Substring(0, 2000) + "\n\n... (内容过长，已截断)"
-                    : jsonString;
-                var confirmResult = System.Windows.MessageBox.Show(
-                    $"即将发送以下内容到服务器：\n\n{previewContent}",
-                    "发送确认",
-                    System.Windows.MessageBoxButton.OKCancel,
-                    System.Windows.MessageBoxImage.Question);
-                
-                if (confirmResult != System.Windows.MessageBoxResult.OK)
-                {
-                    return (false, "用户取消发送");
-                }
 
                 using (var client = new System.Net.Http.HttpClient())
                 {

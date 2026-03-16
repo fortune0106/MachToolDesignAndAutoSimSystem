@@ -97,8 +97,8 @@ namespace VariableEditordll.Models
                                 return;
                             }
                             allNames.Add(displayName);
-                            if (allNames.Contains(oldName))
-                                allNames.Remove(oldName);
+                            if (allNames.Contains(oldValue))
+                                allNames.Remove(oldValue);
                             VariableName = displayName;
                             VariableDisplayNameValid = true;
                         }

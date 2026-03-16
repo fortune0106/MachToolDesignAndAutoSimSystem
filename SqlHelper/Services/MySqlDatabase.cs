@@ -81,6 +81,7 @@ namespace SqlHelper.Services
             name VARCHAR(255) NOT NULL,
             path VARCHAR(1000) NOT NULL,
             variables JSON,
+            equation TEXT,
             FOREIGN KEY (parent_id) REFERENCES `{tableName}`(id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
                     using (var cmd = new MySqlCommand(sql, conn))
@@ -481,8 +482,8 @@ namespace SqlHelper.Services
         private void InsertNodeRecursive(MySqlConnection conn, MySqlTransaction tran, string tableName, OccurrenceSqlModel node, string assemblyType, string assemblySpecification)
         {
             string insertSql = $@"
-            INSERT INTO `{tableName}` (id, parent_id, name, path, variables) 
-            VALUES (@id, @parentId, @name, @path, @variables)";
+            INSERT INTO `{tableName}` (id, parent_id, name, path, variables, equation) 
+            VALUES (@id, @parentId, @name, @path, @variables, @equation)";
             string occurrencePath = $"{assemblyType}_{assemblySpecification}\\{node.OccurrenceName}";
             using (var cmd = new MySqlCommand(insertSql, conn, tran))
             {
@@ -491,6 +492,7 @@ namespace SqlHelper.Services
                 cmd.Parameters.AddWithValue("@name", node.OccurrenceName ?? "");
                 cmd.Parameters.AddWithValue("@path", occurrencePath ?? "");
                 cmd.Parameters.AddWithValue("@variables", JsonConvert.SerializeObject(node.Variables));
+                cmd.Parameters.AddWithValue("@equation", (object)node.Equation ?? DBNull.Value);
                 cmd.ExecuteNonQuery();
             }
             // 递归插入子节点
@@ -694,6 +696,64 @@ namespace SqlHelper.Services
                     cmd.Parameters.AddWithValue("@path", path);
                 return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
             }
+        }
+
+        /// <summary>
+        /// 更新公式列（equation）到数据表
+        /// </summary>
+        public int UpdateEquations(string tableName, Dictionary<string, string> equations, out string resultInfo)
+        {
+            resultInfo = "";
+            try
+            {
+                using (var conn = new MySqlConnection(DbConfig.ConnectionString))
+                {
+                    conn.Open();
+
+                    // 如果 equation 列不存在则添加
+                    string checkCol = $@"SELECT COUNT(*) FROM information_schema.COLUMNS
+                        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = @tbl AND COLUMN_NAME = 'equation'";
+                    using (var cmd = new MySqlCommand(checkCol, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@tbl", tableName);
+                        if (Convert.ToInt32(cmd.ExecuteScalar()) == 0)
+                        {
+                            using (var alter = new MySqlCommand($"ALTER TABLE `{tableName}` ADD COLUMN equation TEXT", conn))
+                                alter.ExecuteNonQuery();
+                        }
+                    }
+
+                    // 批量更新
+                    using (var tran = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            string updateSql = $"UPDATE `{tableName}` SET equation = @eq WHERE path = @path";
+                            foreach (var kv in equations)
+                            {
+                                using (var cmd = new MySqlCommand(updateSql, conn, tran))
+                                {
+                                    cmd.Parameters.AddWithValue("@eq", kv.Value);
+                                    cmd.Parameters.AddWithValue("@path", kv.Key);
+                                    cmd.ExecuteNonQuery();
+                                }
+                            }
+                            tran.Commit();
+                        }
+                        catch
+                        {
+                            tran.Rollback();
+                            throw;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                resultInfo = $"更新公式错误：{ex.Message}";
+                return -1;
+            }
+            return 0;
         }
 
     }

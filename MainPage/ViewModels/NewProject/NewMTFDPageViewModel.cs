@@ -547,9 +547,7 @@ namespace MainPage.ViewModels.NewProject
             StatusMessage = CurrentStep switch
             {
                 1 => "请输入机床需求描述，包括加工类型、精度要求等",
-                2 => "AI将根据您的需求生成设计参数，点击下一步自动进行机床构型设计",
-                3 => "系统将生成机床3D结构模型",
-                4 => "配置知识驱动参数，进行AI推理",
+                2 => "根据设计参数，进行机床构型设计",
                 _ => ""
             };
         }
