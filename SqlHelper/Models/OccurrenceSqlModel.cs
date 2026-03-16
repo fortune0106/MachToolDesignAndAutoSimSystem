@@ -46,6 +46,11 @@ namespace SqlHelper.Models
         public string OccurrenceName { get => occurrenceName; set { occurrenceName = value; OnPropertyChanged(); } }
 
         /// <summary>
+        /// 公式 JSON（保存到数据库用）
+        /// </summary>
+        public string Equation { get; set; }
+
+        /// <summary>
         /// 部件路径
         /// </summary>
         public string OccurrencePath { get; set; }

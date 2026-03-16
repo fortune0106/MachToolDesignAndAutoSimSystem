@@ -46,7 +46,7 @@ namespace MainPage.Views
         private void ShowConfigurationSuggestionDialog()
         {
             // 读取建议JSON
-            var suggestions = LoadSuggestionsFromJson();
+            var suggestions = LoadSuggestionsFromJson(out var sizeModifications);
             if (suggestions == null || suggestions.Count == 0)
             {
                 viewModel.AddLog("未找到优化建议");
@@ -67,6 +67,7 @@ namespace MainPage.Views
                 {
                     vm.Suggestions.Add(item);
                 }
+                vm.SizeModifications = sizeModifications;
                 
                 // 监听自动替换完成事件
                 vm.AutoReplaceRequested += (s, args) =>
@@ -83,6 +84,19 @@ namespace MainPage.Views
                     }
                     
                     viewModel.AddLog($"模型已保存到：{args.AsmFilePath}");
+                };
+
+                // 监听尺寸修改完成事件
+                vm.SizeModifyCompleted += (s, args) =>
+                {
+                    if (args.Success)
+                    {
+                        viewModel.AddLog("尺寸修改已应用并发送到服务器");
+                    }
+                    else
+                    {
+                        viewModel.AddLog($"尺寸修改失败: {args.Message}");
+                    }
                 };
             }
 
@@ -332,8 +346,9 @@ namespace MainPage.Views
         /// <summary>
         /// 从JSON文件加载优化建议
         /// </summary>
-        private List<Models.SuggestionItem> LoadSuggestionsFromJson()
+        private List<Models.SuggestionItem> LoadSuggestionsFromJson(out Dictionary<string, string> sizeModifications)
         {
+            sizeModifications = null;
             string jsonPath = PathConfig.ModifySuggestionsJson;
 
             try
@@ -345,7 +360,13 @@ namespace MainPage.Views
                 }
 
                 string jsonContent = File.ReadAllText(jsonPath);
-                var dict = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(jsonContent);
+                var wrapper = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, string>>>(jsonContent);
+                Dictionary<string, string> dict = null;
+                if (wrapper != null && wrapper.ContainsKey("替换零件"))
+                    dict = wrapper["替换零件"];
+                Dictionary<string, string> sizeModDict = null;
+                if (wrapper != null && wrapper.ContainsKey("尺寸修改"))
+                    sizeModDict = wrapper["尺寸修改"];
 
                 if (dict == null || dict.Count == 0)
                     return new List<Models.SuggestionItem>();
@@ -357,6 +378,9 @@ namespace MainPage.Views
                 }).ToList();
 
                 viewModel.AddLog($"成功加载 {suggestions.Count} 条优化建议");
+                if (sizeModDict != null && sizeModDict.Count > 0)
+                    viewModel.AddLog($"加载 {sizeModDict.Count} 条尺寸修改");
+                sizeModifications = sizeModDict;
                 return suggestions;
             }
             catch (Exception ex)

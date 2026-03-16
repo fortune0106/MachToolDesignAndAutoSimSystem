@@ -9,16 +9,16 @@
              UseLayoutRounding="True"
              SnapsToDevicePixels="True"
              FontFamily="Microsoft YaHei UI">
-    
+
     <UserControl.Resources>
         <!-- 转换器 -->
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
         <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
         <converters:NullToVisibilityInvertedConverter x:Key="NullToVisibilityInvertedConverter"/>
-        
+
         <!-- 卡片阴影效果 - 使用纯边框代替模糊阴影 -->
         <SolidColorBrush x:Key="CardBorderBrush" Color="#E5E7EB"/>
-        
+
         <!-- TextBox样式 - 清晰边框 -->
         <Style x:Key="ModernTextBox" TargetType="TextBox">
             <Setter Property="Background" Value="White"/>
@@ -49,7 +49,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        
+
         <!-- ComboBox样式 - 清晰边框 -->
         <Style x:Key="ModernComboBox" TargetType="ComboBox">
             <Setter Property="Background" Value="White"/>
@@ -86,7 +86,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        
+
         <!-- 灰色按钮样式 (添加参数) -->
         <Style x:Key="GrayButton" TargetType="Button">
             <Setter Property="Background" Value="#6B7280"/>
@@ -110,7 +110,7 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
-        
+
         <!-- 红色按钮样式 (删除参数) -->
         <Style x:Key="RedButton" TargetType="Button">
             <Setter Property="Background" Value="#EF4444"/>
@@ -134,7 +134,7 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
-        
+
         <!-- 主按钮样式 -->
         <Style x:Key="PrimaryButton" TargetType="Button">
             <Setter Property="Background" Value="#2563EB"/>
@@ -160,7 +160,7 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
-        
+
         <!-- 点阵背景 -->
         <DrawingBrush x:Key="DotGridBrush" Viewport="0,0,20,20" ViewportUnits="Absolute" TileMode="Tile">
             <DrawingBrush.Drawing>
@@ -172,20 +172,21 @@
             </DrawingBrush.Drawing>
         </DrawingBrush>
     </UserControl.Resources>
-    
+
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="420"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="77*"/>
+            <ColumnDefinition Width="80*"/>
         </Grid.ColumnDefinitions>
-        
+
         <!-- 左侧：参数配置区 -->
-        <Border Grid.Column="0" Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Margin="20">
+        <Border Grid.Column="0" Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Margin="20,20,20,20">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
                 <StackPanel>
                     <TextBlock Text="参数配置" FontSize="20" FontWeight="Bold" Foreground="#1F2937" Margin="0,0,0,10"/>
                     <Rectangle Height="2" Fill="#E5E7EB" Margin="0,0,0,20"/>
-                    
+
                     <!-- 基本定义 -->
                     <StackPanel Margin="0,10,0,10">
                         <TextBlock Text="基本定义" FontSize="17" FontWeight="SemiBold" Foreground="#1F2937"/>
@@ -198,7 +199,7 @@
                             </Rectangle.Fill>
                         </Rectangle>
                     </StackPanel>
-                    
+
                     <!-- 基本定义参数容器 -->
                     <StackPanel x:Name="BasicDefinitionContainer">
                         <Grid Margin="0,8" Tag="零件类型">
@@ -211,7 +212,7 @@
                             <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" ItemsSource="{Binding PartTypes}" SelectedItem="{Binding SelectedPartType, Mode=TwoWay}"/>
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
-                        
+
                         <Grid Margin="0,8" Tag="加工方式">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="100"/>
@@ -222,7 +223,7 @@
                             <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" ItemsSource="{Binding ProcessMethods}" SelectedItem="{Binding SelectedProcessMethod, Mode=TwoWay}"/>
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
-                        
+
                         <Grid Margin="0,8" Tag="零件材质">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="100"/>
@@ -234,7 +235,7 @@
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
                     </StackPanel>
-                    
+
                     <!-- 几何约束 -->
                     <StackPanel Margin="0,20,0,10">
                         <TextBlock Text="几何约束" FontSize="17" FontWeight="SemiBold" Foreground="#1F2937"/>
@@ -247,7 +248,7 @@
                             </Rectangle.Fill>
                         </Rectangle>
                     </StackPanel>
-                    
+
                     <!-- 几何约束参数容器 -->
                     <StackPanel x:Name="GeometryConstraintContainer">
                         <Grid Margin="0,8" Tag="模数范围">
@@ -269,7 +270,7 @@
                             </Grid>
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
-                        
+
                         <Grid Margin="0,8" Tag="齿数范围">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="100"/>
@@ -289,7 +290,7 @@
                             </Grid>
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
-                        
+
                         <Grid Margin="0,8" Tag="压力角范围">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="100"/>
@@ -309,7 +310,7 @@
                             </Grid>
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
-                        
+
                         <Grid Margin="0,8" Tag="切削深度">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="100"/>
@@ -329,7 +330,7 @@
                             </Grid>
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
-                        
+
                         <Grid Margin="0,8" Tag="进给量">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="100"/>
@@ -350,7 +351,7 @@
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
                     </StackPanel>
-                    
+
                     <!-- 精度 -->
                     <StackPanel Margin="0,20,0,10">
                         <TextBlock Text="精度" FontSize="17" FontWeight="SemiBold" Foreground="#1F2937"/>
@@ -363,7 +364,7 @@
                             </Rectangle.Fill>
                         </Rectangle>
                     </StackPanel>
-                    
+
                     <!-- 精度参数容器 -->
                     <StackPanel x:Name="PrecisionContainer">
                         <Grid Margin="0,8" Tag="尺寸公差">
@@ -376,7 +377,7 @@
                             <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" ItemsSource="{Binding DimensionToleranceGrades}" SelectedItem="{Binding SelectedDimensionToleranceGrade, Mode=TwoWay}"/>
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
-                        
+
                         <Grid Margin="0,8" Tag="形位公差">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="100"/>
@@ -388,7 +389,7 @@
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
                     </StackPanel>
-                    
+
                     <!-- 其他参数 Section -->
                     <StackPanel Margin="0,20,0,10" x:Name="OtherParameterSection" Visibility="Collapsed">
                         <TextBlock Text="其他参数" FontSize="17" FontWeight="SemiBold" Foreground="#1F2937"/>
@@ -401,10 +402,10 @@
                             </Rectangle.Fill>
                         </Rectangle>
                     </StackPanel>
-                    
+
                     <!-- 动态参数容器 - 用于存放多个参数行 -->
                     <StackPanel x:Name="DynamicParameterContainer" Visibility="Collapsed"/>
-                    
+
                     <!-- 按钮区 -->
                     <StackPanel Orientation="Horizontal" Margin="0,20,0,0" HorizontalAlignment="Center">
                         <Button Style="{StaticResource GrayButton}" Margin="0,0,10,0" MinWidth="100" Click="AddParameter_Click">
@@ -423,21 +424,21 @@
                 </StackPanel>
             </ScrollViewer>
         </Border>
-        
+
         <!-- 右侧：AI推理结果区 -->
-        <Border Grid.Column="1" Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Margin="0,20,20,20">
+        <Border Grid.Column="1" Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Margin="0,20,20,20" Grid.ColumnSpan="2">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                
+
                 <!-- 标题栏 -->
                 <StackPanel Grid.Row="0" Margin="20,20,20,0">
                     <TextBlock Text="AI推理结果" FontSize="20" FontWeight="Bold" Foreground="#1F2937" Margin="0,0,0,10"/>
                     <Rectangle Height="2" Fill="#E5E7EB"/>
                 </StackPanel>
-                
+
                 <!-- 推理中状态 - 绑定到 IsInferring -->
                 <Border Grid.Row="1" Background="#EEF2FF" Margin="20" CornerRadius="8"
                         Visibility="{Binding IsInferring, Converter={StaticResource BoolToVisibilityConverter}}">
@@ -490,7 +491,7 @@
                         <TextBlock Text="正在基于您的需求生成机床设计方案..." FontSize="14" Foreground="#6B7280" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>
-                
+
                 <!-- 待机状态 / 推理结果显示 - 当不在推理时显示 -->
                 <Border Grid.Row="1" Margin="20" CornerRadius="8">
                     <Border.Style>
@@ -517,7 +518,7 @@
                             <TextBlock Text="请在左侧配置机床需求参数，" FontSize="14" Foreground="#6B7280" HorizontalAlignment="Center"/>
                             <TextBlock Text="点击【下一步】让AI为您生成最优方案。" FontSize="14" Foreground="#6B7280" HorizontalAlignment="Center" Margin="0,5,0,0"/>
                         </StackPanel>
-                        
+
                         <!-- 推理结果显示 - 当有结果时显示 -->
                         <ScrollViewer VerticalScrollBarVisibility="Auto"
                                       Visibility="{Binding InferenceResult, Converter={StaticResource NullToVisibilityConverter}}">
@@ -525,7 +526,7 @@
                                      FontFamily="Microsoft YaHei UI" FontSize="14"
                                      TextWrapping="Wrap" Foreground="#374151" 
                                      Background="Transparent" BorderThickness="0"
-                                     AcceptsReturn="True" IsReadOnly="True" Padding="5"/>
+                                     AcceptsReturn="True" IsReadOnly="True" Padding="5" TextChanged="TextBox_TextChanged"/>
                         </ScrollViewer>
                     </Grid>
                 </Border>
