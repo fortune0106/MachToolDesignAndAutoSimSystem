@@ -35,12 +35,12 @@ namespace MainPage.Services
         /// <summary>
         /// 执行综合评价
         /// </summary>
-        public void Evaluate()
+        public void Evaluate(double[] selectedWeights)
         {
             Console.WriteLine("\n===== 开始综合评价 =====");
 
             // 1. 生成权重组合
-            GenerateWeightCombinations();
+            GenerateWeightCombinations(selectedWeights);
 
             // 2. 构建规范化决策矩阵
             BuildDecisionMatrix();
@@ -117,7 +117,7 @@ namespace MainPage.Services
         /// 生成权重组合
         /// 对应MATLAB中的权重生成逻辑
         /// </summary>
-        private void GenerateWeightCombinations()
+        private void GenerateWeightCombinations(double[] selectedWeights)
         {
             // 成本权重: 0:0.1:1
             weightCostTotal = Enumerable.Range(0, 11).Select(i => i * 0.1).ToArray();
@@ -145,9 +145,12 @@ namespace MainPage.Services
             allWeightsMatrix = new double[combinations.Count, 3];
             for (int i = 0; i < combinations.Count; i++)
             {
-                allWeightsMatrix[i, 0] = combinations[i][0];
-                allWeightsMatrix[i, 1] = combinations[i][1];
-                allWeightsMatrix[i, 2] = combinations[i][2];
+                //allWeightsMatrix[i, 0] = combinations[i][0];
+                //allWeightsMatrix[i, 1] = combinations[i][1];
+                //allWeightsMatrix[i, 2] = combinations[i][2];
+                allWeightsMatrix[i, 0] = selectedWeights[0];
+                allWeightsMatrix[i, 1] = selectedWeights[1];
+                allWeightsMatrix[i, 2] = selectedWeights[2];
             }
 
             Console.WriteLine($"生成 {combinations.Count} 组权重组合");
@@ -173,7 +176,6 @@ namespace MainPage.Services
                         maxValues[j] = paretoFront[i, j];
                 }
             }
-
             // 规范化: bij = 1 - aij / max(aj)
             for (int i = 0; i < m; i++)
             {

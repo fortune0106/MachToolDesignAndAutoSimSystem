@@ -24,7 +24,6 @@ namespace MainPage.Services
             // C轴 (74-82)
             1,2,1,2,1,4,4,1,2
         };
-
         /// <summary>
         /// 计算总成本
         /// </summary>

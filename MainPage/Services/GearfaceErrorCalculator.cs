@@ -204,7 +204,6 @@ namespace MainPage.Services
                 r_actual_vec.Y - r_ideal_vec.Y,
                 r_actual_vec.Z - r_ideal_vec.Z
             };
-
             double[] ang_err = new double[3]
             {
                 n_actual_vec.X - n_ideal_vec.X,

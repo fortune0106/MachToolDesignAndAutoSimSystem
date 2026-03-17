@@ -92,6 +92,7 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="configs\PathConfig.cs" />
+
     <Compile Include="Converters\BooleanToColorConverter.cs" />
     <Compile Include="Converters\BooleanToTextConverter.cs" />
     <Compile Include="Converters\BooleanToBrushConverter.cs" />
@@ -100,6 +101,7 @@
     <Compile Include="Converters\ReplaceToColorConverter.cs" />
     <Compile Include="Converters\StatusTextConverter.cs" />
     <Compile Include="Converters\StringToVisibilityConverter.cs" />
+    <Compile Include="Converters\ValueToColorConverter.cs" />
     <Compile Include="Models\AccuracyAllocationViewModel.cs" />
     <Compile Include="Models\A_AxisErrorModel.cs" />
     <Compile Include="Models\A_AxisSimulation.cs" />
@@ -107,13 +109,21 @@
     <Compile Include="Models\C_AxisSimulation.cs" />
     <Compile Include="Models\MachineErrors.cs" />
     <Compile Include="Models\MathUtilities.cs" />
+    <Compile Include="Models\OptimizationResultData.cs" />
     <Compile Include="Models\SharedTypes.cs" />
+    <Compile Include="Models\WeightParameters.cs" />
     <Compile Include="Models\X_AxisErrorModel.cs" />
     <Compile Include="Models\X_AxisSimulation.cs" />
     <Compile Include="Models\Y_AxisErrorModel.cs" />
     <Compile Include="Models\Y_AxisSimulation.cs" />
     <Compile Include="Models\Z_AxisSimulation.cs" />
     <Compile Include="Models\Z_AxisErrorModel.cs" />
+    <Compile Include="Services\ComprehensiveEvaluator.cs" />
+    <Compile Include="Services\CostCalculator.cs" />
+    <Compile Include="Services\GearfaceErrorCalculator.cs" />
+    <Compile Include="Services\GeoErrorsGenerator.cs" />
+    <Compile Include="Services\InnerOptimizer.cs" />
+    <Compile Include="Services\MultiObjectiveGreyWolfOptimizer.cs" />
     <Compile Include="Services\AutoAssemblyService.cs" />
     <Compile Include="Services\SizeModificationService.cs" />
     <Compile Include="ViewModels\AccuracyProjectViewModel.cs" />
@@ -163,6 +173,9 @@
     <Compile Include="ViewModels\NewProject\NewMTFDPageViewModel.cs" />
     <Compile Include="ViewModels\RelayCommand.cs" />
     <Compile Include="ViewModels\SimulationPageViewModel.cs" />
+    <Compile Include="Views\NewProject\OptimizationResultPage.xaml.cs">
+      <DependentUpon>OptimizationResultPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\NewProject\ViewModelBase.cs" />
     <Compile Include="Views\AccuracyAllocationPage.xaml.cs">
       <DependentUpon>AccuracyAllocationPage.xaml</DependentUpon>
@@ -217,6 +230,9 @@
     </Compile>
     <Compile Include="Views\NewProject\NewMTFDPageModelingControl.xaml.cs">
       <DependentUpon>NewMTFDPageModelingControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\NewProject\WeightInputDialog.xaml.cs">
+      <DependentUpon>WeightInputDialog.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SimulationPage.xaml.cs">
       <DependentUpon>SimulationPage.xaml</DependentUpon>
@@ -292,6 +308,14 @@
     <Page Include="Views\NewProject\NewMTFDPageModelingControl.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\NewProject\OptimizationResultPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\NewProject\WeightInputDialog.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\SimulationPage.xaml">
       <Generator>MSBuild:Compile</Generator>

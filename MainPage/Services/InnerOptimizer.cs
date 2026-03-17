@@ -90,7 +90,6 @@ namespace MainPage.Services
                 {
                     intervals[i] = (i + random.NextDouble()) / nSamples;
                 }
-
                 // 随机打乱
                 Shuffle(intervals);
 
