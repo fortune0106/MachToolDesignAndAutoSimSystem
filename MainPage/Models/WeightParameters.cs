@@ -12,7 +12,6 @@ namespace MainPage.Models
         public double PositionWeight { get; set; }
         public double AngleWeight { get; set; }
         public double CostWeight { get; set; }
-
         public bool IsValid()
         {
             double sum = PositionWeight + AngleWeight + CostWeight;

@@ -291,6 +291,7 @@ namespace MainPage.Views.NewProject
                         //Foreground = GetColorForValue(tolerances[startIndex + i])
                     }
                 };
+
                 Grid.SetRow(valueBorder, dataRow);
                 Grid.SetColumn(valueBorder, col);
                 grid.Children.Add(valueBorder);

@@ -18,7 +18,6 @@ namespace MainPage.ViewModels
             Height = 600;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             ResizeMode = ResizeMode.NoResize; // 固定窗口大小
-
             var mainGrid = new Grid();
             mainGrid.Margin = new Thickness(10);
 

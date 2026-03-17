@@ -93,7 +93,6 @@ namespace MainPage.Services
         {
             Console.WriteLine("开始多目标灰狼优化...");
             var watch = System.Diagnostics.Stopwatch.StartNew();
-
             // 1. 初始化狼群位置
             double[,] wolvesPosition = InitializeWolvesPosition();
             double[,] objectValues = new double[nWolves, nObjectives];

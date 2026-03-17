@@ -92,6 +92,7 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="configs\PathConfig.cs" />
+
     <Compile Include="Converters\BooleanToColorConverter.cs" />
     <Compile Include="Converters\BooleanToTextConverter.cs" />
     <Compile Include="Converters\BooleanToBrushConverter.cs" />

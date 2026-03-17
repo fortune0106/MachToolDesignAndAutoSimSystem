@@ -369,7 +369,6 @@ namespace MainPage.ViewModels
             double z = GearParams.TeethNumber;
             double r = m * z / 2.0;          // 分度圆半径
             double arcsec = Math.PI / 648000.0; // 角秒 → rad
-
             // ========= 直线轴 =========
             double errX =
                 Abs(MachineErrs.DxX, MachineErrs.DyX, MachineErrs.DzX) +

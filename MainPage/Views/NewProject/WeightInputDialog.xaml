@@ -11,7 +11,6 @@
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
         RenderOptions.ClearTypeHint="Enabled">
-
     <Window.Resources>
         <Style x:Key="DialogTextBoxStyle" TargetType="TextBox">
             <Setter Property="Height" Value="32"/>

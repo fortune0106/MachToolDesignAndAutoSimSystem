@@ -10,7 +10,6 @@
       Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
       ScrollViewer.VerticalScrollBarVisibility="Auto"
       ScrollViewer.HorizontalScrollBarVisibility="Auto">
-
     <Page.Resources>
         <Style x:Key="TableCellStyle" TargetType="Border">
             <Setter Property="BorderBrush" Value="Gray"/>

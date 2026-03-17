@@ -176,7 +176,6 @@ namespace MainPage.Services
                         maxValues[j] = paretoFront[i, j];
                 }
             }
-
             // 规范化: bij = 1 - aij / max(aj)
             for (int i = 0; i < m; i++)
             {

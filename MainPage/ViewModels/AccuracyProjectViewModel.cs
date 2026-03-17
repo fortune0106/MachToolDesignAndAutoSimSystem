@@ -655,7 +655,6 @@ namespace MainPage.ViewModels
                     // 用户取消，不执行逆向分配
                     return;
                 }
-
                 // 2. 获取用户输入的权重
                 double positionWeight = weightDialog.PositionWeight;
                 double angleWeight = weightDialog.AngleWeight;

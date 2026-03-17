@@ -12,7 +12,6 @@
       TextOptions.TextRenderingMode="ClearType"
       RenderOptions.BitmapScalingMode="HighQuality"
       RenderOptions.ClearTypeHint="Enabled">
-
     <Page.Resources>
         <!-- 阴影效果 -->
         <DropShadowEffect x:Key="CardShadow" BlurRadius="15" Opacity="0.15" ShadowDepth="2" Color="#2C3E50"/>

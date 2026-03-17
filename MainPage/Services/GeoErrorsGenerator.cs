@@ -16,7 +16,6 @@ namespace MainPage.Services
             // 这里仅作为示例
             double[] errors = new double[30];
             Random rand = new Random();
-
             for (int i = 0; i < 30; i++)
             {
                 // 误差与公差和随机性相关

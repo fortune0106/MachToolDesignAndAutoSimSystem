@@ -127,6 +127,7 @@ namespace MainPage.Views.NewProject
             {
                 MessageBox.Show($"发生错误: {ex.Message}", "错误",
                     MessageBoxButton.OK, MessageBoxImage.Error);
+
             }
         }
 

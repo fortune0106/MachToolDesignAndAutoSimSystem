@@ -17,7 +17,6 @@ namespace MainPage.Models
         public double[][] ParetoFront { get; set; }
         public int ParetoCount => ParetoFront?.Length ?? 0;
         public WeightParameters UserWeights { get; set; }
-
         public string ToExportString()
         {
             var sb = new StringBuilder();
