@@ -92,5 +92,8 @@ namespace SqlHelper.Services
         /// <param name="resultInfo">执行结果信息</param>
         /// <returns>0 成功；-1 错误</returns>
         int UpdateEquations(string tableName, Dictionary<string, string> equations, out string resultInfo);
+
+        int ExecuteSql(string connectionString, List<string> sqlStatements, out string resultInfo);
+        int ExecuteSqlWithResults(string connectionString, List<string> sqlStatements, out List<object> results, out string resultInfo);
     }
 }

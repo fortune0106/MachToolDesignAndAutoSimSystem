@@ -756,5 +756,232 @@ namespace SqlHelper.Services
             return 0;
         }
 
+        /// <summary>
+        /// 执行一个或多个SQL语句（批处理）
+        /// </summary>
+        /// <param name="connectionString">数据库连接字符串</param>
+        /// <param name="sqlStatements">要执行的SQL语句列表</param>
+        /// <param name="resultInfo">执行结果信息</param>
+        /// <returns>0 成功；-1 错误</returns>
+        public int ExecuteSql(string connectionString, List<string> sqlStatements, out string resultInfo)
+        {
+            resultInfo = "";
+
+            if (sqlStatements == null || sqlStatements.Count == 0)
+            {
+                resultInfo = "SQL语句列表为空";
+                return -1;
+            }
+
+            try
+            {
+                using (var conn = new MySqlConnection(connectionString))
+                {
+                    conn.Open();
+                    int totalAffectedRows = 0;
+
+                    using (var tran = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            foreach (var sql in sqlStatements)
+                            {
+                                if (string.IsNullOrWhiteSpace(sql))
+                                    continue;
+
+                                using (var cmd = new MySqlCommand(sql, conn, tran))
+                                {
+                                    // 判断是否为查询语句（SELECT）
+                                    bool isQuery = sql.TrimStart().StartsWith("SELECT", StringComparison.OrdinalIgnoreCase);
+
+                                    if (isQuery)
+                                    {
+                                        // 如果是查询语句，使用ExecuteReader
+                                        using (var reader = cmd.ExecuteReader())
+                                        {
+                                            // 读取但不处理结果集，只统计行数
+                                            int rowCount = 0;
+                                            while (reader.Read())
+                                            {
+                                                rowCount++;
+                                            }
+                                            totalAffectedRows += rowCount;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        // 非查询语句执行ExecuteNonQuery
+                                        int affectedRows = cmd.ExecuteNonQuery();
+                                        totalAffectedRows += affectedRows;
+                                    }
+                                }
+                            }
+
+                            tran.Commit();
+                            resultInfo = $"批处理执行成功，共处理 {totalAffectedRows} 行数据";
+                            return 0;
+                        }
+                        catch (Exception ex)
+                        {
+                            tran.Rollback();
+                            throw; // 重新抛出异常，由外层catch处理
+                        }
+                    }
+                }
+            }
+            catch (MySqlException ex)
+            {
+                switch (ex.Number)
+                {
+                    case 0:
+                        resultInfo = $"服务器拒绝连接：{ex.Message}";
+                        break;
+                    case 1042:
+                        resultInfo = $"无法解析服务器地址";
+                        break;
+                    case 1045:
+                        resultInfo = $"认证失败：请检查用户名/密码";
+                        break;
+                    case 1146:
+                        resultInfo = $"表不存在：{ex.Message}";
+                        break;
+                    case 1064:
+                        resultInfo = $"SQL语法错误：{ex.Message}";
+                        break;
+                    default:
+                        resultInfo = $"MySQL错误({ex.Number})：{ex.Message}";
+                        break;
+                }
+                return -1;
+            }
+            catch (TimeoutException)
+            {
+                resultInfo = "连接超时：请检查网络或服务器状态";
+                return -1;
+            }
+            catch (Exception ex)
+            {
+                resultInfo = $"系统错误：{ex.GetType().Name} - {ex.Message}";
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// 执行一个或多个SQL语句（批处理），并返回每个SQL语句的执行结果
+        /// </summary>
+        /// <param name="connectionString">数据库连接字符串</param>
+        /// <param name="sqlStatements">要执行的SQL语句列表</param>
+        /// <param name="results">每个SQL语句的执行结果（如果是查询语句，返回数据行；如果是非查询语句，返回影响行数）</param>
+        /// <param name="resultInfo">执行结果信息</param>
+        /// <returns>0 成功；-1 错误</returns>
+        public int ExecuteSqlWithResults(string connectionString, List<string> sqlStatements, out List<object> results, out string resultInfo)
+        {
+            results = new List<object>();
+            resultInfo = "";
+
+            if (sqlStatements == null || sqlStatements.Count == 0)
+            {
+                resultInfo = "SQL语句列表为空";
+                return -1;
+            }
+
+            try
+            {
+                using (var conn = new MySqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    using (var tran = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            foreach (var sql in sqlStatements)
+                            {
+                                if (string.IsNullOrWhiteSpace(sql))
+                                    continue;
+
+                                using (var cmd = new MySqlCommand(sql, conn, tran))
+                                {
+                                    // 判断是否为查询语句（SELECT）
+                                    bool isQuery = sql.TrimStart().StartsWith("SELECT", StringComparison.OrdinalIgnoreCase);
+
+                                    if (isQuery)
+                                    {
+                                        // 查询语句：返回数据行
+                                        var queryResults = new List<Dictionary<string, object>>();
+                                        using (var reader = cmd.ExecuteReader())
+                                        {
+                                            while (reader.Read())
+                                            {
+                                                var row = new Dictionary<string, object>();
+                                                for (int i = 0; i < reader.FieldCount; i++)
+                                                {
+                                                    string columnName = reader.GetName(i);
+                                                    object value = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                                                    row[columnName] = value;
+                                                }
+                                                queryResults.Add(row);
+                                            }
+                                        }
+                                        results.Add(new { Type = "Query", Data = queryResults, RowCount = queryResults.Count });
+                                    }
+                                    else
+                                    {
+                                        // 非查询语句：返回影响行数
+                                        int affectedRows = cmd.ExecuteNonQuery();
+                                        results.Add(new { Type = "NonQuery", AffectedRows = affectedRows });
+                                    }
+                                }
+                            }
+
+                            tran.Commit();
+                            resultInfo = $"批处理执行成功，共执行 {sqlStatements.Count} 条语句";
+                            return 0;
+                        }
+                        catch (Exception ex)
+                        {
+                            tran.Rollback();
+                            throw;
+                        }
+                    }
+                }
+            }
+            catch (MySqlException ex)
+            {
+                switch (ex.Number)
+                {
+                    case 0:
+                        resultInfo = $"服务器拒绝连接：{ex.Message}";
+                        break;
+                    case 1042:
+                        resultInfo = $"无法解析服务器地址";
+                        break;
+                    case 1045:
+                        resultInfo = $"认证失败：请检查用户名/密码";
+                        break;
+                    case 1146:
+                        resultInfo = $"表不存在：{ex.Message}";
+                        break;
+                    case 1064:
+                        resultInfo = $"SQL语法错误：{ex.Message}";
+                        break;
+                    default:
+                        resultInfo = $"MySQL错误({ex.Number})：{ex.Message}";
+                        break;
+                }
+                return -1;
+            }
+            catch (TimeoutException)
+            {
+                resultInfo = "连接超时：请检查网络或服务器状态";
+                return -1;
+            }
+            catch (Exception ex)
+            {
+                resultInfo = $"系统错误：{ex.GetType().Name} - {ex.Message}";
+                return -1;
+            }
+        }
+
     }
 }

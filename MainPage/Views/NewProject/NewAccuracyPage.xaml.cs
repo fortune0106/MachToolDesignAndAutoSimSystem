@@ -1,5 +1,6 @@
 using System.Windows.Controls;
 using MainPage.ViewModels;
+using SqlHelper.Services;
 
 namespace MainPage.Views
 {

@@ -5,12 +5,14 @@ using MathNet.Numerics;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.Optimization;
 using MonteCarloSimulation;
+using SqlHelper.Services;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
+using System.Net.NetworkInformation;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -831,6 +833,54 @@ namespace MainPage.ViewModels
                         ReverseProgressText = "优化完成！";
                     });
                 });
+                //将结果存入数据库
+                List<string> sqlList = new List<string>();
+                string dateNow = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                AppConfigService appConfigService = new AppConfigService();
+                // 从 app_config.json 的 DataBase_Confige 节读取配置
+                var server = appConfigService.GetValue("DataBase_Confige", "mysql", "");
+                var port = appConfigService.GetValue("DataBase_Confige", "port", "3306");
+                var database = appConfigService.GetValue("DataBase_Confige", "data_base", "");
+                var userName = appConfigService.GetValue("DataBase_Confige", "id", "");
+                var password = appConfigService.GetValue("DataBase_Confige", "password", "");
+
+                if (string.IsNullOrWhiteSpace(server))
+                {
+                    MessageBox.Show($"未配置数据库，请在 configs/app_config.json 中设置 DataBase_Confige", "错误",
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                var connString = $"server={server};port={port};database={database};user={userName};password={password};";
+                for (int i = 0;i< resultData.Tolerances.Count(); i++)
+                {
+                    string item = resultData.Tolerances[i].ToString("F4");
+                    string sql = "insert into precisiondistribution(controldata,datatype,createtime,modelnum) values(";
+                    if (i < 22)
+                    {
+                        sql = sql + "'" + item + "','X轴'," + "'" + dateNow + "'" + ",'test1')";
+                    }
+                    else if (i >= 22 && i < 44)
+                    {
+                        sql = sql + "'" + item + "','Y轴'," + "'" + dateNow + "'" + ",'test1')";
+                    }
+                    else if (i >= 44 &&i < 66)
+                    {
+                        sql = sql + "'" + item + "','Z轴'," + "'" + dateNow + "'" + ",'test1')";
+                    }
+                    else if (i >= 66 && i < 73)
+                    {
+                        sql = sql + "'" + item + "','A轴'," + "'" + dateNow + "'" + ",'test1')";
+                    }
+                    else
+                    {
+                        sql = sql + "'" + item + "','C轴'," + "'" + dateNow + "'" + ",'test1')";
+                    }
+                    sqlList.Add(sql);
+                }
+                string resultCount = "";
+                MySqlDatabase sqlDatabase=new MySqlDatabase();
+                sqlDatabase.ExecuteSql(connString, sqlList,out resultCount);
 
                 // 显示结果页面 - 修正后的代码
                 Application.Current.Dispatcher.Invoke(() =>
