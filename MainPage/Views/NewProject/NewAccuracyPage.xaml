@@ -307,6 +307,82 @@
                                   Padding="15"
                                   PanningMode="Both">
                         <StackPanel>
+                            <Border BorderBrush="{StaticResource AColor}" 
+                                    BorderThickness="2" 
+                                    CornerRadius="8" 
+                                    Margin="0,0,0,15"
+                                    Background="White">
+                                <Expander Header="目标齿轮参数" 
+                                          IsExpanded="True"
+                                          Foreground="{StaticResource AColor}"
+                                          FontWeight="SemiBold"
+                                          Background="White"
+                                          FontFamily="Microsoft YaHei"
+                                          FontSize="14">
+                                    <Grid Margin="10,10,5,5">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <!-- 目标齿轮参数 -->
+                                        <GroupBox Header="" 
+                                                  Style="{StaticResource ModernGroupBoxStyle}"
+                                                  BorderBrush="{StaticResource AColor}">
+                                            <UniformGrid Columns="3" Margin="5">
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="模数Mn(mm)" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[model], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="齿数z" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[teethNumber], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="变位系数Xn" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[profileShiftCoefficient], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="齿轮性质" Style="{StaticResource LabelTextStyle}"/>
+                                                    <ComboBox SelectedValue="{Binding AAxis.DisplayParameters[gearType], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                              SelectedValuePath="Tag">
+                                                        <ComboBoxItem Content="外齿轮" Tag="1"/>
+                                                        <ComboBoxItem Content="内齿轮" Tag="-1"/>
+                                                    </ComboBox>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="齿宽b(mm)" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[faceWidth], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="旋转角β(°)" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[helixAngle], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="法向压力角@n(°)" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[normalPressureAngle], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="齿顶高系数" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[addendumCoefficient], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="顶隙系数" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[clearanceCoefficient], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                            </UniformGrid>
+                                        </GroupBox>
+                                    </Grid>
+                                </Expander>
+                            </Border>
                             <!-- A轴输入参数 -->
                             <Border BorderBrush="{StaticResource AColor}" 
                                     BorderThickness="2" 
@@ -327,7 +403,7 @@
                                         </Grid.RowDefinitions>
 
                                         <!-- 几何参数 -->
-                                        <GroupBox Header="几何参数" 
+                                        <!--<GroupBox Header="几何参数" 
                                                   Style="{StaticResource ModernGroupBoxStyle}"
                                                   BorderBrush="{StaticResource AColor}">
                                             <UniformGrid Columns="2" Margin="5">
@@ -367,10 +443,10 @@
                                                              Text="{Binding AAxis.DisplayParameters[diameter_horizontal_plate], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                 </StackPanel>
                                             </UniformGrid>
-                                        </GroupBox>
+                                        </GroupBox>-->
 
                                         <!-- 公差参数 -->
-                                        <GroupBox Header="公差参数" 
+                                        <GroupBox Header="公差参数(mm)" 
                                                   Grid.Row="1"
                                                   Style="{StaticResource ModernGroupBoxStyle}"
                                                   BorderBrush="{StaticResource AColor}">
@@ -439,7 +515,7 @@
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="几何参数" 
+                                        <!--<GroupBox Header="几何参数" 
                                                   Style="{StaticResource ModernGroupBoxStyle}"
                                                   BorderBrush="{StaticResource CColor}">
                                             <UniformGrid Columns="2" Margin="5">
@@ -494,9 +570,9 @@
                                                              Text="{Binding CAxis.DisplayParameters[diameter_workplatform], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                 </StackPanel>
                                             </UniformGrid>
-                                        </GroupBox>
+                                        </GroupBox>-->
 
-                                        <GroupBox Header="公差参数" 
+                                        <GroupBox Header="公差参数(mm)" 
                                                   Grid.Row="1"
                                                   Style="{StaticResource ModernGroupBoxStyle}"
                                                   BorderBrush="{StaticResource CColor}">
@@ -558,26 +634,26 @@
 
                             <!-- X轴输入参数 -->
                             <Border BorderBrush="{StaticResource XColor}" 
-        BorderThickness="2" 
-        CornerRadius="8" 
-        Margin="0,0,0,15"
-        Background="White">
+                                    BorderThickness="2" 
+                                    CornerRadius="8" 
+                                    Margin="0,0,0,15"
+                                    Background="White">
                                 <Expander Header="✖️ X轴参数" 
-             IsExpanded="False"
-             Foreground="{StaticResource XColor}"
-             FontWeight="SemiBold"
-             Background="White"
-             FontFamily="Microsoft YaHei"
-             FontSize="14">
+                                          IsExpanded="False"
+                                          Foreground="{StaticResource XColor}"
+                                          FontWeight="SemiBold"
+                                          Background="White"
+                                          FontFamily="Microsoft YaHei"
+                                          FontSize="14">
                                     <Grid Margin="10,10,5,5">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="几何参数" 
-                      Style="{StaticResource ModernGroupBoxStyle}"
-                      BorderBrush="{StaticResource XColor}">
+                                        <!--<GroupBox Header="几何参数" 
+                                                  Style="{StaticResource ModernGroupBoxStyle}"
+                                                  BorderBrush="{StaticResource XColor}">
                                             <UniformGrid Columns="2" Margin="5">
                                                 <StackPanel Margin="3">
                                                     <TextBlock Text="X_position" Style="{StaticResource LabelTextStyle}"/>
@@ -635,9 +711,9 @@
                                  Text="{Binding XAxis.DisplayParameters[screw_length], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                 </StackPanel>
                                             </UniformGrid>
-                                        </GroupBox>
+                                        </GroupBox>-->
 
-                                        <GroupBox Header="公差参数" 
+                                        <GroupBox Header="公差参数(mm)" 
                       Grid.Row="1"
                       Style="{StaticResource ModernGroupBoxStyle}"
                       BorderBrush="{StaticResource XColor}">
@@ -755,11 +831,11 @@
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
                                      Text="{Binding XAxis.DisplayParameters[t22_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
-                                                    <StackPanel Margin="3">
+                                                    <!--<StackPanel Margin="3">
                                                         <TextBlock Text="t23_X" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
                                      Text="{Binding XAxis.DisplayParameters[t23_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
+                                                    </StackPanel>-->
                                                 </UniformGrid>
                                             </ScrollViewer>
                                         </GroupBox>
@@ -786,7 +862,7 @@
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="几何参数" 
+                                        <!--<GroupBox Header="几何参数" 
                       Style="{StaticResource ModernGroupBoxStyle}"
                       BorderBrush="{StaticResource YColor}">
                                             <UniformGrid Columns="2" Margin="5">
@@ -846,9 +922,9 @@
                                  Text="{Binding YAxis.DisplayParameters[screw_length_VP], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                 </StackPanel>
                                             </UniformGrid>
-                                        </GroupBox>
+                                        </GroupBox>-->
 
-                                        <GroupBox Header="公差参数" 
+                                        <GroupBox Header="公差参数(mm)" 
                       Grid.Row="1"
                       Style="{StaticResource ModernGroupBoxStyle}"
                       BorderBrush="{StaticResource YColor}">
@@ -992,7 +1068,7 @@
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="几何参数" 
+                                        <!--<GroupBox Header="几何参数" 
                       Style="{StaticResource ModernGroupBoxStyle}"
                       BorderBrush="{StaticResource ZColor}">
                                             <UniformGrid Columns="2" Margin="5">
@@ -1052,9 +1128,9 @@
                                  Text="{Binding ZAxis.DisplayParameters[screw_length_pillar], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                 </StackPanel>
                                             </UniformGrid>
-                                        </GroupBox>
+                                        </GroupBox>-->
 
-                                        <GroupBox Header="公差参数 " 
+                                        <GroupBox Header="公差参数(mm) " 
                       Grid.Row="1"
                       Style="{StaticResource ModernGroupBoxStyle}"
                       BorderBrush="{StaticResource ZColor}">
@@ -1321,7 +1397,7 @@
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="位置误差" 
+                                        <GroupBox Header="位置误差(mm)" 
                                                   Grid.Row="0" 
                                                   BorderBrush="{StaticResource AColor}"
                                                   Foreground="#2c3e50"
@@ -1353,7 +1429,7 @@
                                             </UniformGrid>
                                         </GroupBox>
 
-                                        <GroupBox Header="角度误差" 
+                                        <GroupBox Header="角度误差(rad)" 
                                                   Grid.Row="1"
                                                   BorderBrush="{StaticResource AColor}"
                                                   Foreground="#2c3e50"
@@ -1405,7 +1481,7 @@
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="位置误差" 
+                                        <GroupBox Header="位置误差(mm)" 
                                                   Grid.Row="0" 
                                                   BorderBrush="{StaticResource CColor}"
                                                   Foreground="#2c3e50"
@@ -1437,7 +1513,7 @@
                                             </UniformGrid>
                                         </GroupBox>
 
-                                        <GroupBox Header="角度误差" 
+                                        <GroupBox Header="角度误差(rad)" 
                                                   Grid.Row="1"
                                                   BorderBrush="{StaticResource CColor}"
                                                   Foreground="#2c3e50"
@@ -1489,7 +1565,7 @@
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="位置误差" 
+                                        <GroupBox Header="位置误差(mm)" 
                                                   Grid.Row="0" 
                                                   BorderBrush="{StaticResource XColor}"
                                                   Foreground="#2c3e50"
@@ -1521,7 +1597,7 @@
                                             </UniformGrid>
                                         </GroupBox>
 
-                                        <GroupBox Header="角度误差" 
+                                        <GroupBox Header="角度误差(rad)" 
                                                   Grid.Row="1"
                                                   BorderBrush="{StaticResource XColor}"
                                                   Foreground="#2c3e50"
@@ -1573,7 +1649,7 @@
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="位置误差" 
+                                        <GroupBox Header="位置误差(mm)" 
                                                   Grid.Row="0" 
                                                   BorderBrush="{StaticResource YColor}"
                                                   Foreground="#2c3e50"
@@ -1605,7 +1681,7 @@
                                             </UniformGrid>
                                         </GroupBox>
 
-                                        <GroupBox Header="角度误差" 
+                                        <GroupBox Header="角度误差(rad)" 
                                                   Grid.Row="1"
                                                   BorderBrush="{StaticResource YColor}"
                                                   Foreground="#2c3e50"
@@ -1657,7 +1733,7 @@
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="位置误差" 
+                                        <GroupBox Header="位置误差(mm)" 
                                                   Grid.Row="0" 
                                                   BorderBrush="{StaticResource ZColor}"
                                                   Foreground="#2c3e50"
@@ -1689,7 +1765,7 @@
                                             </UniformGrid>
                                         </GroupBox>
 
-                                        <GroupBox Header="角度误差" 
+                                        <GroupBox Header="角度误差(rad)" 
                                                   Grid.Row="1"
                                                   BorderBrush="{StaticResource ZColor}"
                                                   Foreground="#2c3e50"

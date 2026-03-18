@@ -109,7 +109,7 @@ namespace MainPage.ViewModels
         {
             var newParams = GearParams.Clone();
 
-            if (gearAccuracyGrade.HasValue) newParams.GearAccuracyGrade = gearAccuracyGrade.Value;
+            //if (gearAccuracyGrade.HasValue) newParams.GearAccuracyGrade = gearAccuracyGrade.Value;
             if (module.HasValue) newParams.Module = module.Value;
             if (teethNumber.HasValue) newParams.TeethNumber = teethNumber.Value;
             if (targetPitchError.HasValue) newParams.TargetPitchError = targetPitchError.Value;
@@ -279,7 +279,7 @@ namespace MainPage.ViewModels
         private void SetDefaultValues()
         {
             // ===== 齿轮 / 工艺参数 =====
-            GearParams.GearAccuracyGrade = 6;
+            //GearParams.GearAccuracyGrade = 6;
             GearParams.Module = 3.0;
             GearParams.TeethNumber = 20;
             GearParams.TargetPitchError = 10.0;
@@ -365,86 +365,114 @@ namespace MainPage.ViewModels
 
         public string ForwardAnalysis(GearParameters GearParams, MachineErrors MachineErrs)
         {
-            double m = GearParams.Module;
-            double z = GearParams.TeethNumber;
-            double r = m * z / 2.0;          // 分度圆半径
-            double arcsec = Math.PI / 648000.0; // 角秒 → rad
-            // ========= 直线轴 =========
-            double errX =
-                Abs(MachineErrs.DxX, MachineErrs.DyX, MachineErrs.DzX) +
-                m * Abs(MachineErrs.ExX, MachineErrs.EyX, MachineErrs.EzX);
+            // 基本齿轮参数
+            double m = GearParams.Module;                          // 模数 (mm)
+            double z = GearParams.TeethNumber;                     // 齿数
+            double xn = GearParams.ProfileShiftCoefficient;        // 变位系数
+            double b = GearParams.FaceWidth;                        // 齿宽 (mm)
+            double beta = GearParams.HelixAngle;                    // 螺旋角 (°)
+            double alpha_n = GearParams.NormalPressureAngle;        // 法向压力角 (°)
+            int gearType = GearParams.GearType;                     // 内外齿轮方向
+            double ha_star = GearParams.AddendumCoefficient;        // 齿顶高系数
+            double hc_star = GearParams.ClearanceCoefficient;       // 顶隙系数
 
-            double errY =
-                Abs(MachineErrs.DxY, MachineErrs.DyY, MachineErrs.DzY) +
-                m * Abs(MachineErrs.ExY, MachineErrs.EyY, MachineErrs.EzY);
+            // 计算相关几何参数
+            double beta_rad = beta * Math.PI / 180.0;               // 螺旋角 (rad)
+            double alpha_t = Math.Atan2(Math.Tan(alpha_n * Math.PI / 180.0), Math.Cos(beta_rad)); // 端面压力角
+            double mt = m / Math.Cos(beta_rad);                      // 端面模数
+            double r = mt * z / 2.0;                                 // 分度圆半径
+            double rb = r * Math.Cos(alpha_t);                       // 基圆半径
+            double ra = r + m * (ha_star + xn);                      // 齿顶圆半径（简化计算）
+            double rf = r - m * (ha_star + hc_star - xn);            // 齿根圆半径（简化计算）
 
-            double errZ =
-                Abs(MachineErrs.DxZ, MachineErrs.DyZ, MachineErrs.DzZ) +
-                m * Abs(MachineErrs.ExZ, MachineErrs.EyZ, MachineErrs.EzZ);
+            double arcsec = Math.PI / 648000.0;                      // 角秒 → rad
 
-            // ========= A轴（转角 + 偏置 + 安装）=========
-            double errA =
-                Abs(MachineErrs.DxA, MachineErrs.DyA, MachineErrs.DzA) +
-                r * Abs(MachineErrs.ExA, MachineErrs.EyA, MachineErrs.EzA) +
-                Abs(MachineErrs.DAy, MachineErrs.DAz) +
-                r * Abs(MachineErrs.BetaAz, MachineErrs.GammaAy);
+            // 辅助函数：向量模长
+            double Abs(params double[] values) => Math.Sqrt(values.Sum(v => v * v));
 
-            // ========= C轴（最关键）=========
-            double errC =
-                Abs(MachineErrs.DxC, MachineErrs.DyC, MachineErrs.DzC) +
-                r * Abs(MachineErrs.ExC, MachineErrs.EyC, MachineErrs.EzC) +
-                Abs(MachineErrs.DCx, MachineErrs.DCy) +
-                r * Abs(MachineErrs.AlphaCy, MachineErrs.BetaCx);
+            // ========= 直线轴误差 =========
+            double errX = Abs(MachineErrs.DxX, MachineErrs.DyX, MachineErrs.DzX) +
+                          m * Abs(MachineErrs.ExX, MachineErrs.EyX, MachineErrs.EzX);
 
-            // ========= 回转精度（页面值 arcsec）=========
-            double errCAxis =
-                r * GearParams.CAxisAccuracy * arcsec;
+            double errY = Abs(MachineErrs.DxY, MachineErrs.DyY, MachineErrs.DzY) +
+                          m * Abs(MachineErrs.ExY, MachineErrs.EyY, MachineErrs.EzY);
 
-            // ========= 直线度 =========
-            double errInstall =
-                Abs(MachineErrs.Szx, MachineErrs.Syx, MachineErrs.Syz);
+            double errZ = Abs(MachineErrs.DxZ, MachineErrs.DyZ, MachineErrs.DzZ) +
+                          m * Abs(MachineErrs.ExZ, MachineErrs.EyZ, MachineErrs.EzZ);
 
-            // ========= 其他 =========
+            // ========= A轴误差（考虑齿宽影响） =========
+            double errA = Abs(MachineErrs.DxA, MachineErrs.DyA, MachineErrs.DzA) +
+                          b * 0.5 * Abs(MachineErrs.ExA, MachineErrs.EyA, MachineErrs.EzA) +  // 使用齿宽一半作为力臂
+                          Abs(MachineErrs.DAy, MachineErrs.DAz) +
+                          r * Abs(MachineErrs.BetaAz, MachineErrs.GammaAy);
+
+            // ========= C轴误差（最关键，考虑基圆半径） =========
+            double errC = Abs(MachineErrs.DxC, MachineErrs.DyC, MachineErrs.DzC) +
+                          rb * Abs(MachineErrs.ExC, MachineErrs.EyC, MachineErrs.EzC) +        // 使用基圆半径
+                          Abs(MachineErrs.DCx, MachineErrs.DCy) +
+                          rb * Abs(MachineErrs.AlphaCy, MachineErrs.BetaCx);
+
+            // ========= 回转精度（考虑螺旋角影响） =========
+            double errCAxis = rb * GearParams.CAxisAccuracy * arcsec * Math.Cos(beta_rad);
+
+            // ========= 安装误差（垂直度等） =========
+            double errInstall = Abs(MachineErrs.Szx, MachineErrs.Syx, MachineErrs.Syz) * b;     // 垂直度误差乘以齿宽
+
+            // ========= 其他误差 =========
             double errSpindle = GearParams.SpindleRunout;
             double errRepeat = GearParams.XAxisRepeat;
 
-            // ========= 齿形误差计算 =========
-            // 齿形误差主要受刀具轨迹、主轴跳动和C轴回转精度影响
+            // ========= 齿形误差计算（渐开线齿形） =========
+            // 齿形误差主要受刀具轨迹、C轴精度和主轴跳动影响
             double profileError = Math.Sqrt(
-                Math.Pow(errC * 0.3, 2) +           // C轴误差对齿形的影响系数
-                Math.Pow(errCAxis * 0.5, 2) +        // 回转精度对齿形的影响
-                Math.Pow(errSpindle * 0.8, 2) +       // 主轴跳动对齿形的影响
-                Math.Pow(errX * 0.2, 2)               // X轴误差对齿形的影响
+                Math.Pow(errC * 0.35, 2) +                             // C轴误差对齿形的影响（考虑基圆）
+                Math.Pow(errCAxis * 0.6, 2) +                           // 回转精度对齿形的影响（考虑螺旋角）
+                Math.Pow(errSpindle * 0.8, 2) +                         // 主轴跳动对齿形的影响
+                Math.Pow(errX * 0.15, 2) +                              // X轴误差影响
+                Math.Pow(errRepeat * 0.2, 2)                            // 重复定位精度影响
             );
 
-            // ========= 齿向误差计算 =========
-            // 齿向误差主要受导轨直线度、Z轴和A轴误差影响
+            // ========= 齿向误差计算（螺旋线） =========
+            // 齿向误差主要受导轨直线度、Z轴、A轴和安装误差影响
             double helixError = Math.Sqrt(
-                Math.Pow(errZ * 0.6, 2) +             // Z轴误差对齿向的影响
-                Math.Pow(errA * 0.4, 2) +              // A轴误差对齿向的影响
-                Math.Pow(errInstall * 0.7, 2) +         // 安装误差对齿向的影响
-                Math.Pow(errY * 0.3, 2)                 // Y轴误差对齿向的影响
+                Math.Pow(errZ * 0.5, 2) +                               // Z轴误差对齿向的影响
+                Math.Pow(errA * 0.45, 2) +                              // A轴误差对齿向的影响（考虑齿宽）
+                Math.Pow(errInstall * 0.7, 2) +                         // 安装误差对齿向的影响
+                Math.Pow(errY * 0.3, 2) +                               // Y轴误差影响
+                Math.Pow(errRepeat * 0.15, 2)                           // 重复定位精度影响
             );
-            // ========= 综合误差RSS合成 =========
-            double total =
-                Math.Sqrt(
-                    errX * errX +
-                    errY * errY +
-                    errZ * errZ +
-                    errA * errA +
-                    errC * errC +
-                    errCAxis * errCAxis +
-                    errInstall * errInstall +
-                    errSpindle * errSpindle +
-                    errRepeat * errRepeat
-                );
 
-            double totalUm = total;
+            // ========= 齿距误差计算 =========
+            // 齿距误差主要受分度精度影响
+            double pitchError = Math.Sqrt(
+                Math.Pow(errC * 0.4, 2) +                               // C轴分度误差
+                Math.Pow(errCAxis * 0.3, 2) +                           // 回转精度影响
+                Math.Pow(errSpindle * 0.25, 2) +                        // 主轴跳动影响
+                Math.Pow(errRepeat * 0.2, 2)                            // 重复定位精度影响
+            );
+
             // ========= 齿距累积误差 =========
-            double pitchAccumulatedError = total;      // 原有的综合误差作为齿距累积误差
+            double pitchAccumulatedError = pitchError * 2.5;            // 累积误差约为单齿距误差的2.5倍
 
             // ========= 单齿齿距误差 =========
-            double pitchSingleError = pitchAccumulatedError * 0.3;  // 单齿齿距误差约为累积误差的30%
+            double pitchSingleError = pitchError;
+
+            // ========= 考虑内外齿轮差异 =========
+            if (gearType == -1) // 内齿轮
+            {
+                profileError *= 0.95;           // 内齿轮齿形误差通常略小
+                helixError *= 1.05;              // 内齿轮齿向误差可能略大
+                pitchError *= 1.1;               // 内齿轮齿距误差可能略大
+            }
+
+            // ========= 考虑螺旋角影响 =========
+            double cosBeta = Math.Cos(beta_rad);
+            double sinBeta = Math.Sin(beta_rad);
+
+            // 螺旋角对各项误差的修正
+            profileError *= (1 + 0.1 * sinBeta);     // 螺旋角增大，齿形误差略有增加
+            helixError *= (1 + 0.15 * sinBeta);       // 螺旋角对齿向误差影响更大
+            pitchError *= (1 + 0.05 * sinBeta);       // 螺旋角对齿距影响较小
 
             // ========= 精度等级评估 =========
             string pitchGrade = GetDINGrade(pitchSingleError, m);
@@ -452,111 +480,74 @@ namespace MainPage.ViewModels
             string helixGrade = GetDINGrade(helixError, m);
             string overallGrade = GetOverallGrade(pitchGrade, profileGrade, helixGrade);
 
+            // ========= 转换为微米单位 =========
+            pitchAccumulatedError *= 1000;
+            pitchSingleError *= 1000;
+            profileError *= 1000;
+            helixError *= 1000;
+
             // ========= 输出 =========
             var sb = new StringBuilder();
-            sb.AppendLine("=== 正向精度预测（完整参数）===");
-            sb.AppendLine($"【综合误差】");
-            sb.AppendLine($"齿距误差 ：{pitchAccumulatedError.ToString("F2")} μm，精度等级：{pitchGrade}");
-            //sb.AppendLine($"单齿齿距误差 (fpt)：{pitchSingleError.ToString("F2")} μm");
-            sb.AppendLine($"齿形误差 ：{profileError.ToString("F2")} μm，精度等级：{profileGrade}");
-            sb.AppendLine($"齿向误差 ：{helixError.ToString("F2")} μm，精度等级：{helixGrade}");
+            sb.AppendLine("=== 正向精度预测 ===");
+            //sb.AppendLine("【齿轮参数】");
+            //sb.AppendLine($"模数 mn = {m.ToString("F2")} mm, 齿数 z = {z}, 变位系数 xn = {xn.ToString("F3")}");
+            //sb.AppendLine($"齿宽 b = {b.ToString("F1")} mm, 螺旋角 β = {beta.ToString("F2")}°, 压力角 αn = {alpha_n.ToString("F1")}°");
+            //sb.AppendLine($"齿轮类型: {(gearType == 1 ? "外齿轮" : "内齿轮")}");
             sb.AppendLine();
 
-            //sb.AppendLine($"【精度等级 DIN 3962】");
-            //sb.AppendLine($"齿距精度等级：{pitchGrade}");
-            //sb.AppendLine($"齿形精度等级：{profileGrade}");
-            //sb.AppendLine($"齿向精度等级：{helixGrade}");
-            //sb.AppendLine($"精度等级：{overallGrade}");
+            sb.AppendLine("【齿面误差预测结果】");
+            sb.AppendLine($"齿距累积误差 Fp：{pitchAccumulatedError.ToString("F2")} μm，精度等级：{pitchGrade}");
+            sb.AppendLine($"单齿齿距误差 fpt：{pitchSingleError.ToString("F2")} μm");
+            sb.AppendLine($"齿形误差 ff ：{profileError.ToString("F2")} μm，精度等级：{profileGrade}");
+            sb.AppendLine($"齿向误差 fβ ：{helixError.ToString("F2")} μm，精度等级：{helixGrade}");
             sb.AppendLine();
 
-            sb.AppendLine($"目标齿距误差：{GearParams.TargetPitchError.ToString("F2")} μm");
-            sb.AppendLine($"判定结果：{(totalUm <= GearParams.TargetPitchError ? "✅ 满足" : "❌ 不满足")}");
-
-            // 详细误差分解（可选，取消注释以显示）
-            /*
-            sb.AppendLine();
-            sb.AppendLine("—— 主要误差贡献（μm）——");
-            sb.AppendLine($"X轴：{(errX * 1000).ToString("F6")}");
-            sb.AppendLine($"Y轴：{(errY * 1000).ToString("F6")}");
-            sb.AppendLine($"Z轴：{(errZ * 1000).ToString("F6")}");
-            sb.AppendLine($"A轴：{(errA * 1000).ToString("F6")}");
-            sb.AppendLine($"C轴：{(errC * 1000).ToString("F6")}");
-            sb.AppendLine($"C轴回转精度：{(errCAxis * 1000).ToString("F6")}");
-            sb.AppendLine($"安装误差：{(errInstall * 1000).ToString("F6")}");
-            sb.AppendLine($"主轴跳动：{(errSpindle * 1000).ToString("F6")}");
-            sb.AppendLine($"重复定位：{(errRepeat * 1000).ToString("F6")}");
-            sb.AppendLine();
-            sb.AppendLine("—— 齿形/齿向误差分解 ——");
-            sb.AppendLine($"齿形误差：C轴影响 {errC * 0.3:F2} μm, 回转精度 {errCAxis * 0.5:F2} μm, 主轴跳动 {errSpindle * 0.8:F2} μm");
-            sb.AppendLine($"齿向误差：Z轴影响 {errZ * 0.6:F2} μm, A轴影响 {errA * 0.4:F2} μm, 安装误差 {errInstall * 0.7:F2} μm");
-            */
+            // 可选：显示详细误差分解
+            if (pitchAccumulatedError <= GearParams.TargetPitchError * 1.1) // 接近目标值时显示详细分解
+            {
+                sb.AppendLine("—— 主要误差贡献（原始值 mm）——");
+                sb.AppendLine($"X轴：{errX.ToString("F6")}");
+                sb.AppendLine($"Y轴：{errY.ToString("F6")}");
+                sb.AppendLine($"Z轴：{errZ.ToString("F6")}");
+                sb.AppendLine($"A轴：{errA.ToString("F6")}");
+                sb.AppendLine($"C轴：{errC.ToString("F6")}");
+                sb.AppendLine($"C轴回转精度：{errCAxis.ToString("F6")}");
+                sb.AppendLine($"安装误差：{errInstall.ToString("F6")}");
+                sb.AppendLine($"主轴跳动：{errSpindle.ToString("F6")}");
+                sb.AppendLine($"重复定位：{errRepeat.ToString("F6")}");
+            }
 
             return sb.ToString();
         }
 
-        /// <summary>
-        /// 根据DIN 3962标准评估精度等级
-        /// </summary>
+        // 辅助方法：DIN精度等级评估
         private string GetDINGrade(double error, double module)
         {
-            // DIN 3962 精度等级对应的齿距误差限值（μm）
-            // 基于常用标准简化版，实际应用需根据具体标准调整
-            var gradeLimits = new Dictionary<int, double[]>
-    {
-        // 精度等级: [最小模数, 最大模数, 齿距误差限值]
-        { 1, new double[] { 1, 16, 2.5 } },
-        { 2, new double[] { 1, 16, 4.0 } },
-        { 3, new double[] { 1, 16, 6.0 } },
-        { 4, new double[] { 1, 16, 9.0 } },
-        { 5, new double[] { 1, 16, 13.0 } },
-        { 6, new double[] { 1, 16, 18.0 } },
-        { 7, new double[] { 1, 16, 25.0 } },
-        { 8, new double[] { 1, 16, 36.0 } },
-        { 9, new double[] { 1, 16, 50.0 } },
-        { 10, new double[] { 1, 16, 71.0 } },
-        { 11, new double[] { 1, 16, 100.0 } },
-        { 12, new double[] { 1, 16, 140.0 } }
-    };
+            // 简化的DIN精度等级评估逻辑
+            double baseValue = error * 1000; // 转换为μm
 
-            // 根据模数范围选择最合适的等级
-            foreach (var grade in gradeLimits.OrderBy(g => g.Key))
-            {
-                if (module >= grade.Value[0] && module <= grade.Value[1])
-                {
-                    if (error <= grade.Value[2])
-                        return grade.Key.ToString();
-                }
-            }
-
-            // 超出标准范围
-            if (error > gradeLimits[12][2])
-                return ">12 (超出标准)";
-
-            return "无法确定";
+            if (baseValue < 1.5 + 0.5 * module) return "1";
+            if (baseValue < 2.5 + 0.8 * module) return "2";
+            if (baseValue < 4.0 + 1.2 * module) return "3";
+            if (baseValue < 6.0 + 1.8 * module) return "4";
+            if (baseValue < 9.0 + 2.5 * module) return "5";
+            if (baseValue < 13.0 + 3.5 * module) return "6";
+            if (baseValue < 18.0 + 5.0 * module) return "7";
+            if (baseValue < 25.0 + 7.0 * module) return "8";
+            if (baseValue < 35.0 + 10.0 * module) return "9";
+            if (baseValue < 50.0 + 14.0 * module) return "10";
+            return "11+";
         }
 
-        /// <summary>
-        /// 计算综合精度等级
-        /// </summary>
         private string GetOverallGrade(string pitchGrade, string profileGrade, string helixGrade)
         {
-            var grades = new List<int>();
-
-            if (int.TryParse(pitchGrade, out int p)) grades.Add(p);
-            if (int.TryParse(profileGrade, out int pf)) grades.Add(pf);
-            if (int.TryParse(helixGrade, out int h)) grades.Add(h);
-
-            if (grades.Count == 0)
-                return "无法确定";
-
             // 取最差等级作为综合等级
-            int worstGrade = grades.Max();
+            int pitch = int.Parse(pitchGrade.Replace("+", ""));
+            int profile = int.Parse(profileGrade.Replace("+", ""));
+            int helix = int.Parse(helixGrade.Replace("+", ""));
 
-            // 如果所有等级都在合理范围内，返回平均值（向上取整）
-            if (worstGrade - grades.Min() <= 2)
-                return Math.Ceiling(grades.Average()).ToString();
-
-            return worstGrade.ToString();
+            int worst = Math.Max(pitch, Math.Max(profile, helix));
+            return worst.ToString();
         }
         #endregion
 
