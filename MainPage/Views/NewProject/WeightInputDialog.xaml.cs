@@ -30,8 +30,22 @@ namespace MainPage.Views.NewProject
             // 设置数据上下文
             this.DataContext = this;
 
+            // 设置默认权重值
+            SetDefaultWeights();
+
             // 确保在窗口加载完成后更新总和显示
             this.Loaded += (s, e) => UpdateSum();
+        }
+
+        /// <summary>
+        /// 设置默认权重值
+        /// </summary>
+        private void SetDefaultWeights()
+        {
+            // 设置默认权重值：位置权重0.4，角度权重0.35，成本权重0.25
+            PositionWeightTextBox.Text = "0.4";
+            AngleWeightTextBox.Text = "0.35";
+            CostWeightTextBox.Text = "0.25";
         }
 
         private void InitializeToleranceParameters()
