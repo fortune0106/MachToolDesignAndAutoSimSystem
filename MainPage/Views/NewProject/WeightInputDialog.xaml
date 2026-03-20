@@ -318,9 +318,9 @@
                                         <Border Style="{StaticResource ToleranceRowStyle}">
                                             <StackPanel>
                                                 <UniformGrid Columns="6" Margin="5">
-                                                    <!-- t1 -->
+                                                    <!-- t1 - X轴床身高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t1" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="床身高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T1_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t1_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -328,9 +328,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t2 -->
+                                                    <!-- t2 - X轴床身平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t2" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="床身平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T2_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t2_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -338,9 +338,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t3 -->
+                                                    <!-- t3 - X轴左导轨高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t3" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="左导轨高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T3_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t3_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -348,18 +348,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t4 -->
+                                                    <!-- t4 - X轴左导轨平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t4" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="左导轨平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T4_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t4_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T4_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t4_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t5 -->
+
+                                                    <!-- t5 - X轴左导轨Y轴直线度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t5" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="左导轨Y直线度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T5_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t5_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -367,9 +368,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t6 -->
+                                                    <!-- t6 - X轴左导轨Z轴直线度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t6" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="左导轨Z直线度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T6_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t6_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -377,9 +378,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t7 -->
+                                                    <!-- t7 - X轴右导轨高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t7" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="右导轨高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T7_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t7_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -387,18 +388,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t8 -->
+                                                    <!-- t8 - X轴右导轨平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t8" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="右导轨平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T8_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t8_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T8_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t8_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t9 -->
+
+                                                    <!-- t9 - X轴右导轨Y轴直线度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t9" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="右导轨Y直线度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T9_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t9_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -406,9 +408,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t10 -->
+                                                    <!-- t10 - X轴右导轨Z轴直线度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t10" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="右导轨Z直线度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T10_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t10_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -416,9 +418,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t11 -->
+                                                    <!-- t11 - X轴Y向平行度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t11" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="Y向平行度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T11_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t11_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -426,18 +428,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t12 -->
+                                                    <!-- t12 - X轴Z向平行度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t12" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="Z向平行度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T12_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t12_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T12_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t12_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t13 -->
+
+                                                    <!-- t13 - X轴滑块1高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t13" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块1高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T13_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t13_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -445,9 +448,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t14 -->
+                                                    <!-- t14 - X轴滑块1平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t14" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块1平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T14_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t14_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -455,9 +458,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t15 -->
+                                                    <!-- t15 - X轴滑块2高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t15" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块2高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T15_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t15_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -465,18 +468,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t16 -->
+                                                    <!-- t16 - X轴滑块2平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t16" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块2平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T16_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t16_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T16_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t16_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t17 -->
+
+                                                    <!-- t17 - X轴滑块3高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t17" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块3高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T17_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t17_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -484,9 +488,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t18 -->
+                                                    <!-- t18 - X轴滑块3平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t18" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块3平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T18_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t18_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -494,9 +498,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t19 -->
+                                                    <!-- t19 - X轴滑块4高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t19" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块4高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T19_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t19_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -504,18 +508,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t20 -->
+                                                    <!-- t20 - X轴滑块4平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t20" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块4平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T20_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t20_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T20_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t20_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t21 -->
+
+                                                    <!-- t21 - X轴丝杠系统误差 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t21" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="丝杠系统误差" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T21_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t21_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -523,9 +528,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t22 -->
+                                                    <!-- t22 - X轴丝杠周期误差 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t22" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="丝杠周期误差" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T22_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t22_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -533,9 +538,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t23 -->
+                                                    <!-- t23 - Y轴横向托板高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t23" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="横向托板高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T23_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t23_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -543,18 +548,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t24 -->
+                                                    <!-- t24 - Y轴横向托板平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t24" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="横向托板平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T24_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t24_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T24_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t24_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t25 -->
+
+                                                    <!-- t25 - Y轴上导轨高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t25" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="上导轨高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T25_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t25_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -562,9 +568,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t26 -->
+                                                    <!-- t26 - Y轴上导轨平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t26" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="上导轨平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T26_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t26_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -572,9 +578,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t27 -->
+                                                    <!-- t27 - Y轴上导轨Y轴直线度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t27" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="上导轨Y直线度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T27_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t27_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -582,18 +588,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t28 -->
+                                                    <!-- t28 - Y轴上导轨Z轴直线度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t28" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="上导轨Z直线度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T28_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t28_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T28_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t28_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t29 -->
+
+                                                    <!-- t29 - Y轴下导轨高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t29" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="下导轨高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T29_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t29_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -601,9 +608,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t30 -->
+                                                    <!-- t30 - Y轴下导轨平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t30" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="下导轨平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T30_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t30_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -611,9 +618,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t31 -->
+                                                    <!-- t31 - Y轴下导轨Y轴直线度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t31" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="下导轨Y直线度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T31_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t31_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -621,18 +628,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t32 -->
+                                                    <!-- t32 - Y轴下导轨Z轴直线度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t32" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="下导轨Z直线度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T32_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t32_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T32_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t32_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t33 -->
+
+                                                    <!-- t33 - Y轴Y向平行度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t33" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="Y向平行度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T33_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t33_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -640,9 +648,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t34 -->
+                                                    <!-- t34 - Y轴Z向平行度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t34" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="Z向平行度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T34_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t34_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -650,9 +658,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t35 -->
+                                                    <!-- t35 - Y轴滑块1高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t35" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块1高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T35_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t35_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -660,18 +668,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t36 -->
+                                                    <!-- t36 - Y轴滑块1平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t36" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块1平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T36_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t36_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T36_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t36_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t37 -->
+
+                                                    <!-- t37 - Y轴滑块2高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t37" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块2高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T37_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t37_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -679,9 +688,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t38 -->
+                                                    <!-- t38 - Y轴滑块2平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t38" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块2平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T38_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t38_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -689,9 +698,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t39 -->
+                                                    <!-- t39 - Y轴滑块3高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t39" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块3高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T39_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t39_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -699,18 +708,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t40 -->
+                                                    <!-- t40 - Y轴滑块3平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t40" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块3平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T40_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t40_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T40_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t40_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t41 -->
+
+                                                    <!-- t41 - Y轴滑块4高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t41" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块4高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T41_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t41_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -718,9 +728,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t42 -->
+                                                    <!-- t42 - Y轴滑块4平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t42" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块4平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T42_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t42_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -728,9 +738,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t43 -->
+                                                    <!-- t43 - Y轴丝杠系统误差 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t43" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="丝杠系统误差" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T43_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t43_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -738,18 +748,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t44 -->
+                                                    <!-- t44 - Y轴丝杠周期误差 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t44" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="丝杠周期误差" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T44_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t44_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T44_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t44_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t45 -->
+
+                                                    <!-- t45 - Z轴立柱长度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t45" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="立柱长度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T45_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t45_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -757,9 +768,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t46 -->
+                                                    <!-- t46 - Z轴立柱平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t46" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="立柱平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T46_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t46_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -767,9 +778,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t47 -->
+                                                    <!-- t47 - Z轴左导轨高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t47" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="左导轨高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T47_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t47_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -777,18 +788,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t48 -->
+                                                    <!-- t48 - Z轴左导轨平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t48" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="左导轨平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T48_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t48_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T48_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t48_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t49 -->
+
+                                                    <!-- t49 - Z轴左导轨Y轴直线度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t49" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="左导轨Y直线度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T49_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t49_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -796,9 +808,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t50 -->
+                                                    <!-- t50 - Z轴左导轨Z轴直线度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t50" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="左导轨Z直线度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T50_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t50_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -806,9 +818,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t51 -->
+                                                    <!-- t51 - Z轴右导轨高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t51" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="右导轨高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T51_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t51_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -816,18 +828,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t52 -->
+                                                    <!-- t52 - Z轴右导轨平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t52" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="右导轨平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T52_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t52_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T52_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t52_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t53 -->
+
+                                                    <!-- t53 - Z轴右导轨Y轴直线度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t53" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="右导轨Y直线度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T53_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t53_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -835,9 +848,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t54 -->
+                                                    <!-- t54 - Z轴右导轨Z轴直线度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t54" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="右导轨Z直线度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T54_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t54_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -845,9 +858,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t55 -->
+                                                    <!-- t55 - Z轴Y向平行度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t55" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="Y向平行度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T55_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t55_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -855,18 +868,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t56 -->
+                                                    <!-- t56 - Z轴Z向平行度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t56" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="Z向平行度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T56_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t56_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T56_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t56_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t57 -->
+
+                                                    <!-- t57 - Z轴滑块1高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t57" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块1高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T57_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t57_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -874,9 +888,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t58 -->
+                                                    <!-- t58 - Z轴滑块1平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t58" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块1平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T58_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t58_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -884,9 +898,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t59 -->
+                                                    <!-- t59 - Z轴滑块2高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t59" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块2高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T59_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t59_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -894,18 +908,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t60 -->
+                                                    <!-- t60 - Z轴滑块2平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t60" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块2平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T60_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t60_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T60_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t60_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t61 -->
+
+                                                    <!-- t61 - Z轴滑块3高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t61" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块3高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T61_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t61_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -913,9 +928,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t62 -->
+                                                    <!-- t62 - Z轴滑块3平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t62" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块3平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T62_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t62_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -923,9 +938,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t63 -->
+                                                    <!-- t63 - Z轴滑块4高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t63" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块4高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T63_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t63_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -933,18 +948,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t64 -->
+                                                    <!-- t64 - Z轴滑块4平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t64" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="滑块4平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T64_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t64_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T64_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t64_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t65 -->
+
+                                                    <!-- t65 - Z轴丝杠系统误差 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t65" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="丝杠系统误差" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T65_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t65_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -952,9 +968,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t66 -->
+                                                    <!-- t66 - Z轴丝杠周期误差 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t66" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="丝杠周期误差" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T66_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t66_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -962,9 +978,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t67 -->
+                                                    <!-- t67 - A轴电机安装平台长度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t67" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="电机平台长度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T67_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t67_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -972,18 +988,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t68 -->
+                                                    <!-- t68 - A轴电机安装平台平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t68" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="电机平台平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T68_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t68_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T68_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t68_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t69 -->
+
+                                                    <!-- t69 - A轴转轴直径 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t69" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="转轴直径" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T69_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t69_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -991,9 +1008,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t70 -->
+                                                    <!-- t70 - A轴径向跳动 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t70" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="径向跳动" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T70_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t70_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -1001,9 +1018,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t71 -->
+                                                    <!-- t71 - A轴轴向跳动 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t71" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="轴向跳动" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T71_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t71_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -1011,18 +1028,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t72 -->
+                                                    <!-- t72 - A轴旋转托板高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t72" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="旋转托板高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T72_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t72_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T72_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t72_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t73 -->
+
+                                                    <!-- t73 - A轴旋转托板平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t73" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="旋转托板平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T73_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t73_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -1030,9 +1048,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t74 -->
+                                                    <!-- t74 - C轴床身高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t74" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="床身高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T74_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t74_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -1040,9 +1058,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t75 -->
+                                                    <!-- t75 - C轴床身平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t75" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="床身平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T75_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t75_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -1050,18 +1068,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t76 -->
+                                                    <!-- t76 - C轴转轴安装台高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t76" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="转轴台高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T76_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t76_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T76_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t76_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t77 -->
+
+                                                    <!-- t77 - C轴转轴安装台平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t77" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="转轴台平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T77_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t77_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -1069,9 +1088,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t78 -->
+                                                    <!-- t78 - C轴转轴直径 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t78" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="转轴直径" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T78_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t78_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -1079,9 +1098,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t79 -->
+                                                    <!-- t79 - C轴径向跳动 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t79" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="径向跳动" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T79_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t79_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -1089,18 +1108,19 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t80 -->
+                                                    <!-- t80 - C轴轴向跳动 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t80" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="轴向跳动" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T80_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t80_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
                                                             <TextBox x:Name="T80_U" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t80_U], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                         </StackPanel>
                                                     </StackPanel>
-                                                    <!-- t81 -->
+
+                                                    <!-- t81 - C轴工作台高度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t81" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="工作台高度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T81_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t81_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>
@@ -1108,9 +1128,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
 
-                                                    <!-- t82 -->
+                                                    <!-- t82 - C轴工作台平面度 -->
                                                     <StackPanel Margin="5" HorizontalAlignment="Center">
-                                                        <TextBlock Text="t82" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="工作台平面度" Style="{StaticResource LabelTextStyle}" HorizontalAlignment="Center"/>
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                             <TextBox x:Name="T82_L" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding AAxis.DisplayParameters[t82_L], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <TextBlock Text=" ~ " VerticalAlignment="Center" Margin="2,0" FontSize="14" FontWeight="Bold"/>

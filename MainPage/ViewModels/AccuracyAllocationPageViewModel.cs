@@ -496,26 +496,26 @@ namespace MainPage.ViewModels
             sb.AppendLine();
 
             sb.AppendLine("【齿面误差预测结果】");
-            sb.AppendLine($"齿距累积误差 Fp：{pitchAccumulatedError.ToString("F2")} μm，精度等级：{pitchGrade}");
-            sb.AppendLine($"单齿齿距误差 fpt：{pitchSingleError.ToString("F2")} μm");
+            sb.AppendLine($"齿距误差 Fp：{pitchAccumulatedError.ToString("F2")} μm，精度等级：{pitchGrade}");
+            //sb.AppendLine($"单齿齿距误差 fpt：{pitchSingleError.ToString("F2")} μm");
             sb.AppendLine($"齿形误差 ff ：{profileError.ToString("F2")} μm，精度等级：{profileGrade}");
             sb.AppendLine($"齿向误差 fβ ：{helixError.ToString("F2")} μm，精度等级：{helixGrade}");
             sb.AppendLine();
 
             // 可选：显示详细误差分解
-            if (pitchAccumulatedError <= GearParams.TargetPitchError * 1.1) // 接近目标值时显示详细分解
-            {
-                sb.AppendLine("—— 主要误差贡献（原始值 mm）——");
-                sb.AppendLine($"X轴：{errX.ToString("F6")}");
-                sb.AppendLine($"Y轴：{errY.ToString("F6")}");
-                sb.AppendLine($"Z轴：{errZ.ToString("F6")}");
-                sb.AppendLine($"A轴：{errA.ToString("F6")}");
-                sb.AppendLine($"C轴：{errC.ToString("F6")}");
-                sb.AppendLine($"C轴回转精度：{errCAxis.ToString("F6")}");
-                sb.AppendLine($"安装误差：{errInstall.ToString("F6")}");
-                sb.AppendLine($"主轴跳动：{errSpindle.ToString("F6")}");
-                sb.AppendLine($"重复定位：{errRepeat.ToString("F6")}");
-            }
+            //if (pitchAccumulatedError <= GearParams.TargetPitchError * 1.1) // 接近目标值时显示详细分解
+            //{
+            //    sb.AppendLine("—— 主要误差贡献（原始值 mm）——");
+            //    sb.AppendLine($"X轴：{errX.ToString("F6")}");
+            //    sb.AppendLine($"Y轴：{errY.ToString("F6")}");
+            //    sb.AppendLine($"Z轴：{errZ.ToString("F6")}");
+            //    sb.AppendLine($"A轴：{errA.ToString("F6")}");
+            //    sb.AppendLine($"C轴：{errC.ToString("F6")}");
+            //    sb.AppendLine($"C轴回转精度：{errCAxis.ToString("F6")}");
+            //    sb.AppendLine($"安装误差：{errInstall.ToString("F6")}");
+            //    sb.AppendLine($"主轴跳动：{errSpindle.ToString("F6")}");
+            //    sb.AppendLine($"重复定位：{errRepeat.ToString("F6")}");
+            //}
 
             return sb.ToString();
         }

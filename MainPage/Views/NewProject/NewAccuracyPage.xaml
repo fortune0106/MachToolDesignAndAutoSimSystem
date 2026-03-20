@@ -396,6 +396,9 @@
                                          Background="White"
                                          FontFamily="Microsoft YaHei"
                                          FontSize="14">
+                                    <Expander.ToolTip>
+                                        <Image Source="/Images/A_Axis_Diagram.png" Width="300"/>
+                                    </Expander.ToolTip>
                                     <Grid Margin="10,10,5,5">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
@@ -509,6 +512,9 @@
                                          Background="White"
                                          FontFamily="Microsoft YaHei"
                                          FontSize="14">
+                                    <Expander.ToolTip>
+                                        <Image Source="/Images/C_Axis_Diagram.png" Width="300"/>
+                                    </Expander.ToolTip>
                                     <Grid Margin="10,10,5,5">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
@@ -645,6 +651,9 @@
                                           Background="White"
                                           FontFamily="Microsoft YaHei"
                                           FontSize="14">
+                                    <Expander.ToolTip>
+                                        <Image Source="/Images/X_Axis_Diagram.png" Width="300"/>
+                                    </Expander.ToolTip>
                                     <Grid Margin="10,10,5,5">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
@@ -848,17 +857,20 @@
 
                             <!-- Y轴输入参数 -->
                             <Border BorderBrush="{StaticResource YColor}" 
-        BorderThickness="2" 
-        CornerRadius="8" 
-        Margin="0,0,0,15"
-        Background="White">
+                                    BorderThickness="2" 
+                                    CornerRadius="8" 
+                                    Margin="0,0,0,15"
+                                    Background="White">
                                 <Expander Header="🟨 Y轴参数" 
-             IsExpanded="False"
-             Foreground="{StaticResource YColor}"
-             FontWeight="SemiBold"
-             Background="White"
-             FontFamily="Microsoft YaHei"
-             FontSize="14">
+                                          IsExpanded="False"
+                                          Foreground="{StaticResource YColor}"
+                                          FontWeight="SemiBold"
+                                          Background="White"
+                                          FontFamily="Microsoft YaHei"
+                                          FontSize="14">
+                                    <Expander.ToolTip>
+                                        <Image Source="/Images/Y_Axis_Diagram.png" Width="300"/>
+                                    </Expander.ToolTip>
                                     <Grid Margin="10,10,5,5">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
@@ -1062,17 +1074,20 @@
 
                             <!-- Z轴输入参数 -->
                             <Border BorderBrush="{StaticResource ZColor}" 
-        BorderThickness="2" 
-        CornerRadius="8" 
-        Margin="0,0,0,0"
-        Background="White">
+                                    BorderThickness="2" 
+                                    CornerRadius="8" 
+                                    Margin="0,0,0,0"
+                                    Background="White">
                                 <Expander Header="🟩 Z轴参数" 
-             IsExpanded="False"
-             Foreground="{StaticResource ZColor}"
-             FontWeight="SemiBold"
-             Background="White"
-             FontFamily="Microsoft YaHei"
-             FontSize="14">
+                                          IsExpanded="False"
+                                          Foreground="{StaticResource ZColor}"
+                                          FontWeight="SemiBold"
+                                          Background="White"
+                                          FontFamily="Microsoft YaHei"
+                                          FontSize="14">
+                                    <Expander.ToolTip>
+                                        <Image Source="/Images/Z_Axis_Diagram.png" Width="300"/>
+                                    </Expander.ToolTip>
                                     <Grid Margin="10,10,5,5">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
@@ -1456,7 +1471,7 @@
                       FontFamily="Microsoft YaHei">
                                             <UniformGrid Columns="3">
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="X向转角误差" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="旋转定位误差" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#F0F8FF" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding AAxis.OutputErrors.Ex, StringFormat='{}{0:E6}'}" 
                                        Style="{StaticResource NumericTextStyle}"/>
@@ -1470,7 +1485,7 @@
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="旋转定位误差" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Z向转角误差" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#F0F8FF" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding AAxis.OutputErrors.Ez, StringFormat='{}{0:E6}'}" 
                                        Style="{StaticResource NumericTextStyle}"/>
