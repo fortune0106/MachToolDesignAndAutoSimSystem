@@ -52,7 +52,7 @@ namespace ParametricGenerationServer.Controllers
                         if (string.IsNullOrEmpty(requestModel.StandardAssemblyPath))
                         {
                             // 使用配置路径
-                            string savePath = _configSettingService.LoadSavePath($"{requestModel.Type}_{requestModel.Spec}");
+                            string savePath = _configSettingService.LoadSavePath($"{requestModel.Type}_{requestModel.Spec}", requestModel.form);
                             string standardAssemblyPath = _configSettingService.LoadStandardAssemblyPath();
                             string standardModelFolder = Path.Combine(standardAssemblyPath, $"{requestModel.Type}_{requestModel.Spec}");
                             
@@ -72,6 +72,7 @@ namespace ParametricGenerationServer.Controllers
                                 .Where(f => !Path.GetFileName(f).Equals("new.asm", StringComparison.OrdinalIgnoreCase))
                                 .ToArray();
                             string standardModelPath = asmFiles[0];
+                            (standardModelPath, savePath) = ConvertToSimplePathsIfNeeded(standardModelPath, savePath, requestModel.form); // 简化模型
                             _logger.LogInformation($"开始生成{requestModel.Type}_{requestModel.Spec}模型，使用标准文件: {standardModelPath}");
                             result = _createAssemblyService.CreateAssemblyModel(requestModel.Occurrences, standardModelPath, savePath, out resultInfo, out string topAssemblyPath1, requestModel.StandardAssemblyPath, requestModel.SizeChangeParts);
                             
@@ -129,6 +130,48 @@ namespace ParametricGenerationServer.Controllers
           
         }
 
-      
+        private static (string StandardModelPath, string SavePath) ConvertToSimplePathsIfNeeded(string standardModelPath, string savePath, string requestType)
+        {
+            if (!string.Equals(requestType, "Simple", StringComparison.OrdinalIgnoreCase))
+            {
+                return (standardModelPath, savePath);
+            }
+
+            return (ConvertIfNeeded(standardModelPath, ConvertModelPathToSimple), ConvertIfNeeded(savePath, ConvertSavePathToSimple));
+        }
+
+        private static string ConvertIfNeeded(string path, Func<string, string> converter)
+        {
+            if (string.IsNullOrWhiteSpace(path) || path.IndexOf("Simple", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return path;
+            }
+
+            return converter(path);
+        }
+
+        private static string ConvertModelPathToSimple(string standardModelPath)
+        {
+            if (string.IsNullOrWhiteSpace(standardModelPath)) return standardModelPath;
+
+            const string fromSegment = "\\models\\";
+            const string toSegment = "\\Simple\\";
+            int index = standardModelPath.IndexOf(fromSegment, StringComparison.OrdinalIgnoreCase);
+            if (index < 0) return standardModelPath;
+
+            return standardModelPath.Substring(0, index) + toSegment + standardModelPath.Substring(index + fromSegment.Length);
+        }
+
+        private static string ConvertSavePathToSimple(string savePath)
+        {
+            if (string.IsNullOrWhiteSpace(savePath)) return savePath;
+
+            string leaf = Path.GetFileName(savePath.TrimEnd('\\'));
+            string parent = Path.GetDirectoryName(savePath.TrimEnd('\\'));
+            if (string.IsNullOrEmpty(leaf) || string.IsNullOrEmpty(parent)) return savePath;
+
+            return Path.Combine(parent, "Simple", leaf);
+        }
+
     }
 }

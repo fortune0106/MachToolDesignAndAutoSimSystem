@@ -59,6 +59,7 @@ namespace MainPage.Models
         /// </summary>
         private static readonly string[] TempFiles = {
             "MTresultSend.json",
+            "MTresultSend_Simple.json",
             // 后续可添加更多临时文件...
         };
 

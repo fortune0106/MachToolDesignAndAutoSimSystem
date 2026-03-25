@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Newtonsoft.Json;
 
 namespace ParametricGenerationServer.Models
 {
@@ -20,6 +21,12 @@ namespace ParametricGenerationServer.Models
         /// 总装类型
         /// </summary>
         public string Type { get; set; }
+
+        /// <summary>
+        /// 请求模式（如 model / Simple）
+        /// </summary>
+        [JsonProperty("form")]
+        public string form { get; set; }
         /// <summary>
         /// 总装规格
         /// </summary>

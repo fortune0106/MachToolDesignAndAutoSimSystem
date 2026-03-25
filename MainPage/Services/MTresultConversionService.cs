@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using MainPage.Models;
 
@@ -62,6 +63,7 @@ namespace MainPage.Services
                 );
 
                 File.WriteAllText(sendJsonPath, json);
+                WriteSimpleSendJson(sendJsonPath);
             }
             catch (Exception ex)
             {
@@ -73,6 +75,7 @@ namespace MainPage.Services
         {
             var sb = new StringBuilder();
             sb.Append("{\n");
+            sb.Append("  \"form\": \"model\",\n");
             sb.Append($"  \"StandardAssemblyPath\": \"{JsonEscape(savePath)}\",\n");
             sb.Append($"  \"Type\": \"{JsonEscape(type)}\",\n");
             sb.Append($"  \"Spec\": \"{JsonEscape(spec)}\",\n");
@@ -343,6 +346,15 @@ namespace MainPage.Services
                 var sendData = JsonConvert.DeserializeObject<dynamic>(jsonString);
                 bool needUpdatePath = string.IsNullOrEmpty(sendData?.StandardAssemblyPath?.ToString());
 
+                // 发送主文件前先生成并快照 Simple 文件，后续发送使用该时刻内容
+                WriteSimpleSendJson(jsonFilePath);
+                string simpleJsonFilePath = Path.Combine(Path.GetDirectoryName(PathConfig.MTResultJson), "MTresultSend_Simple.json");
+                if (!File.Exists(simpleJsonFilePath))
+                {
+                    return (false, "MTresultSend_Simple.json 文件不存在，请先保存尺寸修改");
+                }
+                string simpleSnapshotJson = File.ReadAllText(simpleJsonFilePath);
+
                 using (var client = new System.Net.Http.HttpClient())
                 {
                     client.Timeout = TimeSpan.FromMinutes(5);
@@ -366,6 +378,26 @@ namespace MainPage.Services
                         {
                             sendData.StandardAssemblyPath = generatedPath;
                             File.WriteAllText(jsonFilePath, JsonConvert.SerializeObject(sendData, Formatting.Indented));
+                            WriteSimpleSendJson(jsonFilePath);
+                        }
+                        else
+                        {
+                            WriteSimpleSendJson(jsonFilePath);
+                        }
+
+                        // 主请求 success 后再发送 Simple 请求
+                        var simpleContent = new System.Net.Http.StringContent(simpleSnapshotJson, System.Text.Encoding.UTF8, "application/json");
+                        var simpleResponse = await client.PostAsync(serverUrl, simpleContent);
+                        simpleResponse.EnsureSuccessStatusCode();
+                        string simpleResult = await simpleResponse.Content.ReadAsStringAsync();
+                        System.Diagnostics.Debug.WriteLine($"Simple服务器返回: {simpleResult}");
+
+                        var simpleResponseModel = JsonConvert.DeserializeObject<dynamic>(simpleResult);
+                        string simpleStatus = simpleResponseModel?.status?.ToString() ?? simpleResponseModel?.Status?.ToString() ?? "";
+                        if (!string.Equals(simpleStatus, "success", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string simpleErrorMsg = simpleResponseModel?.result?.ToString() ?? simpleResponseModel?.Result?.ToString() ?? simpleResponseModel?.Message?.ToString() ?? "未知错误";
+                            return (false, $"Simple发送失败：{simpleErrorMsg}");
                         }
                         
                         string message = string.IsNullOrEmpty(generatedPath) 
@@ -412,6 +444,90 @@ namespace MainPage.Services
             }
             catch { }
             return "";
+        }
+
+        private static void WriteSimpleSendJson(string sendJsonPath)
+        {
+            try
+            {
+                if (!File.Exists(sendJsonPath)) return;
+
+                string sendJsonContent = File.ReadAllText(sendJsonPath);
+                var sendData = JsonConvert.DeserializeObject<dynamic>(sendJsonContent);
+                if (sendData == null) return;
+
+                string standardAssemblyPath = sendData?.StandardAssemblyPath?.ToString() ?? "";
+                string simpleAssemblyPath = ConvertToSimpleAssemblyPath(standardAssemblyPath);
+                string simpleJsonContent = ReplaceStandardAssemblyPath(sendJsonContent, simpleAssemblyPath);
+                simpleJsonContent = ReplaceJsonStringValue(simpleJsonContent, "form", "Simple");
+
+                string simpleJsonPath = Path.Combine(Path.GetDirectoryName(sendJsonPath), "MTresultSend_Simple.json");
+                File.WriteAllText(simpleJsonPath, simpleJsonContent);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"生成 MTresultSend_Simple.json 失败: {ex.Message}");
+            }
+        }
+
+        private static string ConvertToSimpleAssemblyPath(string standardAssemblyPath)
+        {
+            if (string.IsNullOrWhiteSpace(standardAssemblyPath)) return "";
+
+            try
+            {
+                if (standardAssemblyPath.IndexOf("\\Simple\\", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return standardAssemblyPath;
+                }
+
+                string fileName = Path.GetFileName(standardAssemblyPath);
+                string directoryPath = Path.GetDirectoryName(standardAssemblyPath);
+                if (string.IsNullOrEmpty(fileName) || string.IsNullOrEmpty(directoryPath)) return standardAssemblyPath;
+
+                string parentPath = Path.GetDirectoryName(directoryPath);
+                string leafDirectoryName = Path.GetFileName(directoryPath);
+                if (string.IsNullOrEmpty(parentPath) || string.IsNullOrEmpty(leafDirectoryName)) return standardAssemblyPath;
+
+                string simpleDirectoryPath = Path.Combine(parentPath, "Simple", leafDirectoryName);
+                return Path.Combine(simpleDirectoryPath, fileName);
+            }
+            catch
+            {
+                return standardAssemblyPath;
+            }
+        }
+
+        private static string ReplaceStandardAssemblyPath(string jsonContent, string newPath)
+        {
+            if (string.IsNullOrEmpty(jsonContent)) return jsonContent;
+
+            const string pattern = "(\\\"StandardAssemblyPath\\\"\\s*:\\s*\\\")(?<path>(?:\\\\.|[^\\\"])*)\\\"";
+            string escapedNewPath = JsonEscape(newPath ?? "");
+
+            return Regex.Replace(
+                jsonContent,
+                pattern,
+                m => m.Groups[1].Value + escapedNewPath + "\"",
+                RegexOptions.CultureInvariant,
+                TimeSpan.FromSeconds(1)
+            );
+        }
+
+        private static string ReplaceJsonStringValue(string jsonContent, string propertyName, string newValue)
+        {
+            if (string.IsNullOrEmpty(jsonContent) || string.IsNullOrEmpty(propertyName)) return jsonContent;
+
+            string pattern = $"(\\\"{Regex.Escape(propertyName)}\\\"\\s*:\\s*\\\")(?<value>(?:\\\\.|[^\\\"])*)\\\"";
+            string escapedValue = JsonEscape(newValue ?? "");
+
+            return Regex.Replace(
+                jsonContent,
+                pattern,
+                m => m.Groups[1].Value + escapedValue + "\"",
+                RegexOptions.CultureInvariant,
+                TimeSpan.FromSeconds(1)
+            );
         }
     }
 }

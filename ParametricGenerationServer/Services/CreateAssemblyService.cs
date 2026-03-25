@@ -26,15 +26,15 @@ namespace ParametricGenerationServer.Services
             _logger = logger;
         }
 
-        public int CreateAssemblyModel(List<OccurrenceModel> occurrenceModels, string standardAssemblyPath, string savePath, out string resultInfo, out string topAssemblyPath, string modifypath = null, List<string> sizeChangeParts = null)
+        public int CreateAssemblyModel(List<OccurrenceModel> occurrenceModels, string standardAssemblyPath, string savePath, out string resultInfo, out string topAssemblyPath, string existmodify = null, List<string> sizeChangeParts = null)
         {
             resultInfo = "";
             topAssemblyPath = "";
             
             // 判断是直接打开还是需要打包
-            if (!string.IsNullOrEmpty(modifypath) && File.Exists(modifypath))
+            if (!string.IsNullOrEmpty(existmodify) && File.Exists(existmodify))
             {
-                topAssemblyPath = modifypath;
+                topAssemblyPath = existmodify;
                 _logger.LogInformation($"使用完整路径模式，直接打开文件: {topAssemblyPath}");
             }
             else
