@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace ParametricGenerationServer.Services
@@ -104,6 +105,7 @@ namespace ParametricGenerationServer.Services
                                 resultInfo += saveInfo;
                             _logger.LogInformation($"开始保存修改部件json文件");
                             _saveChangePartsService.SaveChangePartsJson(changeParts, topAssemblyPath, out saveInfo);
+                            NormalizeChangePartPrefix(topAssemblyPath);
                             if (!string.IsNullOrEmpty(saveInfo))
                             {
                                 if (!string.IsNullOrEmpty(resultInfo))
@@ -327,6 +329,74 @@ namespace ParametricGenerationServer.Services
                     return partBaseName == fileName;
                 });
             });
+        }
+
+        private class ChangePartOutput
+        {
+            public List<string> ChangePart { get; set; }
+        }
+
+        /// <summary>
+        /// 仅给“无前缀且无后缀”的条目补前缀。
+        /// 前缀来源为首个“有前缀且无后缀”的条目（例如：YS7232_TEST:xxx.par）。
+        /// </summary>
+        private void NormalizeChangePartPrefix(string topAssemblyPath)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(topAssemblyPath) || !File.Exists(topAssemblyPath)) return;
+
+                string fileName = Path.GetFileNameWithoutExtension(topAssemblyPath);
+                string saveDir = Path.Combine(Path.GetDirectoryName(topAssemblyPath), "save");
+                string jsonPath = Path.Combine(saveDir, $"{fileName}_ChangePart.json");
+                _logger.LogInformation($"[NormalizeChangePartPrefix] topAssemblyPath={topAssemblyPath}");
+                _logger.LogInformation($"[NormalizeChangePartPrefix] jsonPath={jsonPath}");
+                _logger.LogInformation($"[NormalizeChangePartPrefix] 文件存在={File.Exists(jsonPath)}");
+                if (!File.Exists(jsonPath)) return;
+
+                var output = JsonSerializer.Deserialize<ChangePartOutput>(File.ReadAllText(jsonPath));
+                if (output?.ChangePart == null || output.ChangePart.Count == 0) return;
+
+                string prefix = output.ChangePart
+                    .FirstOrDefault(p => !string.IsNullOrWhiteSpace(p) && p.Contains(":") && !HasSuffixTag(p))
+                    ?.Split(':')[0];
+
+                _logger.LogInformation($"[NormalizeChangePartPrefix] 提取前缀={prefix}");
+                if (string.IsNullOrWhiteSpace(prefix)) return;
+
+                bool changed = false;
+                for (int i = 0; i < output.ChangePart.Count; i++)
+                {
+                    string item = output.ChangePart[i];
+                    if (string.IsNullOrWhiteSpace(item)) continue;
+
+                    // 只处理：没有前缀、也没有后缀标签的条目
+                    if (!item.Contains(":") && !HasSuffixTag(item))
+                    {
+                        _logger.LogInformation($"[NormalizeChangePartPrefix] 补前缀: {item} → {output.ChangePart[i]}");
+                        output.ChangePart[i] = $"{prefix}:{item}";
+                        changed = true;
+                    }
+                _logger.LogInformation($"[NormalizeChangePartPrefix] 是否修改={changed}");
+                }
+
+                if (changed)
+                {
+                    string normalized = JsonSerializer.Serialize(output, new JsonSerializerOptions { WriteIndented = true });
+                    File.WriteAllText(jsonPath, normalized);
+                    _logger.LogInformation($"ChangePart 前缀补全完成: {jsonPath}");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ChangePart 前缀补全失败: {ex.Message}");
+            }
+        }
+
+        private static bool HasSuffixTag(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return false;
+            return Regex.IsMatch(value, @"[\(（](remove|replace)[\)）]\s*$", RegexOptions.IgnoreCase);
         }
 
         /// <summary>

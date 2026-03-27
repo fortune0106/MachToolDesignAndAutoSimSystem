@@ -476,15 +476,35 @@ namespace MainPage.Services
 
             try
             {
-                // 如果已经包含 Simple，直接返回
-                if (standardAssemblyPath.IndexOf("\\Simple\\", StringComparison.OrdinalIgnoreCase) >= 0)
+                string path = standardAssemblyPath.Trim();
+
+                // 幂等：已经是 Simple 路径则不再修改
+                if (path.IndexOf("\\Simple\\", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
-                    return standardAssemblyPath;
+                    return path;
                 }
 
-                // 使用正则替换，将 models 替换为 Simple（与 DeriveSimpleConfig 逻辑一致）
-                string simpleAssemblyPath = Regex.Replace(standardAssemblyPath, @"\\models\\?", @"\Simple\", RegexOptions.IgnoreCase);
-                return simpleAssemblyPath;
+                // 兼容旧规则：models -> Simple
+                if (path.IndexOf("\\models\\", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return Regex.Replace(path, @"\\models\\?", @"\Simple\", RegexOptions.IgnoreCase);
+                }
+
+                // 通用规则：在倒数第二段前插入 Simple（即倒数第三个位置）
+                string normalized = path.TrimEnd('\\');
+                if (string.IsNullOrEmpty(normalized)) return path;
+
+                var segments = normalized.Split(new[] { '\\' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+                if (segments.Count < 2) return path;
+
+                int insertIndex = Math.Max(segments.Count - 2, 0);
+                if (insertIndex > 0 && segments[insertIndex - 1].Equals("Simple", StringComparison.OrdinalIgnoreCase))
+                {
+                    return normalized;
+                }
+
+                segments.Insert(insertIndex, "Simple");
+                return string.Join("\\", segments);
             }
             catch
             {

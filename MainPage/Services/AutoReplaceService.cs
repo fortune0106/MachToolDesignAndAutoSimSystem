@@ -1497,74 +1497,105 @@ namespace MainPage.Services
 
                 string folderName = $"{assemblyType}_{specification}";
 
+                // 第二轮先尝试复用 MTresultSend_Simple.json 中已保存的 ASM 路径（与第一轮逻辑一致）
+                string simpleResultAsm = null;
+                bool useExistingSimpleSave = false;
+                string simpleSendJsonPath = IOPath.Combine(IOPath.GetDirectoryName(PathConfig.MTResultJson), "MTresultSend_Simple.json");
+                if (File.Exists(simpleSendJsonPath))
+                {
+                    try
+                    {
+                        string simpleSendJsonContent = File.ReadAllText(simpleSendJsonPath);
+                        var simpleSendData = JsonConvert.DeserializeObject<dynamic>(simpleSendJsonContent);
+                        string savedSimpleAsmPath = simpleSendData?.StandardAssemblyPath?.ToString();
+
+                        if (!string.IsNullOrEmpty(savedSimpleAsmPath) && File.Exists(savedSimpleAsmPath))
+                        {
+                            simpleResultAsm = savedSimpleAsmPath;
+                            simpleSavePath = IOPath.GetDirectoryName(savedSimpleAsmPath);
+                            useExistingSimpleSave = true;
+                            Debug.WriteLine($"[ExecuteDualRound Round2] 检测到已保存的简化 ASM，直接使用: {savedSimpleAsmPath}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[ExecuteDualRound Round2] 读取 MTresultSend_Simple.json 失败: {ex.Message}");
+                    }
+                }
+
                 // 第二轮保存路径追加 AssemblyType_Specification
                 if (!simpleSavePath.EndsWith(folderName, StringComparison.OrdinalIgnoreCase))
                 {
                     simpleSavePath = IOPath.Combine(simpleSavePath, folderName);
                 }
-                string simpleModelPath = IOPath.Combine(simpleStandardPath, folderName);
 
-                if (!Directory.Exists(simpleModelPath))
+                // 仅当没有可复用的已保存简化 ASM 时，才执行打包导出流程
+                if (!useExistingSimpleSave)
                 {
-                    Debug.WriteLine($"[ExecuteDualRound Round2] ⚠️ 未找到简化模型: {simpleModelPath}");
-                    Debug.WriteLine($"[ExecuteDualRound Round2] 请确保在 {simpleStandardPath} 中包含 {folderName} 文件夹及相应的模型数据");
-                    return;
-                }
+                    string simpleModelPath = IOPath.Combine(simpleStandardPath, folderName);
 
-                // 查找 Simple 模型的 ASM 文件
-                var simpleAsmFiles = Directory.GetFiles(simpleModelPath, "*.asm")
-                    .Where(f => !IOPath.GetFileName(f).Contains("new_asm"))
-                    .ToList();
-
-                if (simpleAsmFiles.Count == 0)
-                {
-                    Debug.WriteLine($"[ExecuteDualRound Round2] ⚠️ 简化模型为空（无 ASM 文件）: {simpleModelPath}");
-                    return;
-                }
-
-                string simpleSourceAsm = simpleAsmFiles[0];
-
-                // 清理输出目录
-                if (Directory.Exists(simpleSavePath))
-                {
-                    KillSolidEdgeProcesses();
-                    try { Directory.Delete(simpleSavePath, true); }
-                    catch (Exception delEx) { Debug.WriteLine($"删除目录失败: {delEx.Message}"); }
-                }
-
-                Directory.CreateDirectory(simpleSavePath);
-
-                // 导出 Simple 模型
-                string simpleResultAsm = ExportStandardAssemblyModel(simpleSourceAsm, simpleSavePath, out string round2ExportError);
-                
-                if (string.IsNullOrEmpty(simpleResultAsm))
-                {
-                    Debug.WriteLine($"[ExecuteDualRound Round2] ⚠️ 简化模型导出失败: {round2ExportError}");
-                    return;
-                }
-
-                System.Threading.Thread.Sleep(2000);
-
-                // 等待文件可访问
-                int retryCount = 0;
-                while (retryCount < 10)
-                {
-                    try
+                    if (!Directory.Exists(simpleModelPath))
                     {
-                        using (var fs = new FileStream(simpleResultAsm, FileMode.Open, FileAccess.Read, FileShare.None)) { }
-                        break;
+                        Debug.WriteLine($"[ExecuteDualRound Round2] ⚠️ 未找到简化模型: {simpleModelPath}");
+                        Debug.WriteLine($"[ExecuteDualRound Round2] 请确保在 {simpleStandardPath} 中包含 {folderName} 文件夹及相应的模型数据");
+                        return;
                     }
-                    catch (IOException)
-                    {
-                        System.Threading.Thread.Sleep(500);
-                        retryCount++;
-                    }
-                }
 
-                if (retryCount >= 10)
-                {
-                    Debug.WriteLine("[ExecuteDualRound Round2] ⚠️ 简化模型文件被占用");
-                    return;
+                    // 查找 Simple 模型的 ASM 文件
+                    var simpleAsmFiles = Directory.GetFiles(simpleModelPath, "*.asm")
+                        .Where(f => !IOPath.GetFileName(f).Contains("new_asm"))
+                        .ToList();
+
+                    if (simpleAsmFiles.Count == 0)
+                    {
+                        Debug.WriteLine($"[ExecuteDualRound Round2] ⚠️ 简化模型为空（无 ASM 文件）: {simpleModelPath}");
+                        return;
+                    }
+
+                    string simpleSourceAsm = simpleAsmFiles[0];
+
+                    // 清理输出目录
+                    if (Directory.Exists(simpleSavePath))
+                    {
+                        KillSolidEdgeProcesses();
+                        try { Directory.Delete(simpleSavePath, true); }
+                        catch (Exception delEx) { Debug.WriteLine($"删除目录失败: {delEx.Message}"); }
+                    }
+
+                    Directory.CreateDirectory(simpleSavePath);
+
+                    // 导出 Simple 模型
+                    simpleResultAsm = ExportStandardAssemblyModel(simpleSourceAsm, simpleSavePath, out string round2ExportError);
+
+                    if (string.IsNullOrEmpty(simpleResultAsm))
+                    {
+                        Debug.WriteLine($"[ExecuteDualRound Round2] ⚠️ 简化模型导出失败: {round2ExportError}");
+                        return;
+                    }
+
+                    System.Threading.Thread.Sleep(2000);
+
+                    // 等待文件可访问
+                    int retryCount = 0;
+                    while (retryCount < 10)
+                    {
+                        try
+                        {
+                            using (var fs = new FileStream(simpleResultAsm, FileMode.Open, FileAccess.Read, FileShare.None)) { }
+                            break;
+                        }
+                        catch (IOException)
+                        {
+                            System.Threading.Thread.Sleep(500);
+                            retryCount++;
+                        }
+                    }
+
+                    if (retryCount >= 10)
+                    {
+                        Debug.WriteLine("[ExecuteDualRound Round2] ⚠️ 简化模型文件被占用");
+                        return;
+                    }
                 }
 
                 // 获取第一轮的原始标准库路径（用于自动对位中查找旧零件）
