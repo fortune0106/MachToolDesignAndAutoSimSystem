@@ -20,7 +20,6 @@ namespace MainPage.Services
         private double[] lowerBounds;          // 下界
         private double[] upperBounds;          // 上界
         private double[] nominalTolerances;    // 名义公差值
-        private double toleranceVariation;      // 公差变化范围 (±15%)
         private double kValue;                  // 制造随机性常数
         private int archiveMaxSize;              // Pareto存档最大容量
         private WeightParameters _weights;
@@ -46,13 +45,11 @@ namespace MainPage.Services
             int nWolves = 100,
             int nIterations = 800,
             int archiveMaxSize = 100,
-            double toleranceVariation = 0.15,
             WeightParameters weights = null)
         {
             this.nWolves = nWolves;
             this.nIterations = nIterations;
             this.archiveMaxSize = archiveMaxSize;
-            this.toleranceVariation = toleranceVariation;
             _weights = weights ?? new WeightParameters
             {
                 PositionWeight = 0.33,
@@ -65,7 +62,6 @@ namespace MainPage.Services
         /// 初始化优化器
         /// </summary>
         public void Initialize(
-            double[] nominalTolerances,
             double[] lowerBounds,
             double[] upperBounds,
             double kValue,
@@ -74,7 +70,7 @@ namespace MainPage.Services
             double[,] positionBounds,
             GearfaceErrorCalculator errorCalculator)
         {
-            this.nominalTolerances = nominalTolerances;
+            //this.nominalTolerances = nominalTolerances;
             this.lowerBounds = lowerBounds;
             this.upperBounds = upperBounds;
             this.kValue = kValue;
@@ -83,7 +79,7 @@ namespace MainPage.Services
             this.positionBounds = positionBounds;
             this.errorCalculator = errorCalculator;
 
-            nVariables = nominalTolerances.Length;
+            nVariables = lowerBounds.Length;
         }
 
         /// <summary>

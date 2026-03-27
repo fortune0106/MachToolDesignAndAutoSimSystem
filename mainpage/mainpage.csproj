@@ -92,6 +92,7 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="configs\PathConfig.cs" />
+    <Compile Include="Controls\SpiderChartControl.cs" />
     <Compile Include="Converters\BooleanToColorConverter.cs" />
     <Compile Include="Converters\BooleanToTextConverter.cs" />
     <Compile Include="Converters\BooleanToBrushConverter.cs" />
@@ -335,6 +336,11 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <Resource Include="Images\Z_Axis_Diagram.png" />
+    <Resource Include="Images\Y_Axis_Diagram.png" />
+    <Resource Include="Images\X_Axis_Diagram.png" />
+    <Resource Include="Images\C_Axis_Diagram.png" />
+    <Resource Include="Images\A_Axis_Diagram.png" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>

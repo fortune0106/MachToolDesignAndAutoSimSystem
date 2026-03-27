@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
@@ -12,14 +13,70 @@ namespace MainPage.Views.NewProject
         public double AngleWeight { get; private set; }
         public double CostWeight { get; private set; }
         public bool IsConfirmed { get; private set; }
+        public double[] LowerArr { get; private set; }
+        public double[] UpperArr { get; private set; }
+
+        // 定义公差参数的属性，用于绑定
+        public ToleranceParameters AAxis { get; set; }
 
         public WeightInputDialog()
         {
             InitializeComponent();
             IsConfirmed = false;
 
+            // 初始化公差参数
+            InitializeToleranceParameters();
+
+            // 设置数据上下文
+            this.DataContext = this;
+
+            // 设置默认权重值
+            SetDefaultWeights();
+
             // 确保在窗口加载完成后更新总和显示
             this.Loaded += (s, e) => UpdateSum();
+        }
+
+        /// <summary>
+        /// 设置默认权重值
+        /// </summary>
+        private void SetDefaultWeights()
+        {
+            // 设置默认权重值：位置权重0.4，角度权重0.35，成本权重0.25
+            PositionWeightTextBox.Text = "0.4";
+            AngleWeightTextBox.Text = "0.35";
+            CostWeightTextBox.Text = "0.25";
+        }
+
+        private void InitializeToleranceParameters()
+        {
+            // 名义公差值数组
+            double[] nominalTolerances = new double[]
+            {
+                0.05, 0.02, 0.016, 0.015, 0.008, 0.003, 0.016, 0.015, 0.008, 0.003, 0.008,
+                0.016, 0.01, 0.016, 0.01, 0.016, 0.01, 0.016, 0.01, 0.044, 0.015, 0.01,
+                0.08, 0.03, 0.02, 0.015, 0.02, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.02,
+                0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.016, 0.008,
+                0.07, 0.03, 0.02, 0.015, 0.02, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.02,
+                0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.016, 0.008,
+                0.06, 0.03, 0.02, 0.03, 0.03, 0.02, 0.02,
+                0.05, 0.03, 0.01, 0.03, 0.02, 0.03, 0.03, 0.015, 0.02
+            };
+
+            double toleranceVariation = 0.15;
+            double[] lowerBounds = nominalTolerances.Select(t => t * (1 - toleranceVariation)).ToArray();
+            double[] upperBounds = nominalTolerances.Select(t => t * (1 + toleranceVariation)).ToArray();
+
+            // 创建公差参数对象
+            AAxis = new ToleranceParameters();
+
+            // 为每个公差参数设置上下限
+            for (int i = 0; i < nominalTolerances.Length; i++)
+            {
+                string paramName = $"t{i + 1}";
+                AAxis.SetParameter($"{paramName}_L", lowerBounds[i]);
+                AAxis.SetParameter($"{paramName}_U", upperBounds[i]);
+            }
         }
 
         private void NumberValidationTextBox(object sender, TextCompositionEventArgs e)
@@ -47,9 +104,7 @@ namespace MainPage.Views.NewProject
         {
             try
             {
-                // 添加空值检查
-                // || SumTextBlock == null
-                if (PositionWeightTextBox == null || AngleWeightTextBox == null || CostWeightTextBox == null )
+                if (PositionWeightTextBox == null || AngleWeightTextBox == null || CostWeightTextBox == null)
                     return;
 
                 double pos = TryParseDouble(PositionWeightTextBox.Text);
@@ -57,20 +112,10 @@ namespace MainPage.Views.NewProject
                 double cost = TryParseDouble(CostWeightTextBox.Text);
 
                 double sum = pos + ang + cost;
-                //SumTextBlock.Text = $"总和: {sum.ToString("F2")}";
-
-                //if (Math.Abs(sum - 1.0) > 0.01)
-                //{
-                //    SumTextBlock.Foreground = System.Windows.Media.Brushes.Red;
-                //}
-                //else
-                //{
-                //    SumTextBlock.Foreground = System.Windows.Media.Brushes.Green;
-                //}
+                // 可以在这里添加总和显示的代码
             }
             catch (Exception ex)
             {
-                // 发生异常时不更新显示
                 System.Diagnostics.Debug.WriteLine($"UpdateSum error: {ex.Message}");
             }
         }
@@ -100,7 +145,6 @@ namespace MainPage.Views.NewProject
                     return;
                 }
 
-                // 验证数字范围
                 if (posWeight < 0 || posWeight > 1 || angWeight < 0 || angWeight > 1 || costWeight < 0 || costWeight > 1)
                 {
                     MessageBox.Show("权重值必须在0到1之间！", "输入错误",
@@ -115,19 +159,33 @@ namespace MainPage.Views.NewProject
                         MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
+                // 获取所有公差参数
+                int toleranceCount = 82; // 总共有82个公差参数
+                double[] lowerArr = new double[toleranceCount];
+                double[] upperArr = new double[toleranceCount];
+
+                for (int i = 1; i <= toleranceCount; i++)
+                {
+                    string lowerKey = $"t{i}_L";
+                    string upperKey = $"t{i}_U";
+
+                    lowerArr[i - 1] = AAxis.GetParameter(lowerKey);
+                    upperArr[i - 1] = AAxis.GetParameter(upperKey);
+                }
 
                 PositionWeight = posWeight;
                 AngleWeight = angWeight;
                 CostWeight = costWeight;
                 IsConfirmed = true;
                 DialogResult = true;
+                UpperArr = upperArr;
+                LowerArr = lowerArr;
                 Close();
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"发生错误: {ex.Message}", "错误",
                     MessageBoxButton.OK, MessageBoxImage.Error);
-
             }
         }
 
@@ -136,6 +194,46 @@ namespace MainPage.Views.NewProject
             IsConfirmed = false;
             DialogResult = false;
             Close();
+        }
+    }
+
+    // 公差参数类
+    public class ToleranceParameters : System.ComponentModel.INotifyPropertyChanged
+    {
+        private System.Collections.Generic.Dictionary<string, double> parameters = new System.Collections.Generic.Dictionary<string, double>();
+
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+
+        public double this[string key]
+        {
+            get => GetParameter(key);
+            set => SetParameter(key, value);
+        }
+
+        public System.Collections.Generic.Dictionary<string, double> DisplayParameters
+        {
+            get => parameters;
+            set
+            {
+                parameters = value;
+                OnPropertyChanged(nameof(DisplayParameters));
+            }
+        }
+
+        public void SetParameter(string key, double value)
+        {
+            parameters[key] = Math.Round(value, 4); // 保留4位小数
+            OnPropertyChanged($"DisplayParameters[{key}]");
+        }
+
+        public double GetParameter(string key)
+        {
+            return parameters.ContainsKey(key) ? parameters[key] : 0;
+        }
+
+        protected void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
         }
     }
 }

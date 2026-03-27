@@ -307,6 +307,82 @@
                                   Padding="15"
                                   PanningMode="Both">
                         <StackPanel>
+                            <Border BorderBrush="{StaticResource AColor}" 
+                                    BorderThickness="2" 
+                                    CornerRadius="8" 
+                                    Margin="0,0,0,15"
+                                    Background="White">
+                                <Expander Header="目标齿轮参数" 
+                                          IsExpanded="True"
+                                          Foreground="{StaticResource AColor}"
+                                          FontWeight="SemiBold"
+                                          Background="White"
+                                          FontFamily="Microsoft YaHei"
+                                          FontSize="14">
+                                    <Grid Margin="10,10,5,5">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <!-- 目标齿轮参数 -->
+                                        <GroupBox Header="" 
+                                                  Style="{StaticResource ModernGroupBoxStyle}"
+                                                  BorderBrush="{StaticResource AColor}">
+                                            <UniformGrid Columns="3" Margin="5">
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="模数Mn(mm)" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[model], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="齿数z" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[teethNumber], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="变位系数Xn" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[profileShiftCoefficient], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="齿轮性质" Style="{StaticResource LabelTextStyle}"/>
+                                                    <ComboBox SelectedValue="{Binding AAxis.DisplayParameters[gearType], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                              SelectedValuePath="Tag">
+                                                        <ComboBoxItem Content="外齿轮" Tag="1"/>
+                                                        <ComboBoxItem Content="内齿轮" Tag="-1"/>
+                                                    </ComboBox>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="齿宽b(mm)" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[faceWidth], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="旋转角β(°)" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[helixAngle], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="法向压力角@n(°)" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[normalPressureAngle], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="齿顶高系数" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[addendumCoefficient], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                                <StackPanel Margin="3">
+                                                    <TextBlock Text="顶隙系数" Style="{StaticResource LabelTextStyle}"/>
+                                                    <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                                                             Text="{Binding AAxis.DisplayParameters[clearanceCoefficient], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                            </UniformGrid>
+                                        </GroupBox>
+                                    </Grid>
+                                </Expander>
+                            </Border>
                             <!-- A轴输入参数 -->
                             <Border BorderBrush="{StaticResource AColor}" 
                                     BorderThickness="2" 
@@ -320,6 +396,9 @@
                                          Background="White"
                                          FontFamily="Microsoft YaHei"
                                          FontSize="14">
+                                    <Expander.ToolTip>
+                                        <Image Source="/Images/A_Axis_Diagram.png" Width="300"/>
+                                    </Expander.ToolTip>
                                     <Grid Margin="10,10,5,5">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
@@ -327,7 +406,7 @@
                                         </Grid.RowDefinitions>
 
                                         <!-- 几何参数 -->
-                                        <GroupBox Header="几何参数" 
+                                        <!--<GroupBox Header="几何参数" 
                                                   Style="{StaticResource ModernGroupBoxStyle}"
                                                   BorderBrush="{StaticResource AColor}">
                                             <UniformGrid Columns="2" Margin="5">
@@ -367,49 +446,49 @@
                                                              Text="{Binding AAxis.DisplayParameters[diameter_horizontal_plate], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                 </StackPanel>
                                             </UniformGrid>
-                                        </GroupBox>
+                                        </GroupBox>-->
 
                                         <!-- 公差参数 -->
-                                        <GroupBox Header="公差参数" 
+                                        <GroupBox Header="公差参数(mm)" 
                                                   Grid.Row="1"
                                                   Style="{StaticResource ModernGroupBoxStyle}"
                                                   BorderBrush="{StaticResource AColor}">
                                             <ScrollViewer MaxHeight="200" 
                                                           VerticalScrollBarVisibility="Auto"
                                                           HorizontalScrollBarVisibility="Disabled">
-                                                <UniformGrid Columns="9" Margin="5">
+                                                <UniformGrid Columns="6" Margin="5">
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t1_A" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="电机安装平台长度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
                                                                  Text="{Binding AAxis.DisplayParameters[t1_A], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t2_A" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="电机安装平台平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
                                                                  Text="{Binding AAxis.DisplayParameters[t2_A], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t3_A" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="转轴直径" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
                                                                  Text="{Binding AAxis.DisplayParameters[t3_A], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t4_A" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="转轴径向跳动" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
                                                                  Text="{Binding AAxis.DisplayParameters[t4_A], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t5_A" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="转轴轴向跳动" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
                                                                  Text="{Binding AAxis.DisplayParameters[t5_A], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t6_A" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="旋转托板高度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
                                                                  Text="{Binding AAxis.DisplayParameters[t6_A], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t7_A" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="旋转托板平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
                                                                  Text="{Binding AAxis.DisplayParameters[t7_A], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
@@ -433,13 +512,16 @@
                                          Background="White"
                                          FontFamily="Microsoft YaHei"
                                          FontSize="14">
+                                    <Expander.ToolTip>
+                                        <Image Source="/Images/C_Axis_Diagram.png" Width="300"/>
+                                    </Expander.ToolTip>
                                     <Grid Margin="10,10,5,5">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="几何参数" 
+                                        <!--<GroupBox Header="几何参数" 
                                                   Style="{StaticResource ModernGroupBoxStyle}"
                                                   BorderBrush="{StaticResource CColor}">
                                             <UniformGrid Columns="2" Margin="5">
@@ -494,60 +576,60 @@
                                                              Text="{Binding CAxis.DisplayParameters[diameter_workplatform], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                 </StackPanel>
                                             </UniformGrid>
-                                        </GroupBox>
+                                        </GroupBox>-->
 
-                                        <GroupBox Header="公差参数" 
-                                                  Grid.Row="1"
-                                                  Style="{StaticResource ModernGroupBoxStyle}"
-                                                  BorderBrush="{StaticResource CColor}">
+                                        <GroupBox Header="公差参数(mm)" 
+          Grid.Row="1"
+          Style="{StaticResource ModernGroupBoxStyle}"
+          BorderBrush="{StaticResource CColor}">
                                             <ScrollViewer MaxHeight="200" 
-                                                          VerticalScrollBarVisibility="Auto"
-                                                          HorizontalScrollBarVisibility="Disabled">
-                                                <UniformGrid Columns="9" Margin="5">
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+                                                <UniformGrid Columns="6" Margin="5">
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t1_C" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="床身高度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                                                 Text="{Binding CAxis.DisplayParameters[t1_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding CAxis.DisplayParameters[t1_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t2_C" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="床身平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                                                 Text="{Binding CAxis.DisplayParameters[t2_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding CAxis.DisplayParameters[t2_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t3_C" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="转轴安装台高度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                                                 Text="{Binding CAxis.DisplayParameters[t3_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding CAxis.DisplayParameters[t3_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t4_C" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="转轴安装台平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                                                 Text="{Binding CAxis.DisplayParameters[t4_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding CAxis.DisplayParameters[t4_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t5_C" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="转轴直径" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                                                 Text="{Binding CAxis.DisplayParameters[t5_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding CAxis.DisplayParameters[t5_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t6_C" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="转轴径向跳动" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                                                 Text="{Binding CAxis.DisplayParameters[t6_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding CAxis.DisplayParameters[t6_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t7_C" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="转轴轴向跳动" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                                                 Text="{Binding CAxis.DisplayParameters[t7_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding CAxis.DisplayParameters[t7_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t8_C" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="工作台高度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                                                 Text="{Binding CAxis.DisplayParameters[t8_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding CAxis.DisplayParameters[t8_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t9_C" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="工作台平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                                                 Text="{Binding CAxis.DisplayParameters[t9_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding CAxis.DisplayParameters[t9_C], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                 </UniformGrid>
                                             </ScrollViewer>
@@ -558,26 +640,29 @@
 
                             <!-- X轴输入参数 -->
                             <Border BorderBrush="{StaticResource XColor}" 
-        BorderThickness="2" 
-        CornerRadius="8" 
-        Margin="0,0,0,15"
-        Background="White">
+                                    BorderThickness="2" 
+                                    CornerRadius="8" 
+                                    Margin="0,0,0,15"
+                                    Background="White">
                                 <Expander Header="✖️ X轴参数" 
-             IsExpanded="False"
-             Foreground="{StaticResource XColor}"
-             FontWeight="SemiBold"
-             Background="White"
-             FontFamily="Microsoft YaHei"
-             FontSize="14">
+                                          IsExpanded="False"
+                                          Foreground="{StaticResource XColor}"
+                                          FontWeight="SemiBold"
+                                          Background="White"
+                                          FontFamily="Microsoft YaHei"
+                                          FontSize="14">
+                                    <Expander.ToolTip>
+                                        <Image Source="/Images/X_Axis_Diagram.png" Width="300"/>
+                                    </Expander.ToolTip>
                                     <Grid Margin="10,10,5,5">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="几何参数" 
-                      Style="{StaticResource ModernGroupBoxStyle}"
-                      BorderBrush="{StaticResource XColor}">
+                                        <!--<GroupBox Header="几何参数" 
+                                                  Style="{StaticResource ModernGroupBoxStyle}"
+                                                  BorderBrush="{StaticResource XColor}">
                                             <UniformGrid Columns="2" Margin="5">
                                                 <StackPanel Margin="3">
                                                     <TextBlock Text="X_position" Style="{StaticResource LabelTextStyle}"/>
@@ -635,130 +720,133 @@
                                  Text="{Binding XAxis.DisplayParameters[screw_length], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                 </StackPanel>
                                             </UniformGrid>
-                                        </GroupBox>
+                                        </GroupBox>-->
 
-                                        <GroupBox Header="公差参数" 
-                      Grid.Row="1"
-                      Style="{StaticResource ModernGroupBoxStyle}"
-                      BorderBrush="{StaticResource XColor}">
+                                        <GroupBox Header="公差参数(mm)" 
+          Grid.Row="1"
+          Style="{StaticResource ModernGroupBoxStyle}"
+          BorderBrush="{StaticResource XColor}">
                                             <ScrollViewer MaxHeight="200" 
-                              VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
-                                                <UniformGrid Columns="9" Margin="5">
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+                                                <UniformGrid Columns="6" Margin="5">
+                                                    <!-- 床身部分 -->
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t1_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="床身高度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t1_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t1_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t2_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="床身平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t2_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t2_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 左导轨 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="左导轨高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding XAxis.DisplayParameters[t3_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t3_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="左导轨平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t3_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t4_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t4_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="左导轨Y向直线度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t4_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t5_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t5_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="左导轨Z向直线度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t5_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t6_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 右导轨 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="右导轨高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding XAxis.DisplayParameters[t7_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t6_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="右导轨平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t6_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t8_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t7_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="右导轨Y向直线度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t7_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t9_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t8_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="右导轨Z向直线度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t8_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t10_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t9_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="Y向平行度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t9_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t11_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t10_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="Z向平行度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t10_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t12_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 滑块1 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="滑块1高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding XAxis.DisplayParameters[t13_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t11_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="滑块1平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t11_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t14_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 滑块2 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="滑块2高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding XAxis.DisplayParameters[t15_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t12_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="滑块2平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t12_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t16_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 滑块3 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="滑块3高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding XAxis.DisplayParameters[t17_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t13_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="滑块3平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t13_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t18_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 滑块4 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="滑块4高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding XAxis.DisplayParameters[t19_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t14_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="滑块4平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t14_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t20_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 丝杠系统 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="丝杠系统误差" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding XAxis.DisplayParameters[t21_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t15_X" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="丝杠周期误差" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t15_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t16_X" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t16_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t17_X" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t17_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t18_X" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t18_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t19_X" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t19_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t20_X" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t20_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t21_X" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t21_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t22_X" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t22_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t23_X" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding XAxis.DisplayParameters[t23_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding XAxis.DisplayParameters[t22_X], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                 </UniformGrid>
                                             </ScrollViewer>
@@ -769,24 +857,27 @@
 
                             <!-- Y轴输入参数 -->
                             <Border BorderBrush="{StaticResource YColor}" 
-        BorderThickness="2" 
-        CornerRadius="8" 
-        Margin="0,0,0,15"
-        Background="White">
+                                    BorderThickness="2" 
+                                    CornerRadius="8" 
+                                    Margin="0,0,0,15"
+                                    Background="White">
                                 <Expander Header="🟨 Y轴参数" 
-             IsExpanded="False"
-             Foreground="{StaticResource YColor}"
-             FontWeight="SemiBold"
-             Background="White"
-             FontFamily="Microsoft YaHei"
-             FontSize="14">
+                                          IsExpanded="False"
+                                          Foreground="{StaticResource YColor}"
+                                          FontWeight="SemiBold"
+                                          Background="White"
+                                          FontFamily="Microsoft YaHei"
+                                          FontSize="14">
+                                    <Expander.ToolTip>
+                                        <Image Source="/Images/Y_Axis_Diagram.png" Width="300"/>
+                                    </Expander.ToolTip>
                                     <Grid Margin="10,10,5,5">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="几何参数" 
+                                        <!--<GroupBox Header="几何参数" 
                       Style="{StaticResource ModernGroupBoxStyle}"
                       BorderBrush="{StaticResource YColor}">
                                             <UniformGrid Columns="2" Margin="5">
@@ -846,125 +937,133 @@
                                  Text="{Binding YAxis.DisplayParameters[screw_length_VP], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                 </StackPanel>
                                             </UniformGrid>
-                                        </GroupBox>
+                                        </GroupBox>-->
 
-                                        <GroupBox Header="公差参数" 
-                      Grid.Row="1"
-                      Style="{StaticResource ModernGroupBoxStyle}"
-                      BorderBrush="{StaticResource YColor}">
+                                        <GroupBox Header="公差参数(mm)" 
+          Grid.Row="1"
+          Style="{StaticResource ModernGroupBoxStyle}"
+          BorderBrush="{StaticResource YColor}">
                                             <ScrollViewer MaxHeight="200" 
-                              VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
-                                                <UniformGrid Columns="9" Margin="5">
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+                                                <UniformGrid Columns="6" Margin="5">
+                                                    <!-- 横向托板 -->
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t1_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="横向托板高度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t1_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t1_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t2_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="横向托板平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t2_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t2_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 上导轨 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="上导轨高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding YAxis.DisplayParameters[t3_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t3_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="上导轨平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t3_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t4_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t4_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="上导轨Y向直线度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t4_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t5_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t5_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="上导轨Z向直线度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t5_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t6_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 下导轨 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="下导轨高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding YAxis.DisplayParameters[t7_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t6_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="下导轨平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t6_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t8_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t7_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="下导轨Y向直线度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t7_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t9_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t8_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="下导轨Z向直线度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t8_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t10_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t9_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="Y向平行度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t9_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t11_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t10_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="Z向平行度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t10_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t12_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 滑块1 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="滑块1高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding YAxis.DisplayParameters[t13_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t11_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="滑块1平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t11_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t14_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 滑块2 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="滑块2高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding YAxis.DisplayParameters[t15_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t12_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="滑块2平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t12_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t16_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 滑块3 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="滑块3高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding YAxis.DisplayParameters[t17_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t13_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="滑块3平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t13_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t18_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 滑块4 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="滑块4高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding YAxis.DisplayParameters[t19_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t14_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="滑块4平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t14_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t20_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 丝杠系统 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="丝杠系统误差" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding YAxis.DisplayParameters[t21_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t15_Y" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="丝杠周期误差" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t15_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t16_Y" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t16_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t17_Y" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t17_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t18_Y" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t18_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t19_Y" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t19_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t20_Y" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t20_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t21_Y" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t21_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t22_Y" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding YAxis.DisplayParameters[t22_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding YAxis.DisplayParameters[t22_Y], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                 </UniformGrid>
                                             </ScrollViewer>
@@ -975,24 +1074,27 @@
 
                             <!-- Z轴输入参数 -->
                             <Border BorderBrush="{StaticResource ZColor}" 
-        BorderThickness="2" 
-        CornerRadius="8" 
-        Margin="0,0,0,0"
-        Background="White">
+                                    BorderThickness="2" 
+                                    CornerRadius="8" 
+                                    Margin="0,0,0,0"
+                                    Background="White">
                                 <Expander Header="🟩 Z轴参数" 
-             IsExpanded="False"
-             Foreground="{StaticResource ZColor}"
-             FontWeight="SemiBold"
-             Background="White"
-             FontFamily="Microsoft YaHei"
-             FontSize="14">
+                                          IsExpanded="False"
+                                          Foreground="{StaticResource ZColor}"
+                                          FontWeight="SemiBold"
+                                          Background="White"
+                                          FontFamily="Microsoft YaHei"
+                                          FontSize="14">
+                                    <Expander.ToolTip>
+                                        <Image Source="/Images/Z_Axis_Diagram.png" Width="300"/>
+                                    </Expander.ToolTip>
                                     <Grid Margin="10,10,5,5">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="几何参数" 
+                                        <!--<GroupBox Header="几何参数" 
                       Style="{StaticResource ModernGroupBoxStyle}"
                       BorderBrush="{StaticResource ZColor}">
                                             <UniformGrid Columns="2" Margin="5">
@@ -1052,125 +1154,133 @@
                                  Text="{Binding ZAxis.DisplayParameters[screw_length_pillar], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                 </StackPanel>
                                             </UniformGrid>
-                                        </GroupBox>
+                                        </GroupBox>-->
 
-                                        <GroupBox Header="公差参数 " 
-                      Grid.Row="1"
-                      Style="{StaticResource ModernGroupBoxStyle}"
-                      BorderBrush="{StaticResource ZColor}">
+                                        <GroupBox Header="公差参数(mm)" 
+          Grid.Row="1"
+          Style="{StaticResource ModernGroupBoxStyle}"
+          BorderBrush="{StaticResource ZColor}">
                                             <ScrollViewer MaxHeight="200" 
-                              VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
-                                                <UniformGrid Columns="9" Margin="5">
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+                                                <UniformGrid Columns="6" Margin="5">
+                                                    <!-- 立柱 -->
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t1_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="立柱长度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t1_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t1_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t2_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="立柱平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t2_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t2_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 左导轨 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="左导轨高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding ZAxis.DisplayParameters[t3_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t3_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="左导轨平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t3_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t4_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t4_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="左导轨Y向直线度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t4_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t5_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t5_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="左导轨Z向直线度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t5_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t6_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 右导轨 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="右导轨高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding ZAxis.DisplayParameters[t7_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t6_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="右导轨平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t6_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t8_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t7_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="右导轨Y向直线度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t7_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t9_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t8_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="右导轨Z向直线度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t8_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t10_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t9_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="Y向平行度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t9_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t11_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t10_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="Z向平行度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t10_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t12_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 滑块1 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="滑块1高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding ZAxis.DisplayParameters[t13_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t11_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="滑块1平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t11_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t14_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 滑块2 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="滑块2高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding ZAxis.DisplayParameters[t15_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t12_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="滑块2平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t12_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t16_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 滑块3 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="滑块3高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding ZAxis.DisplayParameters[t17_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t13_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="滑块3平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t13_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t18_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 滑块4 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="滑块4高度" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding ZAxis.DisplayParameters[t19_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t14_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="滑块4平面度" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t14_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t20_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    </StackPanel>
+                                                    <!-- 丝杠系统 -->
+                                                    <StackPanel Margin="3">
+                                                        <TextBlock Text="丝杠系统误差" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
+                         Text="{Binding ZAxis.DisplayParameters[t21_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                     <StackPanel Margin="3">
-                                                        <TextBlock Text="t15_Z" Style="{StaticResource LabelTextStyle}"/>
+                                                        <TextBlock Text="丝杠周期误差" Style="{StaticResource LabelTextStyle}"/>
                                                         <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t15_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t16_Z" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t16_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t17_Z" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t17_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t18_Z" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t18_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t19_Z" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t19_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t20_Z" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t20_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t21_Z" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t21_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    </StackPanel>
-                                                    <StackPanel Margin="3">
-                                                        <TextBlock Text="t22_Z" Style="{StaticResource LabelTextStyle}"/>
-                                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" 
-                                     Text="{Binding ZAxis.DisplayParameters[t22_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding ZAxis.DisplayParameters[t22_Z], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </StackPanel>
                                                 </UniformGrid>
                                             </ScrollViewer>
@@ -1305,80 +1415,80 @@
 
                             <!-- A轴输出误差 -->
                             <Border BorderBrush="{StaticResource AColor}" 
-                                    BorderThickness="1" 
-                                    CornerRadius="8" 
-                                    Margin="0,0,0,15"
-                                    Padding="10">
+        BorderThickness="1" 
+        CornerRadius="8" 
+        Margin="0,0,0,15"
+        Padding="10">
                                 <GroupBox Header="🅰️ A轴误差" 
-                                          Foreground="{StaticResource AColor}"
-                                          FontWeight="SemiBold"
-                                          BorderThickness="0"
-                                          FontFamily="Microsoft YaHei"
-                                          FontSize="14">
+              Foreground="{StaticResource AColor}"
+              FontWeight="SemiBold"
+              BorderThickness="0"
+              FontFamily="Microsoft YaHei"
+              FontSize="14">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="位置误差" 
-                                                  Grid.Row="0" 
-                                                  BorderBrush="{StaticResource AColor}"
-                                                  Foreground="#2c3e50"
-                                                  FontSize="12"
-                                                  Margin="0,0,0,10"
-                                                  FontFamily="Microsoft YaHei">
+                                        <GroupBox Header="位置误差(mm)" 
+                      Grid.Row="0" 
+                      BorderBrush="{StaticResource AColor}"
+                      Foreground="#2c3e50"
+                      FontSize="12"
+                      Margin="0,0,0,10"
+                      FontFamily="Microsoft YaHei">
                                             <UniformGrid Columns="3">
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DxA" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="X向位移误差" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#F0F8FF" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding AAxis.OutputErrors.Dx, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DyA" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Y向位移误差" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#F0F8FF" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding AAxis.OutputErrors.Dy, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DzA" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Z向位移误差" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#F0F8FF" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding AAxis.OutputErrors.Dz, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                             </UniformGrid>
                                         </GroupBox>
 
-                                        <GroupBox Header="角度误差" 
-                                                  Grid.Row="1"
-                                                  BorderBrush="{StaticResource AColor}"
-                                                  Foreground="#2c3e50"
-                                                  FontSize="12"
-                                                  FontFamily="Microsoft YaHei">
+                                        <GroupBox Header="角度误差(rad)" 
+                      Grid.Row="1"
+                      BorderBrush="{StaticResource AColor}"
+                      Foreground="#2c3e50"
+                      FontSize="12"
+                      FontFamily="Microsoft YaHei">
                                             <UniformGrid Columns="3">
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="ExA" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="旋转定位误差" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#F0F8FF" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding AAxis.OutputErrors.Ex, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="EyA" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Y向转角误差" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#F0F8FF" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding AAxis.OutputErrors.Ey, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="EzA" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Z向转角误差" FontWeight="SemiBold" Foreground="{StaticResource AColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#F0F8FF" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding AAxis.OutputErrors.Ez, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                             </UniformGrid>
@@ -1389,80 +1499,80 @@
 
                             <!-- C轴输出误差 -->
                             <Border BorderBrush="{StaticResource CColor}" 
-                                    BorderThickness="1" 
-                                    CornerRadius="8" 
-                                    Margin="0,0,0,15"
-                                    Padding="10">
+        BorderThickness="1" 
+        CornerRadius="8" 
+        Margin="0,0,0,15"
+        Padding="10">
                                 <GroupBox Header="©️ C轴误差" 
-                                          Foreground="{StaticResource CColor}"
-                                          FontWeight="SemiBold"
-                                          BorderThickness="0"
-                                          FontFamily="Microsoft YaHei"
-                                          FontSize="14">
+              Foreground="{StaticResource CColor}"
+              FontWeight="SemiBold"
+              BorderThickness="0"
+              FontFamily="Microsoft YaHei"
+              FontSize="14">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="位置误差" 
-                                                  Grid.Row="0" 
-                                                  BorderBrush="{StaticResource CColor}"
-                                                  Foreground="#2c3e50"
-                                                  FontSize="12"
-                                                  Margin="0,0,0,10"
-                                                  FontFamily="Microsoft YaHei">
+                                        <GroupBox Header="位置误差(mm)" 
+                      Grid.Row="0" 
+                      BorderBrush="{StaticResource CColor}"
+                      Foreground="#2c3e50"
+                      FontSize="12"
+                      Margin="0,0,0,10"
+                      FontFamily="Microsoft YaHei">
                                             <UniformGrid Columns="3">
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DxC" FontWeight="SemiBold" Foreground="{StaticResource CColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="X向位移误差" FontWeight="SemiBold" Foreground="{StaticResource CColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#F5F0FA" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding CAxis.OutputErrors.Dx, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DyC" FontWeight="SemiBold" Foreground="{StaticResource CColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Y向位移误差" FontWeight="SemiBold" Foreground="{StaticResource CColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#F5F0FA" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding CAxis.OutputErrors.Dy, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DzC" FontWeight="SemiBold" Foreground="{StaticResource CColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Z向位移误差" FontWeight="SemiBold" Foreground="{StaticResource CColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#F5F0FA" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding CAxis.OutputErrors.Dz, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                             </UniformGrid>
                                         </GroupBox>
 
-                                        <GroupBox Header="角度误差" 
-                                                  Grid.Row="1"
-                                                  BorderBrush="{StaticResource CColor}"
-                                                  Foreground="#2c3e50"
-                                                  FontSize="12"
-                                                  FontFamily="Microsoft YaHei">
+                                        <GroupBox Header="角度误差(rad)" 
+                      Grid.Row="1"
+                      BorderBrush="{StaticResource CColor}"
+                      Foreground="#2c3e50"
+                      FontSize="12"
+                      FontFamily="Microsoft YaHei">
                                             <UniformGrid Columns="3">
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="ExC" FontWeight="SemiBold" Foreground="{StaticResource CColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="X向转角误差" FontWeight="SemiBold" Foreground="{StaticResource CColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#F5F0FA" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding CAxis.OutputErrors.Ex, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="EyC" FontWeight="SemiBold" Foreground="{StaticResource CColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Y向转角误差" FontWeight="SemiBold" Foreground="{StaticResource CColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#F5F0FA" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding CAxis.OutputErrors.Ey, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="EzC" FontWeight="SemiBold" Foreground="{StaticResource CColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="旋转定位误差" FontWeight="SemiBold" Foreground="{StaticResource CColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#F5F0FA" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding CAxis.OutputErrors.Ez, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                             </UniformGrid>
@@ -1473,80 +1583,80 @@
 
                             <!-- X轴输出误差 -->
                             <Border BorderBrush="{StaticResource XColor}" 
-                                    BorderThickness="1" 
-                                    CornerRadius="8" 
-                                    Margin="0,0,0,15"
-                                    Padding="10">
+        BorderThickness="1" 
+        CornerRadius="8" 
+        Margin="0,0,0,15"
+        Padding="10">
                                 <GroupBox Header="✖️ X轴误差" 
-                                          Foreground="{StaticResource XColor}"
-                                          FontWeight="SemiBold"
-                                          BorderThickness="0"
-                                          FontFamily="Microsoft YaHei"
-                                          FontSize="14">
+              Foreground="{StaticResource XColor}"
+              FontWeight="SemiBold"
+              BorderThickness="0"
+              FontFamily="Microsoft YaHei"
+              FontSize="14">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="位置误差" 
-                                                  Grid.Row="0" 
-                                                  BorderBrush="{StaticResource XColor}"
-                                                  Foreground="#2c3e50"
-                                                  FontSize="12"
-                                                  Margin="0,0,0,10"
-                                                  FontFamily="Microsoft YaHei">
+                                        <GroupBox Header="位置误差(mm)" 
+                      Grid.Row="0" 
+                      BorderBrush="{StaticResource XColor}"
+                      Foreground="#2c3e50"
+                      FontSize="12"
+                      Margin="0,0,0,10"
+                      FontFamily="Microsoft YaHei">
                                             <UniformGrid Columns="3">
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DxX" FontWeight="SemiBold" Foreground="{StaticResource XColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="定位误差" FontWeight="SemiBold" Foreground="{StaticResource XColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#FEF5F4" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding XAxis.OutputErrors.Dx, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DyX" FontWeight="SemiBold" Foreground="{StaticResource XColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Y向直线度误差" FontWeight="SemiBold" Foreground="{StaticResource XColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#FEF5F4" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding XAxis.OutputErrors.Dy, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DzX" FontWeight="SemiBold" Foreground="{StaticResource XColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Z向直线度误差" FontWeight="SemiBold" Foreground="{StaticResource XColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#FEF5F4" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding XAxis.OutputErrors.Dz, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                             </UniformGrid>
                                         </GroupBox>
 
-                                        <GroupBox Header="角度误差" 
-                                                  Grid.Row="1"
-                                                  BorderBrush="{StaticResource XColor}"
-                                                  Foreground="#2c3e50"
-                                                  FontSize="12"
-                                                  FontFamily="Microsoft YaHei">
+                                        <GroupBox Header="角度误差(rad)" 
+                      Grid.Row="1"
+                      BorderBrush="{StaticResource XColor}"
+                      Foreground="#2c3e50"
+                      FontSize="12"
+                      FontFamily="Microsoft YaHei">
                                             <UniformGrid Columns="3">
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="ExX" FontWeight="SemiBold" Foreground="{StaticResource XColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="X向转角误差" FontWeight="SemiBold" Foreground="{StaticResource XColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#FEF5F4" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding XAxis.OutputErrors.Ex, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="EyX" FontWeight="SemiBold" Foreground="{StaticResource XColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Y向转角误差" FontWeight="SemiBold" Foreground="{StaticResource XColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#FEF5F4" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding XAxis.OutputErrors.Ey, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="EzX" FontWeight="SemiBold" Foreground="{StaticResource XColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Z向转角误差" FontWeight="SemiBold" Foreground="{StaticResource XColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#FEF5F4" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding XAxis.OutputErrors.Ez, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                             </UniformGrid>
@@ -1557,80 +1667,80 @@
 
                             <!-- Y轴输出误差 -->
                             <Border BorderBrush="{StaticResource YColor}" 
-                                    BorderThickness="1" 
-                                    CornerRadius="8" 
-                                    Margin="0,0,0,15"
-                                    Padding="10">
+        BorderThickness="1" 
+        CornerRadius="8" 
+        Margin="0,0,0,15"
+        Padding="10">
                                 <GroupBox Header="🟨 Y轴误差" 
-                                          Foreground="{StaticResource YColor}"
-                                          FontWeight="SemiBold"
-                                          BorderThickness="0"
-                                          FontFamily="Microsoft YaHei"
-                                          FontSize="14">
+              Foreground="{StaticResource YColor}"
+              FontWeight="SemiBold"
+              BorderThickness="0"
+              FontFamily="Microsoft YaHei"
+              FontSize="14">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="位置误差" 
-                                                  Grid.Row="0" 
-                                                  BorderBrush="{StaticResource YColor}"
-                                                  Foreground="#2c3e50"
-                                                  FontSize="12"
-                                                  Margin="0,0,0,10"
-                                                  FontFamily="Microsoft YaHei">
+                                        <GroupBox Header="位置误差(mm)" 
+                      Grid.Row="0" 
+                      BorderBrush="{StaticResource YColor}"
+                      Foreground="#2c3e50"
+                      FontSize="12"
+                      Margin="0,0,0,10"
+                      FontFamily="Microsoft YaHei">
                                             <UniformGrid Columns="3">
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DxY" FontWeight="SemiBold" Foreground="{StaticResource YColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="X向直线度误差" FontWeight="SemiBold" Foreground="{StaticResource YColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#FEF9E7" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding YAxis.OutputErrors.Dx, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DyY" FontWeight="SemiBold" Foreground="{StaticResource YColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="定位误差" FontWeight="SemiBold" Foreground="{StaticResource YColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#FEF9E7" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding YAxis.OutputErrors.Dy, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DzY" FontWeight="SemiBold" Foreground="{StaticResource YColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Z向直线度误差" FontWeight="SemiBold" Foreground="{StaticResource YColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#FEF9E7" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding YAxis.OutputErrors.Dz, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                             </UniformGrid>
                                         </GroupBox>
 
-                                        <GroupBox Header="角度误差" 
-                                                  Grid.Row="1"
-                                                  BorderBrush="{StaticResource YColor}"
-                                                  Foreground="#2c3e50"
-                                                  FontSize="12"
-                                                  FontFamily="Microsoft YaHei">
+                                        <GroupBox Header="角度误差(rad)" 
+                      Grid.Row="1"
+                      BorderBrush="{StaticResource YColor}"
+                      Foreground="#2c3e50"
+                      FontSize="12"
+                      FontFamily="Microsoft YaHei">
                                             <UniformGrid Columns="3">
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="ExY" FontWeight="SemiBold" Foreground="{StaticResource YColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="X向转角误差" FontWeight="SemiBold" Foreground="{StaticResource YColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#FEF9E7" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding YAxis.OutputErrors.Ex, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="EyY" FontWeight="SemiBold" Foreground="{StaticResource YColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Y向转角误差" FontWeight="SemiBold" Foreground="{StaticResource YColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#FEF9E7" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding YAxis.OutputErrors.Ey, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="EzY" FontWeight="SemiBold" Foreground="{StaticResource YColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Z向转角误差" FontWeight="SemiBold" Foreground="{StaticResource YColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#FEF9E7" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding YAxis.OutputErrors.Ez, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                             </UniformGrid>
@@ -1641,80 +1751,80 @@
 
                             <!-- Z轴输出误差 -->
                             <Border BorderBrush="{StaticResource ZColor}" 
-                                    BorderThickness="1" 
-                                    CornerRadius="8" 
-                                    Margin="0,0,0,0"
-                                    Padding="10">
+        BorderThickness="1" 
+        CornerRadius="8" 
+        Margin="0,0,0,0"
+        Padding="10">
                                 <GroupBox Header="🟩 Z轴误差" 
-                                          Foreground="{StaticResource ZColor}"
-                                          FontWeight="SemiBold"
-                                          BorderThickness="0"
-                                          FontFamily="Microsoft YaHei"
-                                          FontSize="14">
+              Foreground="{StaticResource ZColor}"
+              FontWeight="SemiBold"
+              BorderThickness="0"
+              FontFamily="Microsoft YaHei"
+              FontSize="14">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <GroupBox Header="位置误差" 
-                                                  Grid.Row="0" 
-                                                  BorderBrush="{StaticResource ZColor}"
-                                                  Foreground="#2c3e50"
-                                                  FontSize="12"
-                                                  Margin="0,0,0,10"
-                                                  FontFamily="Microsoft YaHei">
+                                        <GroupBox Header="位置误差(mm)" 
+                      Grid.Row="0" 
+                      BorderBrush="{StaticResource ZColor}"
+                      Foreground="#2c3e50"
+                      FontSize="12"
+                      Margin="0,0,0,10"
+                      FontFamily="Microsoft YaHei">
                                             <UniformGrid Columns="3">
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DxZ" FontWeight="SemiBold" Foreground="{StaticResource ZColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="X向直线度误差" FontWeight="SemiBold" Foreground="{StaticResource ZColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#E8F8F5" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding ZAxis.OutputErrors.Dx, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DyZ" FontWeight="SemiBold" Foreground="{StaticResource ZColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Y向直线度误差" FontWeight="SemiBold" Foreground="{StaticResource ZColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#E8F8F5" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding ZAxis.OutputErrors.Dy, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="DzZ" FontWeight="SemiBold" Foreground="{StaticResource ZColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="定位误差" FontWeight="SemiBold" Foreground="{StaticResource ZColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#E8F8F5" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding ZAxis.OutputErrors.Dz, StringFormat='{}{0:F6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                             </UniformGrid>
                                         </GroupBox>
 
-                                        <GroupBox Header="角度误差" 
-                                                  Grid.Row="1"
-                                                  BorderBrush="{StaticResource ZColor}"
-                                                  Foreground="#2c3e50"
-                                                  FontSize="12"
-                                                  FontFamily="Microsoft YaHei">
+                                        <GroupBox Header="角度误差(rad)" 
+                      Grid.Row="1"
+                      BorderBrush="{StaticResource ZColor}"
+                      Foreground="#2c3e50"
+                      FontSize="12"
+                      FontFamily="Microsoft YaHei">
                                             <UniformGrid Columns="3">
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="ExZ" FontWeight="SemiBold" Foreground="{StaticResource ZColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="X向转角误差" FontWeight="SemiBold" Foreground="{StaticResource ZColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#E8F8F5" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding ZAxis.OutputErrors.Ex, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="EyZ" FontWeight="SemiBold" Foreground="{StaticResource ZColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Y向转角误差" FontWeight="SemiBold" Foreground="{StaticResource ZColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#E8F8F5" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding ZAxis.OutputErrors.Ey, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Margin="5">
-                                                    <TextBlock Text="EzZ" FontWeight="SemiBold" Foreground="{StaticResource ZColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
+                                                    <TextBlock Text="Z向转角误差" FontWeight="SemiBold" Foreground="{StaticResource ZColor}" Margin="2" HorizontalAlignment="Center" FontFamily="Microsoft YaHei" FontSize="12"/>
                                                     <Border Background="#E8F8F5" BorderThickness="0" CornerRadius="5" Padding="8,5">
                                                         <TextBlock Text="{Binding ZAxis.OutputErrors.Ez, StringFormat='{}{0:E6}'}" 
-                                                                   Style="{StaticResource NumericTextStyle}"/>
+                                       Style="{StaticResource NumericTextStyle}"/>
                                                     </Border>
                                                 </StackPanel>
                                             </UniformGrid>

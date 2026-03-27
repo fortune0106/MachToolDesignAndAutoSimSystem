@@ -1,4 +1,12 @@
 {
-    "reolace01.par": "YS7232-CL-ColumnBody-Z2.par",
-    "零件3.par":  "test3.par"
+  "替换零件": {
+    "lizhu.asm": "YS7232-lizhu.asm",
+    "column.par": "YS7232-CL-ColumnBody-Z2.par",
+    "Bed01.par": "YS7232-BD-Bed-001.par"
+  },
+  "尺寸修改": {
+    "column_height": "2500",
+    "YS7232_SD_SlideX_X1_Z1_lizhuheight": "3000",
+    "YS7232_SD_SaddleX_B1_lenth": "1000"
+  }
 }
