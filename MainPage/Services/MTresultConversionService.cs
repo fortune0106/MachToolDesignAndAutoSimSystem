@@ -476,21 +476,15 @@ namespace MainPage.Services
 
             try
             {
+                // 如果已经包含 Simple，直接返回
                 if (standardAssemblyPath.IndexOf("\\Simple\\", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     return standardAssemblyPath;
                 }
 
-                string fileName = Path.GetFileName(standardAssemblyPath);
-                string directoryPath = Path.GetDirectoryName(standardAssemblyPath);
-                if (string.IsNullOrEmpty(fileName) || string.IsNullOrEmpty(directoryPath)) return standardAssemblyPath;
-
-                string parentPath = Path.GetDirectoryName(directoryPath);
-                string leafDirectoryName = Path.GetFileName(directoryPath);
-                if (string.IsNullOrEmpty(parentPath) || string.IsNullOrEmpty(leafDirectoryName)) return standardAssemblyPath;
-
-                string simpleDirectoryPath = Path.Combine(parentPath, "Simple", leafDirectoryName);
-                return Path.Combine(simpleDirectoryPath, fileName);
+                // 使用正则替换，将 models 替换为 Simple（与 DeriveSimpleConfig 逻辑一致）
+                string simpleAssemblyPath = Regex.Replace(standardAssemblyPath, @"\\models\\?", @"\Simple\", RegexOptions.IgnoreCase);
+                return simpleAssemblyPath;
             }
             catch
             {
