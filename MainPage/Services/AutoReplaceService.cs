@@ -8,11 +8,9 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using Newtonsoft.Json;
 using DesignManager;
-using SolidEdgeFramework;
 using SolidEdgeAssembly;
 using MySqlConnector;
 using MainPage.Models;
-using MainPage.ViewModels.NewProject;
 // 别名解决命名空间冲突
 using IOPath = System.IO.Path;
 using SEApp = SolidEdgeFramework.Application;
@@ -41,7 +39,7 @@ namespace MainPage.Services
             errorMessage = null;            asmFilePath = null;
             try
             {
-                // 1. 读取SaveSetting.ini
+                // 1. 读取SaveSetting.ini,存放机床模型的路径
                 var settings = LoadSaveSettingConfig();
                 if (settings == null || !settings.ContainsKey("SavePath") || !settings.ContainsKey("StandardAssemblyPath"))
                 {
@@ -54,7 +52,7 @@ namespace MainPage.Services
                 string savePath = settings["SavePath"];
                 string standardAssemblyPath = settings["StandardAssemblyPath"];
 
-                // 2. 读取chooseresult.json
+                // 2. 读取chooseresult.json，机床选型结果
                 var chooseResult = LoadChooseResult();
                 if (chooseResult == null || !chooseResult.ContainsKey("AssemblyType") || !chooseResult.ContainsKey("Specification"))
                 {

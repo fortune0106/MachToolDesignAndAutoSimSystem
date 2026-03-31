@@ -24,12 +24,12 @@ namespace MainPage.ViewModels
         private string _selectedProcessMethod = string.Empty;// 选中的加工方式
 
         // 模数1-50
-        private int _modulus_max = 50;
-        private int _modulus_min = 1;
+        private double _modulus_max = 5;
+        private double _modulus_min = 3;
 
         // 齿数
-        private int _teethCount_max = 17;
-        private int _teethCount_min = 10;
+        private int _teethCount_max = 35;
+        private int _teethCount_min = 18;
 
         // 压力角
         private double _pressureAngle_max = 20;
@@ -112,12 +112,12 @@ namespace MainPage.ViewModels
             set => SetProperty(ref _selectedProcessMethod, value);
         }
 
-        public int ModulusMax
+        public double ModulusMax
         {
             get => _modulus_max;
             set => SetProperty(ref _modulus_max, Clamp(value, 1, 50));
         }
-        public int ModulusMin
+        public double ModulusMin
         {
             get => _modulus_min;
             set => SetProperty(ref _modulus_min, Clamp(value, 1, 50));
@@ -238,10 +238,10 @@ namespace MainPage.ViewModels
             SelectedPrecisionGrade = PrecisionGrades.FirstOrDefault() ?? string.Empty;
 
             // 初始化其他精度等级集合
-            _configService.GetSubSectionValues("PRECISION_GRADE", "尺寸公差精度等级", DimensionToleranceGrades);
+            _configService.GetSectionValues("尺寸公差精度等级", DimensionToleranceGrades);
             SelectedPartType = DimensionToleranceGrades.FirstOrDefault() ?? string.Empty;
 
-            _configService.GetSubSectionValues("PRECISION_GRADE", "形状和位置公差精度等级", ShapePositionToleranceGrades);
+            _configService.GetSectionValues("形状和位置公差精度等级", ShapePositionToleranceGrades);
             SelectedPartType = ShapePositionToleranceGrades.FirstOrDefault() ?? string.Empty;
         }
         /// 开始推理 
@@ -252,7 +252,7 @@ namespace MainPage.ViewModels
             result.AppendLine("=== 零件要求输入 ===\n");
             result.AppendLine($"零件类型: {SelectedPartType}");
             result.AppendLine($"零件材质: {SelectedPartMaterial}");
-            result.AppendLine($"加工方式: {SelectedProcessMethod}");
+            //result.AppendLine($"加工方式: {SelectedProcessMethod}");
 
             result.AppendLine($"最大模数: {ModulusMax}");
             result.AppendLine($"最小模数: {ModulusMin}");

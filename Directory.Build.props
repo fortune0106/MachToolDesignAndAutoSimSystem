@@ -1,0 +1,6 @@
+<Project>
+ <PropertyGroup>
+ <!-- Add win-x64 to RuntimeIdentifiers to satisfy NuGet/runtime requirements -->
+ <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+ </PropertyGroup>
+</Project>

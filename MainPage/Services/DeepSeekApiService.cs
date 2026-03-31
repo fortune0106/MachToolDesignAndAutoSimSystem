@@ -31,8 +31,6 @@ namespace MainPage.Services
             string model = "deepseek-chat",
             double temperature = 0.7)
         {
-            //Logger.Log($"api_key is{_apiKey}");
-
             if (string.IsNullOrEmpty(_apiKey))
             {
                 throw new InvalidOperationException("API Key 未配置");

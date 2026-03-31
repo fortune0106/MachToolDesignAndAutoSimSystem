@@ -103,6 +103,12 @@ namespace MainPage.Models
             if (value > max) return max;
             return value;
         }
+        /// <summary>
+        /// 获取挡墙临时文件夹路径加上data
+        /// return PathConfig.DataDirectory;
+        /// public static readonly string DataDirectory = Path.Combine(BaseDirectory, "data");
+        /// </summary>
+        /// <returns></returns>
         public static string GetTempFolderPath()
         {
             return PathConfig.DataDirectory;

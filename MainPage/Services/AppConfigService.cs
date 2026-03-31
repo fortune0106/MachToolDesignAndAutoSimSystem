@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using MainPage.ViewModels.NewProject;
+using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -7,6 +8,9 @@ using System.Linq;
 using System.Windows;
 namespace MainPage.Services
 {
+    /// <summary>
+    /// 环境设置，从config.json文件中读取配置项。
+    /// </summary>
     public class AppConfigService
     {
         private readonly IConfigurationRoot _configuration;
@@ -20,7 +24,7 @@ namespace MainPage.Services
         {
             _configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "configs", "app_config.json");
             if (!File.Exists(_configPath))
-            {
+            {    
                 System.Diagnostics.Debug.WriteLine($"配置文件不存在:{_configPath}");
                 // 创建空配置，避免后续null引用
                 var builder = new ConfigurationBuilder();
@@ -49,7 +53,13 @@ namespace MainPage.Services
             ApiKey = GetValue("DEEPSEEK_CONFIG", "api_key", string.Empty);
         }
 
-        /// 获取配置值
+        /// <summary>
+        /// 从 JSON 配置文件中读取指定节(Section)下的单个配置值
+        /// </summary>
+        /// <param name="section">配置节名称 (例如: "DEEPSEEK_CONFIG")</param>
+        /// <param name="key">配置键名称 (例如: "api_key")</param>
+        /// <param name="defaultValue">如果找不到对应值或值为空时返回的默认值</param>
+        /// <returns>返回找到的配置项字符串，若不存在则返回 defaultValue</returns>
         public string GetValue(string section, string key, string defaultValue = "")
         {
             var value = _configuration[$"{section}:{key}"];
@@ -100,21 +110,33 @@ namespace MainPage.Services
                 collection.Add("未加载");
             }
         }
-        public void GetSubSectionValues(string section, string subSection, ObservableCollection<string> collection)
+        // 获取comboBox列表
+        public void GetSectionValues(string section, ObservableCollection<ComboBoxItem> collection)
         {
             collection.Clear();
-            var sec = _configuration.GetSection(section).GetSection(subSection);
-            if (sec.Exists())
+            var sec = _configuration.GetSection(section);
+            var children = sec.GetChildren();
+            foreach (var item in children)
             {
-                foreach (var item in sec.GetChildren())
+                string name = item["Name"];
+                string isEnabledStr = item["IsEnabled"];
+
+                if (!string.IsNullOrEmpty(name))
                 {
-                    if (!string.IsNullOrEmpty(item.Value))
-                        collection.Add(item.Value);
+                    bool isEnabled = true;
+                    bool.TryParse(isEnabledStr, out isEnabled);
+
+                    collection.Add(new ComboBoxItem
+                    {
+                        Name = name,
+                        IsEnabled = isEnabled
+                    });
                 }
             }
-            else
+
+            if (collection.Count == 0)
             {
-                collection.Add("未加载");
+                collection.Add(new ComboBoxItem { Name = "未加载", IsEnabled = false });
             }
         }
     }

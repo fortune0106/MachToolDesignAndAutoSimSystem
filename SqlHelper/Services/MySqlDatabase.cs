@@ -1,4 +1,5 @@
-﻿using MySqlConnector;
+﻿using Microsoft.Extensions.Logging;
+using MySqlConnector;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SqlHelper.Models;
@@ -8,7 +9,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
-
 namespace SqlHelper.Services
 {
     /// <summary>
@@ -22,6 +22,54 @@ namespace SqlHelper.Services
             try
             {
                 using (var conn = new MySqlConnection(connString))
+                {
+                    conn.Open();
+                    result = $"成功连接";
+                    return true;
+
+                }
+            }
+            catch (MySqlException ex)
+            {
+                switch (ex.Number)
+                {
+                    case 0:
+                        result = $"服务器拒绝连接：{ex.Message}";
+                        break;
+                    case 1042:
+                        result = $"无法解析服务器地址";
+                        break;
+                    case 1045:
+                        result = $"认证失败：请检查用户名/密码";
+                        break;
+                    default:
+                        result = $"MySQL错误({ex.Number})：{ex.Message}";
+                        break;
+                }
+                return false;
+            }
+            catch (TimeoutException)
+            {
+                result = "连接超时：请检查网络或服务器状态";
+                return false;
+            }
+            catch (Exception ex)
+            {
+                result = $"系统错误：{ex.GetType().Name} - {ex.Message}";
+                return false;
+            }
+        }
+        /// <summary>
+        /// 用于测试是否连接模型数据库
+        /// </summary>
+        /// <param name="result"></param>
+        /// <returns></returns>
+        public bool SqlConnectCheck(out string result)
+        {
+            result = "";
+            try
+            {
+                using (var conn = new MySqlConnection(DbConfig.ConnectionString))
                 {
                     conn.Open();
                     result = $"成功连接";
@@ -173,10 +221,10 @@ namespace SqlHelper.Services
             return existInfo;
         }
 
-        public int GetAssemblyTypesAndSpecifications(out List<(string Type, string Spec)> results, out string resultStr)
+        public int GetAssemblyTypesAndSpecifications(out List<(string Type, string Spec,string description)> results, out string resultStr)
         {
             resultStr = "";
-            results = new List<(string Type, string Spec)>();
+            results = new List<(string Type, string Spec,string description)>();
             try
             {
                 using (var conn = new MySqlConnection(DbConfig.ConnectionString))
@@ -189,7 +237,7 @@ namespace SqlHelper.Services
                     }
                     else
                     {
-                        string sql = "SELECT DISTINCT Type, Spec FROM StandardAssembliesTable";
+                        string sql = "SELECT DISTINCT Type, Spec,description FROM StandardAssembliesTable";
                         using (var cmd = new MySqlCommand(sql, conn))
                         using (var reader = cmd.ExecuteReader())
                         {
@@ -197,7 +245,9 @@ namespace SqlHelper.Services
                             {
                                 string type = reader.GetString("Type");
                                 string spec = reader.GetString("Spec");
-                                results.Add((type, spec));
+                                string descri = reader.GetString("description");
+
+                                results.Add((type, spec, descri));
                             }
                         }
                         var grouped = results
@@ -218,7 +268,7 @@ namespace SqlHelper.Services
             }
             return 0;
         }
-        // 加载SQL中的模型和部件名称 返回 0 -1 
+        // 加载机床模型总库 返回 0 -1 
         public int LoadAssemblyTableAndSpecificationTable(string tableName, out List<OccurrenceSqlModel> occurrenceSqlModels, out string resultInfo)
         {
             occurrenceSqlModels = new List<OccurrenceSqlModel>();
@@ -228,16 +278,16 @@ namespace SqlHelper.Services
                 using (var conn = new MySqlConnection(DbConfig.ConnectionString))
                 {
                     conn.Open();
-                    if (!CheckExistTable(conn, "StandardAssembliesTable")) //不存在标准库总表
-                    {
-                        resultInfo = "不存在标准库总表";
-                        return -1;
-                    }
-                    if (!CheckExistTable(conn, tableName)) //不存在标准库表
-                    {
-                        resultInfo = "不存在标准库表";
-                        return -1;
-                    }
+                    //if (!CheckExistTable(conn, "StandardAssembliesTable")) //不存在标准库总表
+                    //{
+                    //    resultInfo = "不存在标准库总表";
+                    //    return -1;
+                    //}
+                    //if (!CheckExistTable(conn, tableName)) //不存在标准库表
+                    //{
+                    //    resultInfo = "不存在标准库表";
+                    //    return -1;
+                    //}
                     string sql = $"SELECT ID, Parent_ID, Name, Path, Variables FROM `{tableName}`";
                     using (var cmd = new MySqlCommand(sql, conn))
                     using (var reader = cmd.ExecuteReader())
@@ -395,6 +445,53 @@ namespace SqlHelper.Services
             catch (Exception ex)
             {
                 resultInfo = $"获取字段值错误:{ex.Message}";
+                return -1;
+            }
+            return 0;
+        }
+
+        /// <summary>
+        /// 获取指定表全部数据（按行返回，每行为字段名->值 映射）
+        /// </summary>
+        /// <param name="tableName">表名</param>
+        /// <param name="rows">返回的行集合，每行为 字段->值 的字典</param>
+        /// <param name="resultInfo">返回的信息</param>
+        /// <returns>0 成功；-1 错误</returns>
+        public int GetTableAllData(string tableName, out List<Dictionary<string, string>> rows, out string resultInfo)
+        {
+            rows = new List<Dictionary<string, string>>();
+            resultInfo = "";
+            try
+            {
+                using (var conn = new MySqlConnection(DbConfig.ConnectionString))
+                {
+                    conn.Open();
+                    if (!CheckExistTable(conn, tableName))
+                    {
+                        resultInfo = $"表不存在：{tableName}";
+                        return -1;
+                    }
+
+                    var sql = $"SELECT * FROM `{tableName}`";
+                    using (var cmd = new MySqlCommand(sql, conn))
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            var row = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                            for (int i = 0; i < reader.FieldCount; i++)
+                            {
+                                var fieldName = reader.GetName(i);
+                                row[fieldName] = reader.IsDBNull(i) ? string.Empty : reader.GetValue(i).ToString();
+                            }
+                            rows.Add(row);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                resultInfo = $"获取表数据错误:{ex.Message}";
                 return -1;
             }
             return 0;

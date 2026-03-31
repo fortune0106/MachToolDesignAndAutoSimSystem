@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace MainPage.Models
 {
@@ -21,5 +22,24 @@ namespace MainPage.Models
         /// 显示文本：ToPart → FromPart
         /// </summary>
         public string DisplayText => $"{ToPart} → {FromPart}";
+    }
+    /// <summary>
+    /// 自动替换事件参数
+    /// </summary>
+
+    public class AutoReplaceEventArgs : EventArgs
+    {
+        public string OutputPath { get; set; }
+        public string AsmFilePath { get; set; }
+        public int ReplaceCount { get; set; }
+        public List<string> SkippedItems { get; set; } = new List<string>();
+    }
+    /// <summary>
+    /// 尺寸修改完成事件参数
+    /// </summary>
+    public class SizeModifyEventArgs : EventArgs
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; }
     }
 }

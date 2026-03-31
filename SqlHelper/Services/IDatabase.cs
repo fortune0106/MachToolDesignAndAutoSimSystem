@@ -1,5 +1,6 @@
 ﻿using SqlHelper.Models;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace SqlHelper.Services
 {
@@ -15,6 +16,13 @@ namespace SqlHelper.Services
         /// <param name="result">校验结果</param>
         /// <returns></returns>
         bool SqlConnectCheck(string connString, out string result);
+
+        /// <summary>
+        /// 测试连接数据库（使用默认连接字符串）
+        /// </summary>
+        /// <param name="result">校验结果</param>
+        /// <returns></returns>
+        bool SqlConnectCheck(out string result);
 
         /// <summary>
         /// 判断是否为关键变量
@@ -51,7 +59,7 @@ namespace SqlHelper.Services
         /// <param name="results">类型和规格集合</param>
         /// <param name="resultStr">结果</param>
         /// <returns></returns>
-        int GetAssemblyTypesAndSpecifications(out List<(string Type, string Spec)> results, out string resultStr);
+        int GetAssemblyTypesAndSpecifications(out List<(string Type, string Spec,string description)> results, out string resultStr);
 
         /// <summary>
         /// 加载总装表和规格表
@@ -92,5 +100,15 @@ namespace SqlHelper.Services
         /// <param name="resultInfo">执行结果信息</param>
         /// <returns>0 成功；-1 错误</returns>
         int UpdateEquations(string tableName, Dictionary<string, string> equations, out string resultInfo);
+
+        /// <summary>
+        /// 获取指定表全部数据（按行返回，每行为字段名->值 映射）
+        /// </summary>
+        /// <param name="tableName">表名</param>
+        /// <param name="rows">返回的行集合，每行为 字段->值 的字典</param>
+        /// <param name="resultInfo">返回的信息</param>
+        /// <returns>0 成功；-1 错误</returns>
+        public int GetTableAllData(string tableName, out List<Dictionary<string, string>> rows, out string resultInfo);
+
     }
 }

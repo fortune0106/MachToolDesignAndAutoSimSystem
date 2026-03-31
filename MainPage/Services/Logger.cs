@@ -31,7 +31,7 @@ namespace MainPage.Services
         }
 
         /// <summary>
-        /// 记录普通信息日志
+        /// 记录普通信息日志,日志保存路径为项目根目录下的 log 文件夹，文件名包含日期和时间，格式为 "yyyy-MM-dd_HH-mm-ss.txt"。
         /// </summary>
         /// <param name="message">要记录的消息</param>
         public static void Log(string message)

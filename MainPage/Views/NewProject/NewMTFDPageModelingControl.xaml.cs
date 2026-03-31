@@ -448,9 +448,10 @@ namespace MainPage.Views
         /// <summary>
         /// 从JSON文件加载优化建议
         /// </summary>
-        private List<Models.SuggestionItem> LoadSuggestionsFromJson(out Dictionary<string, string> sizeModifications)
+        private List<SuggestionItem> LoadSuggestionsFromJson(out Dictionary<string, string> sizeModifications)
         {
-            sizeModifications = null;
+            //sizeModifications = null;
+            sizeModifications = new Dictionary<string, string>();
             string jsonPath = PathConfig.ModifySuggestionsJson;
 
             try
@@ -458,39 +459,92 @@ namespace MainPage.Views
                 if (!File.Exists(jsonPath))
                 {
                     viewModel.AddLog($"建议文件不存在: {jsonPath}");
-                    return new List<Models.SuggestionItem>();
+                    return new List<SuggestionItem>();
                 }
 
                 string jsonContent = File.ReadAllText(jsonPath);
-                var wrapper = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, string>>>(jsonContent);
-                Dictionary<string, string> dict = null;
-                if (wrapper != null && wrapper.ContainsKey("替换零件"))
-                    dict = wrapper["替换零件"];
-                Dictionary<string, string> sizeModDict = null;
-                if (wrapper != null && wrapper.ContainsKey("尺寸修改"))
-                    sizeModDict = wrapper["尺寸修改"];
+                //var wrapper = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, string>>>(jsonContent);
+                var rawList = Newtonsoft.Json.JsonConvert.DeserializeObject<List<Dictionary<string, Dictionary<string, string>>>>(jsonContent);
+                if (rawList == null || rawList.Count == 0)
+                {
+                    return new List<SuggestionItem>();
+                }
+                // 用于存储合并后的结果
+                var allReplacements = new Dictionary<string, string>();
+                var allSizeMods = new Dictionary<string, string>();
+                foreach (var item in rawList)
+                {
+                    // 处理 替换零件
+                    if (item.TryGetValue("替换零件", out var replacements))
+                    {
+                        foreach (var kvp in replacements)
+                        {
+                            // 如果 key 重复，以最后的为准（或者你可以根据需求决定是否覆盖）
+                            allReplacements[kvp.Key] = kvp.Value;
+                        }
+                    }
 
-                if (dict == null || dict.Count == 0)
-                    return new List<Models.SuggestionItem>();
-
-                var suggestions = dict.Select(kvp => new Models.SuggestionItem
+                    // 处理 尺寸修改
+                    if (item.TryGetValue("尺寸修改", out var sizeMods))
+                    {
+                        foreach (var kvp in sizeMods)
+                        {
+                            allSizeMods[kvp.Key] = kvp.Value;
+                        }
+                    }
+                }
+                // 3. 转换为 SuggestionItem 列表
+                var suggestions = allReplacements.Select(kvp => new SuggestionItem
                 {
                     FromPart = kvp.Key,
                     ToPart = kvp.Value
                 }).ToList();
 
-                viewModel.AddLog($"成功加载 {suggestions.Count} 条优化建议");
-                if (sizeModDict != null && sizeModDict.Count > 0)
-                    viewModel.AddLog($"加载 {sizeModDict.Count} 条尺寸修改");
-                sizeModifications = sizeModDict;
+                // 4. 日志记录
+                if (suggestions.Count > 0)
+                    viewModel.AddLog($"成功加载 {suggestions.Count} 条唯一优化建议");
+
+                if (allSizeMods.Count > 0)
+                    viewModel.AddLog($"成功加载 {allSizeMods.Count} 条唯一尺寸修改项");
+
+                sizeModifications = allSizeMods;
                 return suggestions;
             }
             catch (Exception ex)
             {
-                viewModel.AddLog($"加载建议失败: {ex.Message}");
+                viewModel.AddLog($"解析建议失败: {ex.Message}");
+                sizeModifications = new Dictionary<string, string>();
                 return new List<Models.SuggestionItem>();
             }
         }
+        //Dictionary<string, string> dict = null;
+        //        if (wrapper != null && wrapper.ContainsKey("替换零件"))
+        //            dict = wrapper["替换零件"];
+        //        Dictionary<string, string> sizeModDict = null;
+        //        if (wrapper != null && wrapper.ContainsKey("尺寸修改"))
+        //            sizeModDict = wrapper["尺寸修改"];
+
+        //        if (dict == null || dict.Count == 0)
+        //            return new List<SuggestionItem>();
+
+        //        var suggestions = dict.Select(kvp => new SuggestionItem
+        //        {
+        //            FromPart = kvp.Key,
+        //            ToPart = kvp.Value
+        //        }).ToList();
+
+        //        viewModel.AddLog($"成功加载 {suggestions.Count} 条优化建议");
+        //        if (sizeModDict != null && sizeModDict.Count > 0)
+        //            viewModel.AddLog($"加载 {sizeModDict.Count} 条尺寸修改");
+        //        sizeModifications = sizeModDict;
+        //        return suggestions;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        viewModel.AddLog($"加载建议失败: {ex.Message}");
+        //        return new List<SuggestionItem>();
+        //    }
+        //}
 
         /// <summary>
         /// 加载数据库配置
