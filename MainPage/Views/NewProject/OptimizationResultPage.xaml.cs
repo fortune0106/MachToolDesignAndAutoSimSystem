@@ -1,9 +1,12 @@
-﻿using MainPage.Models;
+﻿using MainPage.Controls;
+using MainPage.Models;
 using Microsoft.Win32;
 using System;
+using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 
 namespace MainPage.Views.NewProject
@@ -27,7 +30,7 @@ namespace MainPage.Views.NewProject
         {
             AddBasicInfoCard();
             AddWeightTable();
-            AddObjectiveValuesTable();
+            //AddObjectiveValuesTable();
             AddToleranceTables();
             AddParetoFrontTable();
         }
@@ -88,15 +91,15 @@ namespace MainPage.Views.NewProject
         {
             MainContentPanel.Children.Add(new TextBlock
             {
-                Text = "权重组合",
+                Text = "目标函数值、权重组合",
                 Style = (Style)FindResource("SectionHeaderStyle")
             });
 
-            var grid = CreateSimpleTable(3, new[] { "权重类型", "数值" });
+            var grid = CreateSimpleTable(3, new[] { "目标", "目标值","权重" });
 
-            AddSimpleRow(grid, 0, "位置精度权重", _resultData.Weights[0].ToString("F4"));
-            AddSimpleRow(grid, 1, "角度精度权重", _resultData.Weights[1].ToString("F4"));
-            AddSimpleRow(grid, 2, "成本权重", _resultData.Weights[2].ToString("F4"));
+            AddSimpleRow(grid, 0, "位置精度(mm)", _resultData.PrecisionCost[0].ToString("F6"), _resultData.Weights[0].ToString("F4"));
+            AddSimpleRow(grid, 1, "角度精度(rad)", _resultData.PrecisionCost[1].ToString("F6"),_resultData.Weights[1].ToString("F4"));
+            AddSimpleRow(grid, 2, "成本(万元)", _resultData.PrecisionCost[2].ToString("F6"),_resultData.Weights[2].ToString("F4"));
 
             MainContentPanel.Children.Add(grid);
         }
@@ -111,9 +114,9 @@ namespace MainPage.Views.NewProject
 
             var grid = CreateSimpleTable(3, new[] { "指标", "数值" });
 
-            AddSimpleRow(grid, 0, "位置精度", _resultData.PrecisionCost[0].ToString("F6"));
-            AddSimpleRow(grid, 1, "角度精度", _resultData.PrecisionCost[1].ToString("F6"));
-            AddSimpleRow(grid, 2, "成本", _resultData.PrecisionCost[2].ToString("F6"));
+            //AddSimpleRow(grid, 0, "位置精度", _resultData.PrecisionCost[0].ToString("F6"));
+            //AddSimpleRow(grid, 1, "角度精度", _resultData.PrecisionCost[1].ToString("F6"));
+            //AddSimpleRow(grid, 2, "成本", _resultData.PrecisionCost[2].ToString("F6"));
 
             MainContentPanel.Children.Add(grid);
         }
@@ -126,10 +129,12 @@ namespace MainPage.Views.NewProject
                 Margin = new Thickness(0, 5, 0, 15),
                 ShowGridLines = false
             };
-
+            for (int i=0;i<headers.Length;i++) {
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            }
             // 添加两列
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            //grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            //grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
             // 添加行（标题行 + 数据行）
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -163,7 +168,7 @@ namespace MainPage.Views.NewProject
         }
 
         // 添加简单表格的行
-        private void AddSimpleRow(Grid grid, int row, string col1, string col2)
+        private void AddSimpleRow(Grid grid, int row, string col1, string col2,string col3)
         {
             // 第一列
             var border1 = new Border
@@ -194,13 +199,27 @@ namespace MainPage.Views.NewProject
             Grid.SetRow(border2, row + 1);
             Grid.SetColumn(border2, 1);
             grid.Children.Add(border2);
+            // 第三列
+            var border3 = new Border
+            {
+                Style = (Style)FindResource("TableCellStyle"),
+                Child = new TextBlock
+                {
+                    Text = col3,
+                    TextAlignment = TextAlignment.Center,
+                    Padding = new Thickness(5)
+                }
+            };
+            Grid.SetRow(border3, row + 1);
+            Grid.SetColumn(border3, 2);
+            grid.Children.Add(border3);
         }
 
         private void AddToleranceTables()
         {
             MainContentPanel.Children.Add(new TextBlock
             {
-                Text = "各轴公差参数",
+                Text = "机床零部件公差参数",
                 Style = (Style)FindResource("SectionHeaderStyle")
             });
 
@@ -213,11 +232,11 @@ namespace MainPage.Views.NewProject
             //    Margin = new Thickness(0, 0, 0, 10)
             //});
 
-            AddAxisToleranceTable("X轴公差 (22个)", _resultData.Tolerances, 0, 22, 6);
-            AddAxisToleranceTable("Y轴公差 (22个)", _resultData.Tolerances, 22, 22, 6);
-            AddAxisToleranceTable("Z轴公差 (22个)", _resultData.Tolerances, 44, 22, 6);
-            AddAxisToleranceTable("A轴公差 (7个)", _resultData.Tolerances, 66, 7, 6);
-            AddAxisToleranceTable("C轴公差 (9个)", _resultData.Tolerances, 73, 9, 6);
+            AddAxisToleranceTable("X轴公差", _resultData.Tolerances, 0, 22, 6);
+            AddAxisToleranceTable("Y轴公差", _resultData.Tolerances, 22, 22, 6);
+            AddAxisToleranceTable("Z轴公差", _resultData.Tolerances, 44, 22, 6);
+            AddAxisToleranceTable("A轴公差", _resultData.Tolerances, 66, 7, 6);
+            AddAxisToleranceTable("C轴公差", _resultData.Tolerances, 73, 9, 6);
         }
 
         private void AddAxisToleranceTable(string title, double[] tolerances, int startIndex, int count, int columns)
@@ -285,7 +304,7 @@ namespace MainPage.Views.NewProject
                     Style = (Style)FindResource("TableCellStyle"),
                     Child = new TextBlock
                     {
-                        Text = tolerances[startIndex + i].ToString("F4"),
+                        Text = "t"+(i+1)+"_"+title.Substring(0,1)+":"+tolerances[startIndex + i].ToString("F4"),
                         TextAlignment = TextAlignment.Center,
                         Padding = new Thickness(5)
                         //Foreground = GetColorForValue(tolerances[startIndex + i])
@@ -373,107 +392,6 @@ namespace MainPage.Views.NewProject
             MainContentPanel.Children.Add(statsPanel);
         }
 
-        private void AddParetoFrontTable()
-        {
-            MainContentPanel.Children.Add(new TextBlock
-            {
-                Text = "Pareto前沿数据",
-                Style = (Style)FindResource("SectionHeaderStyle")
-            });
-
-            int displayCount = Math.Min(10, _resultData.ParetoFront.Length);
-
-            // 创建表格
-            var grid = new Grid
-            {
-                Margin = new Thickness(0, 5, 0, 15),
-                ShowGridLines = false
-            };
-
-            // 添加7列（方案、位置精度、角度精度、成本、位置权重、角度权重、成本权重）
-            for (int i = 0; i < 7; i++)
-            {
-                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            }
-
-            // 添加行（标题行 + 数据行）
-            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            for (int i = 0; i < displayCount; i++)
-            {
-                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            }
-
-            // 添加列标题
-            string[] headers = { "方案", "位置精度", "角度精度", "成本", "位置权重", "角度权重", "成本权重" };
-            for (int i = 0; i < headers.Length; i++)
-            {
-                var headerBorder = new Border
-                {
-                    Background = new SolidColorBrush(Color.FromRgb(46, 117, 181)),
-                    Style = (Style)FindResource("TableCellStyle"),
-                    Child = new TextBlock
-                    {
-                        Text = headers[i],
-                        FontWeight = FontWeights.Bold,
-                        Foreground = Brushes.White,
-                        TextAlignment = TextAlignment.Center,
-                        Padding = new Thickness(5)
-                    }
-                };
-                Grid.SetRow(headerBorder, 0);
-                Grid.SetColumn(headerBorder, i);
-                grid.Children.Add(headerBorder);
-            }
-
-            // 填充数据
-            for (int i = 0; i < displayCount; i++)
-            {
-                var solution = _resultData.ParetoFront[i];
-                string[] values = {
-                    (i + 1).ToString(),
-                    solution[0].ToString("F6"),
-                    solution[1].ToString("F6"),
-                    solution[2].ToString("F6"),
-                    _resultData.Weights[0].ToString("F4"),
-                    _resultData.Weights[1].ToString("F4"),
-                    _resultData.Weights[2].ToString("F4")
-                };
-
-                for (int j = 0; j < values.Length; j++)
-                {
-                    var border = new Border
-                    {
-                        Style = (Style)FindResource("TableCellStyle"),
-                        Child = new TextBlock
-                        {
-                            Text = values[j],
-                            TextAlignment = j == 0 ? TextAlignment.Center : TextAlignment.Right,
-                            Padding = new Thickness(5)
-                        }
-                    };
-                    Grid.SetRow(border, i + 1);
-                    Grid.SetColumn(border, j);
-                    grid.Children.Add(border);
-                }
-            }
-
-            MainContentPanel.Children.Add(grid);
-
-            // 添加查看全部按钮
-            if (_resultData.ParetoFront.Length > 10)
-            {
-                var button = new Button
-                {
-                    Content = $"查看全部 {_resultData.ParetoFront.Length} 个方案",
-                    Width = 150,
-                    Height = 30,
-                    Margin = new Thickness(0, 10, 0, 20),
-                    HorizontalAlignment = HorizontalAlignment.Left
-                };
-                button.Click += ShowAllPareto_Click;
-                MainContentPanel.Children.Add(button);
-            }
-        }
 
         private Brush GetColorForValue(double value)
         {
@@ -485,11 +403,11 @@ namespace MainPage.Views.NewProject
             return new SolidColorBrush(Colors.Purple);
         }
 
-        private void BackButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (NavigationService != null && NavigationService.CanGoBack)
-                NavigationService.GoBack();
-        }
+        //private void BackButton_Click(object sender, RoutedEventArgs e)
+        //{
+        //    if (NavigationService != null && NavigationService.CanGoBack)
+        //        NavigationService.GoBack();
+        //}
 
         private void ExportButton_Click(object sender, RoutedEventArgs e)
         {
@@ -605,6 +523,195 @@ namespace MainPage.Views.NewProject
             scrollViewer.Content = panel;
             allParetoWindow.Content = scrollViewer;
             allParetoWindow.ShowDialog();
+        }
+
+
+        private void AddParetoFrontTable()
+        {
+            MainContentPanel.Children.Add(new TextBlock
+            {
+                Text = "机床零部件公差设计方案",
+                Style = (Style)FindResource("SectionHeaderStyle")
+            });
+
+            int displayCount = Math.Min(10, _resultData.ParetoFront.Length);
+
+            // 创建表格
+            var grid = new Grid
+            {
+                Margin = new Thickness(0, 5, 0, 15),
+                ShowGridLines = false
+            };
+
+            // 添加7列（方案、位置精度、角度精度、成本、位置权重、角度权重、成本权重）
+            for (int i = 0; i < 7; i++)
+            {
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            }
+
+            // 添加行（标题行 + 数据行）
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            for (int i = 0; i < displayCount; i++)
+            {
+                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            }
+
+            // 添加列标题
+            string[] headers = { "方案", "位置精度", "角度精度", "成本", "位置权重", "角度权重", "成本权重" };
+            for (int i = 0; i < headers.Length; i++)
+            {
+                var headerBorder = new Border
+                {
+                    Background = new SolidColorBrush(Color.FromRgb(46, 117, 181)),
+                    Style = (Style)FindResource("TableCellStyle"),
+                    Child = new TextBlock
+                    {
+                        Text = headers[i],
+                        FontWeight = FontWeights.Bold,
+                        Foreground = Brushes.White,
+                        TextAlignment = TextAlignment.Center,
+                        Padding = new Thickness(5)
+                    }
+                };
+                Grid.SetRow(headerBorder, 0);
+                Grid.SetColumn(headerBorder, i);
+                grid.Children.Add(headerBorder);
+            }
+
+            // 填充数据
+            for (int i = 0; i < displayCount; i++)
+            {
+                var solution = _resultData.ParetoFront[i];
+                string[] values = {
+            (i + 1).ToString(),
+            solution[0].ToString("F6"),
+            solution[1].ToString("F6"),
+            solution[2].ToString("F6"),
+            _resultData.Weights[0].ToString("F4"),
+            _resultData.Weights[1].ToString("F4"),
+            _resultData.Weights[2].ToString("F4")
+        };
+
+                // 创建行的容器（使用Border包裹整行以便悬停效果）
+                var rowPanel = new StackPanel { Orientation = Orientation.Horizontal };
+
+                for (int j = 0; j < values.Length; j++)
+                {
+                    var border = new Border
+                    {
+                        Style = (Style)FindResource("TableCellStyle"),
+                        Child = new TextBlock
+                        {
+                            Text = values[j],
+                            TextAlignment = j == 0 ? TextAlignment.Center : TextAlignment.Right,
+                            Padding = new Thickness(5)
+                        }
+                    };
+
+                    // 设置Grid位置
+                    Grid.SetRow(border, i + 1);
+                    Grid.SetColumn(border, j);
+                    grid.Children.Add(border);
+                }
+
+                // 为整行添加悬停事件（使用第一个单元格作为触发器）
+                var firstCell = grid.Children
+                    .OfType<Border>()
+                    .FirstOrDefault(b => Grid.GetRow(b) == i + 1 && Grid.GetColumn(b) == 0);
+
+                if (firstCell != null && i != _resultData.SolutionIndex) // 不为最优方案添加悬停效果
+                {
+                    var currentSolution = solution;
+                    foreach (var child in grid.Children.OfType<Border>().Where(b => Grid.GetRow(b) == i + 1))
+                    {
+                        child.MouseEnter += (s, e) => ShowSpiderChart(child, currentSolution);
+                        child.MouseLeave += (s, e) => StartHideTimer();
+                    }
+                }
+            }
+
+            MainContentPanel.Children.Add(grid);
+
+            // 添加查看全部按钮
+            if (_resultData.ParetoFront.Length > 10)
+            {
+                var button = new Button
+                {
+                    Content = $"查看全部 {_resultData.ParetoFront.Length} 个方案",
+                    Width = 150,
+                    Height = 30,
+                    Margin = new Thickness(0, 10, 0, 20),
+                    HorizontalAlignment = HorizontalAlignment.Left
+                };
+                button.Click += ShowAllPareto_Click;
+                MainContentPanel.Children.Add(button);
+            }
+        }
+
+        // 添加悬停显示的弹出窗口
+        private Popup _spiderPopup;
+        private SpiderChartControl _spiderChart;
+        private System.Windows.Threading.DispatcherTimer _hideTimer;
+
+        private void ShowSpiderChart(UIElement target, double[] currentSolution)
+        {
+            _hideTimer?.Stop(); // ❗关键：阻止关闭
+
+            if (_spiderPopup == null)
+            {
+                _spiderPopup = new Popup
+                {
+                    AllowsTransparency = true,
+                    Placement = PlacementMode.Right, // ❗不要用 Mouse
+                    PlacementTarget = target,
+                    StaysOpen = true
+                };
+
+                var border = new Border
+                {
+                    Background = Brushes.White,
+                    BorderBrush = Brushes.Gray,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(6),
+                    Padding = new Thickness(10)
+                };
+
+                _spiderChart = new SpiderChartControl
+                {
+                    Width = 320,
+                    Height = 320
+                };
+
+                border.Child = _spiderChart;
+                _spiderPopup.Child = border;
+            }
+
+            _spiderPopup.PlacementTarget = target;
+
+            double[] optimal = _resultData.ParetoFront[_resultData.SolutionIndex];
+
+            _spiderChart.OptimalValues = optimal;
+            _spiderChart.CurrentValues = currentSolution;
+
+            _spiderPopup.IsOpen = true;
+        }
+
+        private void StartHideTimer()
+        {
+            if (_hideTimer == null)
+            {
+                _hideTimer = new System.Windows.Threading.DispatcherTimer
+                {
+                    Interval = TimeSpan.FromMilliseconds(200)
+                };
+                _hideTimer.Tick += (s, e) =>
+                {
+                    _spiderPopup.IsOpen = false;
+                    _hideTimer.Stop();
+                };
+            }
+
+            _hideTimer.Start();
         }
     }
 }

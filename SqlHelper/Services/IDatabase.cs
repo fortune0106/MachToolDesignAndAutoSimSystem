@@ -101,6 +101,9 @@ namespace SqlHelper.Services
         /// <returns>0 成功；-1 错误</returns>
         int UpdateEquations(string tableName, Dictionary<string, string> equations, out string resultInfo);
 
+        int ExecuteSql(string connectionString, List<string> sqlStatements, out string resultInfo);
+        int ExecuteSqlWithResults(string connectionString, List<string> sqlStatements, out List<object> results, out string resultInfo);
+
         /// <summary>
         /// 获取指定表全部数据（按行返回，每行为字段名->值 映射）
         /// </summary>

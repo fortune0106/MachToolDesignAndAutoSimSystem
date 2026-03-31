@@ -5,12 +5,14 @@ using MathNet.Numerics;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.Optimization;
 using MonteCarloSimulation;
+using SqlHelper.Services;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
+using System.Net.NetworkInformation;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -580,9 +582,16 @@ namespace MainPage.ViewModels
                 //综合
                 GearParameters gearParameters = new GearParameters()
                 {
-                    GearAccuracyGrade = 5,
-                    Module = 2.5,
-                    TeethNumber = 25,
+                    //GearAccuracyGrade = 5,
+                    Module = AAxis.GetInputParameter("model"),
+                    TeethNumber = (int)AAxis.GetInputParameter("teethNumber"),
+                    ProfileShiftCoefficient = AAxis.GetInputParameter("profileShiftCoefficient"),
+                    GearType = (int)AAxis.GetInputParameter("gearType"),
+                    FaceWidth = AAxis.GetInputParameter("faceWidth"),
+                    HelixAngle = AAxis.GetInputParameter("helixAngle"),
+                    NormalPressureAngle = AAxis.GetInputParameter("normalPressureAngle"),
+                    AddendumCoefficient = AAxis.GetInputParameter("addendumCoefficient"),
+                    ClearanceCoefficient = AAxis.GetInputParameter("clearanceCoefficient"),
                     TargetPitchError = 8.0,
                     XAxisRepeat = 3.0,
                     CAxisAccuracy = 8.0
@@ -659,6 +668,13 @@ namespace MainPage.ViewModels
                 double positionWeight = weightDialog.PositionWeight;
                 double angleWeight = weightDialog.AngleWeight;
                 double costWeight = weightDialog.CostWeight;
+                double[] lowerArr = new double[82];
+                double[]upperArr = new double[82];
+                for (int i = 0; i < lowerArr.Length; i++)
+                {
+                    lowerArr[i] = positionWeight;
+                    upperArr[i] = angleWeight;
+                }
                 // 显示进度条
                 ReverseProgressVisibility = Visibility.Visible;
                 ReverseProgressValue = 0;
@@ -676,21 +692,23 @@ namespace MainPage.ViewModels
                         ReverseProgressText = "初始化参数...";
                     });
 
-                    double[] nominalTolerances = new double[]
-                    {
-                0.05, 0.02, 0.016, 0.015, 0.008, 0.003, 0.016, 0.015, 0.008, 0.003, 0.008,
-                0.016, 0.01, 0.016, 0.01, 0.016, 0.01, 0.016, 0.01, 0.044, 0.015, 0.01,
-                0.08, 0.03, 0.02, 0.015, 0.02, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.02,
-                0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.016, 0.008,
-                0.07, 0.03, 0.02, 0.015, 0.02, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.02,
-                0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.016, 0.008,
-                0.06, 0.03, 0.02, 0.03, 0.03, 0.02, 0.02,
-                0.05, 0.03, 0.01, 0.03, 0.02, 0.03, 0.03, 0.015, 0.02
-                    };
+                //    double[] nominalTolerances = new double[]
+                //    {
+                //0.05, 0.02, 0.016, 0.015, 0.008, 0.003, 0.016, 0.015, 0.008, 0.003, 0.008,
+                //0.016, 0.01, 0.016, 0.01, 0.016, 0.01, 0.016, 0.01, 0.044, 0.015, 0.01,
+                //0.08, 0.03, 0.02, 0.015, 0.02, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.02,
+                //0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.016, 0.008,
+                //0.07, 0.03, 0.02, 0.015, 0.02, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.02,
+                //0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.02, 0.01, 0.016, 0.008,
+                //0.06, 0.03, 0.02, 0.03, 0.03, 0.02, 0.02,
+                //0.05, 0.03, 0.01, 0.03, 0.02, 0.03, 0.03, 0.015, 0.02
+                //    };
 
-                    double toleranceVariation = 0.15;
-                    double[] lowerBounds = nominalTolerances.Select(t => t * (1 - toleranceVariation)).ToArray();
-                    double[] upperBounds = nominalTolerances.Select(t => t * (1 + toleranceVariation)).ToArray();
+                //    double toleranceVariation = 0.15;
+                    //double[] lowerBounds = nominalTolerances.Select(t => t * (1 - toleranceVariation)).ToArray();
+                    //double[] upperBounds = nominalTolerances.Select(t => t * (1 + toleranceVariation)).ToArray();
+                    double[] lowerBounds = weightDialog.LowerArr;
+                    double[] upperBounds = weightDialog.UpperArr;
 
                     double kValue = 0.5;
                     double uVal = 0.5;
@@ -737,12 +755,10 @@ namespace MainPage.ViewModels
 
                     var optimizer = new MultiObjectiveGreyWolfOptimizer(
                         nWolves: 100,
-                        nIterations: 1000,
-                        archiveMaxSize: 100,
-                        toleranceVariation: toleranceVariation);
+                        nIterations: 800,
+                        archiveMaxSize: 100);
 
                     optimizer.Initialize(
-                        nominalTolerances,
                         lowerBounds,
                         upperBounds,
                         kValue,
@@ -757,7 +773,7 @@ namespace MainPage.ViewModels
                         ReverseProgressText = "开始优化迭代...";
                     });
 
-                    int totalIterations = 800;
+                    int totalIterations = 1000;
                     var progressTask = Task.Run(() =>
                     {
                         for (int i = 0; i < totalIterations; i += 10)
@@ -782,7 +798,7 @@ namespace MainPage.ViewModels
                         ReverseProgressText = "计算初始误差...";
                     });
 
-                    var (posErrors, angErrors) = optimizer.CalculateErrorsWithInitialTolerances();
+                    //var (posErrors, angErrors) = optimizer.CalculateErrorsWithInitialTolerances();
 
                     Application.Current.Dispatcher.Invoke(() =>
                     {
@@ -831,6 +847,54 @@ namespace MainPage.ViewModels
                         ReverseProgressText = "优化完成！";
                     });
                 });
+                //将结果存入数据库
+                List<string> sqlList = new List<string>();
+                string dateNow = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                AppConfigService appConfigService = new AppConfigService();
+                // 从 app_config.json 的 DataBase_Confige 节读取配置
+                var server = appConfigService.GetValue("DataBase_Confige", "mysql", "");
+                var port = appConfigService.GetValue("DataBase_Confige", "port", "3306");
+                var database = appConfigService.GetValue("DataBase_Confige", "data_base", "");
+                var userName = appConfigService.GetValue("DataBase_Confige", "id", "");
+                var password = appConfigService.GetValue("DataBase_Confige", "password", "");
+
+                if (string.IsNullOrWhiteSpace(server))
+                {
+                    MessageBox.Show($"未配置数据库，请在 configs/app_config.json 中设置 DataBase_Confige", "错误",
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                var connString = $"server={server};port={port};database={database};user={userName};password={password};";
+                for (int i = 0;i< resultData.Tolerances.Count(); i++)
+                {
+                    string item = resultData.Tolerances[i].ToString("F4");
+                    string sql = "insert into precisiondistribution(controldata,datatype,createtime,modelnum) values(";
+                    if (i < 22)
+                    {
+                        sql = sql + "'" + item + "','X轴'," + "'" + dateNow + "'" + ",'test1')";
+                    }
+                    else if (i >= 22 && i < 44)
+                    {
+                        sql = sql + "'" + item + "','Y轴'," + "'" + dateNow + "'" + ",'test1')";
+                    }
+                    else if (i >= 44 &&i < 66)
+                    {
+                        sql = sql + "'" + item + "','Z轴'," + "'" + dateNow + "'" + ",'test1')";
+                    }
+                    else if (i >= 66 && i < 73)
+                    {
+                        sql = sql + "'" + item + "','A轴'," + "'" + dateNow + "'" + ",'test1')";
+                    }
+                    else
+                    {
+                        sql = sql + "'" + item + "','C轴'," + "'" + dateNow + "'" + ",'test1')";
+                    }
+                    sqlList.Add(sql);
+                }
+                string resultCount = "";
+                MySqlDatabase sqlDatabase=new MySqlDatabase();
+                //sqlDatabase.ExecuteSql(connString, sqlList,out resultCount);
 
                 // 显示结果页面 - 修正后的代码
                 Application.Current.Dispatcher.Invoke(() =>
@@ -1728,6 +1792,16 @@ namespace MainPage.ViewModels
                     SetInputParameter($"k{i}_A", random.NextDouble() * 2 - 1);
                 }
 
+                // 目标齿轮参数
+                SetInputParameter("model", 5);
+                SetInputParameter("teethNumber", 20);
+                SetInputParameter("profileShiftCoefficient", 0);
+                SetInputParameter("gearType", 1);
+                SetInputParameter("faceWidth", 50);
+                SetInputParameter("helixAngle", 18);
+                SetInputParameter("normalPressureAngle", 20);
+                SetInputParameter("addendumCoefficient", 1);
+                SetInputParameter("clearanceCoefficient", 0.25);
                 // 几何参数
                 SetInputParameter("A_angle", 0.0);
                 SetInputParameter("longth_motor_y", 500);
@@ -1954,7 +2028,7 @@ namespace MainPage.ViewModels
         }
     }
 
-    // 对话框类（需要在实际项目中实现）
+    // 对话框类
     public class TargetAccuracyDialog
     {
         public bool ShowDialog()

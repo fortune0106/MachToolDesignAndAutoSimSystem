@@ -5,7 +5,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Controls;
 using Newtonsoft.Json;
 using DesignManager;
 using SolidEdgeAssembly;
@@ -22,8 +24,93 @@ namespace MainPage.Services
     /// </summary>
     public class AutoReplaceService
     {
+        private static System.Windows.Window _round2ProgressWindow;
+        private System.Threading.Thread _round2Thread;
+
         public AutoReplaceService()
         {
+        }
+
+        private static void ShowRound2ProgressPopup()
+        {
+            try
+            {
+                if (System.Windows.Application.Current == null) return;
+
+                System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    try
+                    {
+                        if (_round2ProgressWindow != null)
+                        {
+                            return;
+                        }
+
+                        _round2ProgressWindow = new System.Windows.Window
+                        {
+                            Title = "提示",
+                            Width = 320,
+                            Height = 120,
+                            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                            ResizeMode = ResizeMode.NoResize,
+                            WindowStyle = WindowStyle.ToolWindow,
+                            ShowInTaskbar = false,
+                            Topmost = true,
+                            Content = new Grid
+                            {
+                                Margin = new Thickness(16),
+                                Children =
+                                {
+                                    new TextBlock
+                                    {
+                                        Text = "简化模型自动替换中",
+                                        HorizontalAlignment = HorizontalAlignment.Center,
+                                        VerticalAlignment = VerticalAlignment.Center,
+                                        FontSize = 16
+                                    }
+                                }
+                            }
+                        };
+
+                        _round2ProgressWindow.Show();
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[ExecuteDualRound] 显示第二轮提示窗失败: {ex.Message}");
+                    }
+                }));
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ExecuteDualRound] 调度第二轮提示窗失败: {ex.Message}");
+            }
+        }
+
+        private static void CloseRound2ProgressPopup()
+        {
+            try
+            {
+                if (System.Windows.Application.Current == null) return;
+
+                System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    try
+                    {
+                        if (_round2ProgressWindow == null) return;
+
+                        _round2ProgressWindow.Close();
+                        _round2ProgressWindow = null;
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[ExecuteDualRound] 关闭第二轮提示窗失败: {ex.Message}");
+                    }
+                }));
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ExecuteDualRound] 调度关闭第二轮提示窗失败: {ex.Message}");
+            }
         }
 
         /// <summary>
@@ -1002,6 +1089,530 @@ namespace MainPage.Services
                     try { dmApp.Quit(); }
                     catch { }
                 }
+            }
+        }
+
+        // ========== 第二次替换（Simple模式）流程 ==========
+
+        /// <summary>
+        /// 派生 Simple 配置（在内存中）
+        /// SavePath + \Simple，StandardAssemblyPath: models → Simple
+        /// </summary>
+        private Dictionary<string, string> DeriveSimpleConfig(Dictionary<string, string> standardConfig)
+        {
+            var simpleConfig = new Dictionary<string, string>(standardConfig);
+            
+            try
+            {
+                // SavePath 添加 \Simple 后缀
+                if (simpleConfig.ContainsKey("SavePath"))
+                {
+                    simpleConfig["SavePath"] = IOPath.Combine(standardConfig["SavePath"], "Simple");
+                }
+                
+                // StandardAssemblyPath 中的 models → Simple
+                if (simpleConfig.ContainsKey("StandardAssemblyPath"))
+                {
+                    string path = standardConfig["StandardAssemblyPath"];
+                    // 将 models 目录替换为 Simple
+                    path = Regex.Replace(path, @"\\models\\?", @"\Simple\", RegexOptions.IgnoreCase);
+                    simpleConfig["StandardAssemblyPath"] = path;
+                }
+                
+                Debug.WriteLine($"Simple配置派生成功: SavePath={simpleConfig["SavePath"]}");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Simple配置派生失败: {ex.Message}");
+            }
+            
+            return simpleConfig;
+        }
+
+        /// <summary>
+        /// 第二轮替换（Simple模式）- 仅替换+装配，不更新JSON文件
+        /// </summary>
+        /// <param name="resultAssemblyPath">导出的装配体路径</param>
+        /// <param name="standardAssemblyPath">标准装配路径</param>
+        /// <param name="outputPath">输出文件夹路径</param>
+        /// <param name="skippedItems">跳过的替换项</param>
+        /// <returns>替换的零件数量</returns>
+        private int ApplyReplacements_SimpleMode(string resultAssemblyPath, string standardAssemblyPath, string outputPath, string originStandardAssemblyPath, out List<string> skippedItems)
+        {
+            SEApp seApp = null;
+            AssemblyDocument asmDoc = null;
+            skippedItems = new List<string>();
+            
+            try
+            {
+                if (!File.Exists(PathConfig.ModifySuggestionsModifyJson))
+                {
+                    Debug.WriteLine($"替换建议文件不存在: {PathConfig.ModifySuggestionsModifyJson}");
+                    return 0;
+                }
+
+                if (!File.Exists(resultAssemblyPath))
+                {
+                    Debug.WriteLine($"装配体文件不存在: {resultAssemblyPath}");
+                    return 0;
+                }
+
+                string jsonContent = File.ReadAllText(PathConfig.ModifySuggestionsModifyJson);
+                var wrapper = JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, string>>>(jsonContent);
+                Dictionary<string, string> replacements = null;
+                if (wrapper != null && wrapper.ContainsKey("替换零件"))
+                    replacements = wrapper["替换零件"];
+
+                if (replacements == null || replacements.Count == 0)
+                {
+                    Debug.WriteLine("No replacements found in ModifySuggestions_modify.json");
+                    return 0;
+                }
+
+                // 创建 replace 文件夹
+                string replaceFolderPath = IOPath.Combine(outputPath, "replace");
+                if (!Directory.Exists(replaceFolderPath))
+                {
+                    Directory.CreateDirectory(replaceFolderPath);
+                }
+
+                // 创建 Solid Edge 应用
+                Type seType = Type.GetTypeFromProgID("SolidEdge.Application");
+                seApp = (SEApp)Activator.CreateInstance(seType);
+                seApp.DisplayAlerts = false;
+                seApp.Visible = false;
+
+                // 打开装配体
+                asmDoc = (AssemblyDocument)seApp.Documents.Open(resultAssemblyPath);
+                seApp.DoIdle();
+
+                int replaceCount = 0;
+
+                // 遍历替换清单
+                foreach (var replacement in replacements)
+                {
+                    string newPartName = replacement.Key;
+                    string oldPartName = replacement.Value;
+
+                    // 查找新零件文件 - 递归搜索整个标准库路径（不依赖表名猜测）
+                    string sourcePartPath = null;
+                    
+                    // 方案1：先尝试按 Split('_')[0] 的表文件夹查找（快速路径）
+                    string tableFolderPath = IOPath.Combine(standardAssemblyPath, newPartName.Split('_')[0]);
+                    if (Directory.Exists(tableFolderPath))
+                    {
+                        var found = Directory.GetFiles(tableFolderPath, newPartName, SearchOption.AllDirectories);
+                        if (found.Length > 0)
+                            sourcePartPath = found[0];
+                    }
+
+                    // 方案2：如果仍未找到，递归搜索整个标准库路径
+                    if (sourcePartPath == null)
+                    {
+                        try
+                        {
+                            var allMatches = Directory.GetFiles(standardAssemblyPath, newPartName, SearchOption.AllDirectories);
+                            if (allMatches.Length > 0)
+                            {
+                                sourcePartPath = allMatches[0];
+                                Debug.WriteLine($"[SimpleMode] 递归搜索找到: {newPartName} → {sourcePartPath}");
+                            }
+                        }
+                        catch (Exception searchEx)
+                        {
+                            Debug.WriteLine($"[SimpleMode] 递归搜索异常: {searchEx.Message}");
+                        }
+                    }
+
+                    if (sourcePartPath == null)
+                    {
+                        Debug.WriteLine($"[SimpleMode] ❌ 未找到模型文件: {newPartName}");
+                        skippedItems.Add($"未找到模型文件: {newPartName}");
+                        continue;
+                    }
+
+                    Debug.WriteLine($"[SimpleMode] ✓ 找到模型文件: {newPartName} → {sourcePartPath}");
+
+                    // 目标零件路径
+                    string targetPartPath = IOPath.Combine(replaceFolderPath, newPartName);
+                    
+                    // 复制零件到 replace 文件夹（如果不存在）
+                    if (!File.Exists(targetPartPath))
+                    {
+                        try
+                        {
+                            string ext = IOPath.GetExtension(newPartName).ToLower();
+                            if (ext == ".asm")
+                            {
+                                PackageAssemblyWithDesignManager(sourcePartPath, replaceFolderPath);
+                            }
+                            else
+                            {
+                                File.Copy(sourcePartPath, targetPartPath, false);
+                            }
+                        }
+                        catch (Exception copyEx)
+                        {
+                            Debug.WriteLine($"[SimpleMode] ❌ 复制零件失败: {newPartName} ({copyEx.Message})");
+                            skippedItems.Add($"复制零件失败: {newPartName}");
+                            continue;
+                        }
+                    }
+
+                    // 查找并替换
+                    Occurrence foundOcc = FindOccurrenceByName(asmDoc.Occurrences, oldPartName);
+                    
+                    if (foundOcc != null)
+                    {
+                        try
+                        {
+                            string partExt = IOPath.GetExtension(newPartName).ToLower();
+                            double[] oldTransform = null;
+                            string oldOccFilePath = null;
+                            
+                            if (partExt == ".asm")
+                            {
+                                oldTransform = AutoAssemblyService.CaptureTransform(foundOcc);
+                                try { oldOccFilePath = foundOcc.OccurrenceFileName; } catch { }
+                                if (oldTransform == null)
+                                {
+                                    Debug.WriteLine($"[SimpleMode] ⚠️ CaptureTransform 失败: {oldPartName}，将跳过自动对位");
+                                }
+                                else
+                                {
+                                    Debug.WriteLine($"[SimpleMode] ✓ 记录变换矩阵: {oldPartName}");
+                                }
+                            }
+
+                            // 执行替换
+                            foundOcc.Replace(targetPartPath, true, Type.Missing);
+                            seApp.DoIdle();
+                            replaceCount++;
+                            Debug.WriteLine($"[SimpleMode] 替换成功: {oldPartName} → {newPartName}");
+
+                            // 替换后等待一下，让 Solid Edge 刷新内部状态
+                            System.Threading.Thread.Sleep(500);
+
+                            // 自动对位（仅 ASM）
+                            if (partExt == ".asm" && oldTransform != null)
+                            {
+                                Occurrence newOcc = FindOccurrenceByName(asmDoc.Occurrences, newPartName);
+                                if (newOcc != null)
+                                {
+                                    // 与第一轮保持一致：优先使用 Occurrence 自带文件路径，避免手工拼接路径偏差
+                                    string oldAsmPath = oldOccFilePath;
+                                    if (string.IsNullOrWhiteSpace(oldAsmPath))
+                                    {
+                                        oldAsmPath = IOPath.Combine(
+                                            string.IsNullOrEmpty(originStandardAssemblyPath) ? standardAssemblyPath : originStandardAssemblyPath,
+                                            oldPartName);
+                                    }
+                                    string alignErr = AutoAssemblyService.AlignByTagPipeline(seApp, newOcc, oldTransform, 
+                                        oldAsmPath, targetPartPath);
+                                    if (alignErr != null)
+                                    {
+                                        Debug.WriteLine($"[SimpleMode] 自动对位异常: {alignErr}");
+                                        skippedItems.Add($"[自动对位] {oldPartName}→{newPartName} 失败: {alignErr}");
+                                    }
+                                    else
+                                    {
+                                        Debug.WriteLine($"[SimpleMode] 自动对位成功: {oldPartName} → {newPartName}");
+                                        skippedItems.Add($"[自动对位] ✓ {oldPartName}→{newPartName} 对位完成");
+                                    }
+                                }
+                                else
+                                {
+                                    string alignWarn = $"[SimpleMode] 替换后未找到新 Occurrence: {newPartName}，跳过对位";
+                                    Debug.WriteLine(alignWarn);
+                                    skippedItems.Add(alignWarn);
+                                }
+                            }
+                        }
+                        catch (Exception replaceEx)
+                        {
+                            Debug.WriteLine($"[SimpleMode] 替换失败: {oldPartName} → {newPartName} ({replaceEx.Message})");
+                            skippedItems.Add($"替换失败: {oldPartName}");
+                        }
+                    }
+                    else
+                    {
+                        Debug.WriteLine($"[SimpleMode] 装配中未找到零件: {oldPartName}");
+                        skippedItems.Add($"装配中未找到零件: {oldPartName}");
+                    }
+                }
+
+                // 保存装配体
+                if (replaceCount > 0)
+                {
+                    asmDoc.Save();
+                    Debug.WriteLine($"[SimpleMode] 替换完成，共 {replaceCount} 个零件");
+                }
+
+                return replaceCount;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[SimpleMode] 异常: {ex.Message}");
+                return 0;
+            }
+            finally
+            {
+                if (asmDoc != null)
+                {
+                    try { asmDoc.Close(false); Marshal.ReleaseComObject(asmDoc); }
+                    catch { }
+                }
+
+                if (seApp != null)
+                {
+                    try { seApp.Quit(); Marshal.ReleaseComObject(seApp); }
+                    catch { }
+                }
+
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+            }
+        }
+
+        /// <summary>
+        /// 执行双轮替换：第一轮标准模式 + 第二轮 Simple 模式
+        /// 第一轮更新 JSON 文件，第二轮仅替换+装配，不更新 JSON
+        /// UI 将获得第一轮的结果，第二轮在后台执行
+        /// </summary>
+        /// <param name="errorMessage">错误信息</param>
+        /// <param name="replaceCount">第一轮替换数量</param>
+        /// <param name="skippedItems">第一轮跳过的项</param>
+        /// <param name="asmFilePath">第一轮输出的ASM文件路径</param>
+        /// <returns>第一轮输出路径；失败返回null</returns>
+        public string ExecuteDualRound(out string errorMessage, out int replaceCount, out List<string> skippedItems, out string asmFilePath)
+        {
+            errorMessage = null;
+            replaceCount = 0;
+            skippedItems = new List<string>();
+            asmFilePath = null;
+
+            try
+            {
+                // ===== 第一轮：标准模式 =====
+                Debug.WriteLine("[ExecuteDualRound] 开始第一轮替换（标准模式）");
+                string round1Output = Execute(out errorMessage, out replaceCount, out skippedItems, out asmFilePath);
+                
+                if (string.IsNullOrEmpty(round1Output))
+                {
+                    Debug.WriteLine($"[ExecuteDualRound] 第一轮失败: {errorMessage}");
+                    return null;
+                }
+
+                Debug.WriteLine($"[ExecuteDualRound] 第一轮完成: 替换 {replaceCount} 个零件，输出: {round1Output}");
+
+                // ===== 第二轮：Simple 模式（异步在后台执行）=====
+                ShowRound2ProgressPopup();
+
+                // Solid Edge 是 COM 自动化对象，需在 STA 线程中调用；
+                // 使用 Task.Run 会落在线程池 MTA 线程，可能导致第二轮与第一轮行为不一致。
+                _round2Thread = new System.Threading.Thread(() => ExecuteDualRoundRound2());
+                _round2Thread.IsBackground = true;
+                if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                {
+                    _round2Thread.SetApartmentState(System.Threading.ApartmentState.STA);
+                }
+                _round2Thread.Start();
+
+                return round1Output;
+            }
+            catch (Exception ex)
+            {
+                errorMessage = $"双轮替换异常: {ex.Message}";
+                Debug.WriteLine($"[ExecuteDualRound] 异常: {ex.StackTrace}");
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// 等待第二轮替换完成（仅用于需要严格串行流程的调用方）。
+        /// </summary>
+        public void WaitForRound2Completion()
+        {
+            try
+            {
+                var thread = _round2Thread;
+                if (thread != null && thread.IsAlive)
+                {
+                    thread.Join();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ExecuteDualRound] 等待第二轮完成异常: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 执行双轮替换的第二轮（Simple 模式）- 在后台异步执行
+        /// </summary>
+        private void ExecuteDualRoundRound2()
+        {
+            try
+            {
+                Debug.WriteLine("[ExecuteDualRound Round2] 开始第二轮替换（Simple 模式）");
+
+                var settings = LoadSaveSettingConfig();
+                if (settings == null)
+                {
+                    Debug.WriteLine("[ExecuteDualRound Round2] 无法加载 SaveSetting.ini");
+                    return;
+                }
+
+                // 派生 Simple 配置
+                var simpleConfig = DeriveSimpleConfig(settings);
+                string simpleSavePath = simpleConfig["SavePath"];
+                string simpleStandardPath = simpleConfig["StandardAssemblyPath"];
+
+                // 检查 Simple 标准路径是否存在
+                if (!Directory.Exists(simpleStandardPath))
+                {
+                    Debug.WriteLine($"[ExecuteDualRound Round2] ⚠️ 未找到简化模型库: {simpleStandardPath}");
+                    return;
+                }
+
+                // 检查 Simple 模型是否存在
+                var chooseResult = LoadChooseResult();
+                if (chooseResult == null)
+                {
+                    Debug.WriteLine("[ExecuteDualRound Round2] 无法加载 chooseresult.json");
+                    return;
+                }
+
+                string assemblyType = chooseResult.ContainsKey("AssemblyType") ? chooseResult["AssemblyType"] : "";
+                string specification = chooseResult.ContainsKey("Specification") ? chooseResult["Specification"] : "";
+                
+                if (string.IsNullOrEmpty(assemblyType) || string.IsNullOrEmpty(specification))
+                {
+                    Debug.WriteLine("[ExecuteDualRound Round2] AssemblyType 或 Specification 为空");
+                    return;
+                }
+
+                string folderName = $"{assemblyType}_{specification}";
+
+                // 第二轮先尝试复用 MTresultSend_Simple.json 中已保存的 ASM 路径（与第一轮逻辑一致）
+                string simpleResultAsm = null;
+                bool useExistingSimpleSave = false;
+                string simpleSendJsonPath = IOPath.Combine(IOPath.GetDirectoryName(PathConfig.MTResultJson), "MTresultSend_Simple.json");
+                if (File.Exists(simpleSendJsonPath))
+                {
+                    try
+                    {
+                        string simpleSendJsonContent = File.ReadAllText(simpleSendJsonPath);
+                        var simpleSendData = JsonConvert.DeserializeObject<dynamic>(simpleSendJsonContent);
+                        string savedSimpleAsmPath = simpleSendData?.StandardAssemblyPath?.ToString();
+
+                        if (!string.IsNullOrEmpty(savedSimpleAsmPath) && File.Exists(savedSimpleAsmPath))
+                        {
+                            simpleResultAsm = savedSimpleAsmPath;
+                            simpleSavePath = IOPath.GetDirectoryName(savedSimpleAsmPath);
+                            useExistingSimpleSave = true;
+                            Debug.WriteLine($"[ExecuteDualRound Round2] 检测到已保存的简化 ASM，直接使用: {savedSimpleAsmPath}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[ExecuteDualRound Round2] 读取 MTresultSend_Simple.json 失败: {ex.Message}");
+                    }
+                }
+
+                // 第二轮保存路径追加 AssemblyType_Specification
+                if (!simpleSavePath.EndsWith(folderName, StringComparison.OrdinalIgnoreCase))
+                {
+                    simpleSavePath = IOPath.Combine(simpleSavePath, folderName);
+                }
+
+                // 仅当没有可复用的已保存简化 ASM 时，才执行打包导出流程
+                if (!useExistingSimpleSave)
+                {
+                    string simpleModelPath = IOPath.Combine(simpleStandardPath, folderName);
+
+                    if (!Directory.Exists(simpleModelPath))
+                    {
+                        Debug.WriteLine($"[ExecuteDualRound Round2] ⚠️ 未找到简化模型: {simpleModelPath}");
+                        Debug.WriteLine($"[ExecuteDualRound Round2] 请确保在 {simpleStandardPath} 中包含 {folderName} 文件夹及相应的模型数据");
+                        return;
+                    }
+
+                    // 查找 Simple 模型的 ASM 文件
+                    var simpleAsmFiles = Directory.GetFiles(simpleModelPath, "*.asm")
+                        .Where(f => !IOPath.GetFileName(f).Contains("new_asm"))
+                        .ToList();
+
+                    if (simpleAsmFiles.Count == 0)
+                    {
+                        Debug.WriteLine($"[ExecuteDualRound Round2] ⚠️ 简化模型为空（无 ASM 文件）: {simpleModelPath}");
+                        return;
+                    }
+
+                    string simpleSourceAsm = simpleAsmFiles[0];
+
+                    // 清理输出目录
+                    if (Directory.Exists(simpleSavePath))
+                    {
+                        KillSolidEdgeProcesses();
+                        try { Directory.Delete(simpleSavePath, true); }
+                        catch (Exception delEx) { Debug.WriteLine($"删除目录失败: {delEx.Message}"); }
+                    }
+
+                    Directory.CreateDirectory(simpleSavePath);
+
+                    // 导出 Simple 模型
+                    simpleResultAsm = ExportStandardAssemblyModel(simpleSourceAsm, simpleSavePath, out string round2ExportError);
+
+                    if (string.IsNullOrEmpty(simpleResultAsm))
+                    {
+                        Debug.WriteLine($"[ExecuteDualRound Round2] ⚠️ 简化模型导出失败: {round2ExportError}");
+                        return;
+                    }
+
+                    System.Threading.Thread.Sleep(2000);
+
+                    // 等待文件可访问
+                    int retryCount = 0;
+                    while (retryCount < 10)
+                    {
+                        try
+                        {
+                            using (var fs = new FileStream(simpleResultAsm, FileMode.Open, FileAccess.Read, FileShare.None)) { }
+                            break;
+                        }
+                        catch (IOException)
+                        {
+                            System.Threading.Thread.Sleep(500);
+                            retryCount++;
+                        }
+                    }
+
+                    if (retryCount >= 10)
+                    {
+                        Debug.WriteLine("[ExecuteDualRound Round2] ⚠️ 简化模型文件被占用");
+                        return;
+                    }
+                }
+
+                // 获取第一轮的原始标准库路径（用于自动对位中查找旧零件）
+                string originStandardAssemblyPath = settings.ContainsKey("StandardAssemblyPath") 
+                    ? settings["StandardAssemblyPath"] 
+                    : "";
+
+                // 执行 Simple 模式替换（不更新 JSON）
+                int round2Count = ApplyReplacements_SimpleMode(simpleResultAsm, simpleStandardPath, simpleSavePath, originStandardAssemblyPath, out List<string> round2Skipped);
+
+                Debug.WriteLine($"[ExecuteDualRound Round2] ✓ 第二轮完成: 替换 {round2Count} 个零件，输出: {simpleSavePath}");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ExecuteDualRound Round2] 异常: {ex.Message}\n{ex.StackTrace}");
+            }
+            finally
+            {
+                CloseRound2ProgressPopup();
             }
         }
     }

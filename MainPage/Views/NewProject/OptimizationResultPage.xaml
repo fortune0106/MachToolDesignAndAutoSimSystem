@@ -4,6 +4,7 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:MainPage.Converters"
+      xmlns:controls="clr-namespace:MainPage.Controls"
       mc:Ignorable="d" 
       d:DesignHeight="800" d:DesignWidth="1200"
       Title="逆向分配优化结果"
@@ -41,7 +42,7 @@
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Stretch" Margin="0,0,0,20">
             <TextBlock Text="逆向分配优化结果" FontSize="24" FontWeight="Bold" Foreground="#2E75B5" VerticalAlignment="Center"/>
-            <Button Content="返回" Width="80" Height="30" Margin="20,0,0,0" Click="BackButton_Click"/>
+            <!--<Button Content="返回" Width="80" Height="30" Margin="20,0,0,0" Click="BackButton_Click"/>-->
             <Button Content="导出结果" Width="80" Height="30" Margin="10,0,0,0" Click="ExportButton_Click"/>
         </StackPanel>
 

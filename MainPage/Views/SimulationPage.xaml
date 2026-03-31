@@ -16,9 +16,9 @@
         
         <!-- 工具栏 -->
         <ToolBar Grid.Row="0" Background="#EEEEEE">
-            <RadioButton Content="仿真条件入库" ToolTip="将仿真条件保存到数据库" 
-                         Style="{StaticResource ToolBarToggleButtonStyle}" 
-                         GroupName="SimulationTools"/>
+            <Button Content="仿真条件入库" ToolTip="将仿真条件保存到数据库" 
+                    Style="{StaticResource ToolBarButtonStyle}" 
+                    Command="{Binding OpenSimulationConditionStorageCommand}"/>
             <Separator/>
             <RadioButton Content="自动化仿真" ToolTip="启动自动化仿真流程" 
                          Style="{StaticResource ToolBarToggleButtonStyle}" 

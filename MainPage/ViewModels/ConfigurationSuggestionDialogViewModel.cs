@@ -130,9 +130,9 @@ namespace MainPage.ViewModels
                 // 保存剩余建议到JSON
                 SaveRemainingToJson();
 
-                // 调用Service执行自动替换
+                // 调用Service执行双轮替换
                 var service = new AutoReplaceService();
-                string outputPath = service.Execute(out string errorMessage, out int replaceCount, out List<string> skippedItems, out string asmFilePath);
+                string outputPath = service.ExecuteDualRound(out string errorMessage, out int replaceCount, out List<string> skippedItems, out string asmFilePath);
 
                 // 关闭加载窗口
                 loadingWindow.Close();
@@ -266,7 +266,7 @@ namespace MainPage.ViewModels
                 SaveRemainingToJson();
 
                 var service = new AutoReplaceService();
-                string outputPath = service.Execute(out string errorMessage, out int replaceCount, out List<string> skippedItems, out string asmFilePath);
+                string outputPath = service.ExecuteDualRound(out string errorMessage, out int replaceCount, out List<string> skippedItems, out string asmFilePath);
 
                 if (outputPath == null)
                 {
@@ -285,6 +285,10 @@ namespace MainPage.ViewModels
                     ReplaceCount = replaceCount,
                     SkippedItems = skippedItems ?? new List<string>()
                 });
+
+                // 组合流程要求：第二轮替换完成后再执行尺寸修改。
+                loadingWindow.SetMessage("简化模型自动替换中......");
+                service.WaitForRound2Completion();
 
                 // ── 第二步：尺寸修改 ──
                 bool sizeModifySuccess = false;

@@ -13,7 +13,7 @@ namespace ParametricGenerationServer.Services
     /// </summary>
     public class ConfigSettingService : IConfigSettingService
     {
-        public string LoadSavePath(string dirName)
+        public string LoadSavePath(string dirName, string requestType = null)
         {
             string savePath = "";
             try
@@ -23,7 +23,11 @@ namespace ParametricGenerationServer.Services
                 if (File.Exists(iniPath))
                 {
                     savePath = ReadValue(iniPath, "Setting", "SavePath");
-                    savePath = EnsureFolderPathAvailable(Path.Combine(savePath, dirName));
+                    string targetDir = string.Equals(requestType, "Simple", StringComparison.OrdinalIgnoreCase)
+                        ? Path.Combine(savePath, "Simple", dirName)
+                        : Path.Combine(savePath, dirName);
+
+                    savePath = EnsureFolderPathAvailable(targetDir);
                     if (Path.IsPathRooted(savePath))
                         Directory.CreateDirectory(savePath);
                 }
