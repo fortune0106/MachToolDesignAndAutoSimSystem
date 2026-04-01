@@ -349,6 +349,16 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="configs\app_config.ini" />
+    <None Include="data\aiinf_modify.ini" />
+    <Content Include="data\chooseresult.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="data\ModifySuggestions_modify.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="data\MTresult.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <None Include="DI_MIGRATION.md" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
@@ -361,9 +371,9 @@
     <None Include="data\aiinf.ini">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>
-    <None Include="data\ModifySuggestions.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
+    <Content Include="data\ModifySuggestions.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="..\WinFormsApp12\**\*.*">
       <Link>WinFormsApp12\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
