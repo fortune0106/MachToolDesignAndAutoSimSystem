@@ -11,22 +11,11 @@ using Newtonsoft.Json;
 namespace MainPage.ViewModels
 {
     /// <summary>
-    /// 自动替换事件参数
-    /// </summary>
-    public class AutoReplaceEventArgs : EventArgs
-    {
-        public string OutputPath { get; set; }
-        public string AsmFilePath { get; set; }
-        public int ReplaceCount { get; set; }
-        public List<string> SkippedItems { get; set; } = new List<string>();
-    }
-    /// <summary>
     /// 构型设计建议对话框 ViewModel
     /// </summary>
     public class ConfigurationSuggestionDialogViewModel : ViewModelBase
     {
         private ObservableCollection<SuggestionItem> _suggestions;
-
         public ConfigurationSuggestionDialogViewModel()
         {
             Suggestions = new ObservableCollection<SuggestionItem>();
@@ -382,16 +371,6 @@ namespace MainPage.ViewModels
                 System.Diagnostics.Debug.WriteLine($"保存建议失败: {ex.Message}");
             }
         }
-
         #endregion
-    }
-
-    /// <summary>
-    /// 尺寸修改完成事件参数
-    /// </summary>
-    public class SizeModifyEventArgs : EventArgs
-    {
-        public bool Success { get; set; }
-        public string Message { get; set; }
     }
 }

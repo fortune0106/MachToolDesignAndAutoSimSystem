@@ -14,6 +14,6 @@ namespace SqlHelper.Services
         /// <summary>
         /// mysql连接字符串
         /// </summary>
-        public static string ConnectionString = "Server=127.0.0.1;Port=3306;Database=sys;User=root;Password=root;";
+        public static string ConnectionString = "Server=10.1.31.190;Port=3306;Database=CAD_Models;User=root;Password=yili12345;";
     }
 }

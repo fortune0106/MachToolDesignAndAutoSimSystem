@@ -167,7 +167,7 @@ namespace ParametricGeneratorDll.ViewModels
                     return;
                 }
                 DatabaseInfos = new ObservableCollection<DatabaseInfo>();
-                List<(string Type, string Spec)> results;
+                List<(string Type, string Spec,string descri)> results;
                 string resultStr;
                 int result = _database.GetAssemblyTypesAndSpecifications(out results, out resultStr);
                 switch (result)

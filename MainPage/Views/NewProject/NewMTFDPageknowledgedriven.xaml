@@ -209,11 +209,26 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="零件类型" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
-                            <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" ItemsSource="{Binding PartTypes}" SelectedItem="{Binding SelectedPartType, Mode=TwoWay}"/>
+                            <ComboBox Grid.Column="1" 
+                                  Style="{StaticResource ModernComboBox}" 
+                                  ItemsSource="{Binding PartTypes}" 
+                                  SelectedItem="{Binding SelectedPartType, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                                <!-- 显示名称属性 -->
+                                <ComboBox.ItemContainerStyle>
+                                    <Style TargetType="ComboBoxItem">
+                                        <Setter Property="IsEnabled" Value="{Binding IsEnabled}"/>
+                                    </Style>
+                                </ComboBox.ItemContainerStyle>
+                            </ComboBox>
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
 
-                        <Grid Margin="0,8" Tag="加工方式">
+                        <!--<Grid Margin="0,8" Tag="加工方式">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="100"/>
                                 <ColumnDefinition Width="*"/>
@@ -222,7 +237,7 @@
                             <TextBlock Grid.Column="0" Text="加工方式" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
                             <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" ItemsSource="{Binding ProcessMethods}" SelectedItem="{Binding SelectedProcessMethod, Mode=TwoWay}"/>
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
-                        </Grid>
+                        </Grid>-->
 
                         <Grid Margin="0,8" Tag="零件材质">
                             <Grid.ColumnDefinitions>
@@ -231,7 +246,25 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="零件材质" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
-                            <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" ItemsSource="{Binding PartMaterials}" SelectedItem="{Binding SelectedPartMaterial, Mode=TwoWay}"/>
+                            <!--<ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" 
+                                      ItemsSource="{Binding PartMaterials}" 
+                                      SelectedItem="{Binding SelectedPartMaterial, Mode=TwoWay}"/>-->
+                            <ComboBox Grid.Column="1" 
+                                  Style="{StaticResource ModernComboBox}" 
+                                  ItemsSource="{Binding PartMaterials}" 
+                                  SelectedItem="{Binding SelectedPartMaterial, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                                <!-- 显示名称属性 -->
+                                <ComboBox.ItemContainerStyle>
+                                    <Style TargetType="ComboBoxItem">
+                                        <Setter Property="IsEnabled" Value="{Binding IsEnabled}"/>
+                                    </Style>
+                                </ComboBox.ItemContainerStyle>
+                            </ComboBox>
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
                     </StackPanel>
@@ -374,7 +407,22 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="尺寸公差" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                            <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" ItemsSource="{Binding DimensionToleranceGrades}" SelectedItem="{Binding SelectedDimensionToleranceGrade, Mode=TwoWay}"/>
+                            <ComboBox Grid.Column="1" 
+                                  Style="{StaticResource ModernComboBox}" 
+                                  ItemsSource="{Binding DimensionToleranceGrades}" 
+                                  SelectedItem="{Binding SelectedDimensionToleranceGrade, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                                <!-- 显示名称属性 -->
+                                <ComboBox.ItemContainerStyle>
+                                    <Style TargetType="ComboBoxItem">
+                                        <Setter Property="IsEnabled" Value="{Binding IsEnabled}"/>
+                                    </Style>
+                                </ComboBox.ItemContainerStyle>
+                            </ComboBox>
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
 
@@ -385,7 +433,22 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="形位公差" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                            <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" ItemsSource="{Binding ShapePositionToleranceGrades}" SelectedItem="{Binding SelectedShapePositionToleranceGrade, Mode=TwoWay}"/>
+                            <ComboBox Grid.Column="1" 
+                                  Style="{StaticResource ModernComboBox}" 
+                                  ItemsSource="{Binding ShapePositionToleranceGrades}" 
+                                  SelectedItem="{Binding SelectedShapePositionToleranceGrade, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                                <!-- 显示名称属性 -->
+                                <ComboBox.ItemContainerStyle>
+                                    <Style TargetType="ComboBoxItem">
+                                        <Setter Property="IsEnabled" Value="{Binding IsEnabled}"/>
+                                    </Style>
+                                </ComboBox.ItemContainerStyle>
+                            </ComboBox>
                             <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
                     </StackPanel>
@@ -432,94 +495,13 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-
                 <!-- 标题栏 -->
                 <StackPanel Grid.Row="0" Margin="20,20,20,0">
                     <TextBlock Text="AI推理结果" FontSize="20" FontWeight="Bold" Foreground="#1F2937" Margin="0,0,0,10"/>
                     <Rectangle Height="2" Fill="#E5E7EB"/>
                 </StackPanel>
-
-                <!-- 推理中状态 - 绑定到 IsInferring -->
-                <Border Grid.Row="1" Background="#EEF2FF" Margin="20" CornerRadius="8"
-                        Visibility="{Binding IsInferring, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <!-- 旋转加载动画 -->
-                        <Grid Width="80" Height="80" Margin="0,0,0,20">
-                            <Ellipse Fill="#EEF2FF" Stroke="#2563EB" StrokeThickness="3" StrokeDashArray="2,1">
-                                <Ellipse.RenderTransform>
-                                    <RotateTransform x:Name="LoadingRotation" CenterX="40" CenterY="40"/>
-                                </Ellipse.RenderTransform>
-                                <Ellipse.Style>
-                                    <Style TargetType="Ellipse">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsInferring}" Value="True">
-                                                <DataTrigger.EnterActions>
-                                                    <BeginStoryboard>
-                                                        <Storyboard RepeatBehavior="Forever">
-                                                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Angle" From="0" To="360" Duration="0:0:1.5"/>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </DataTrigger.EnterActions>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Ellipse.Style>
-                            </Ellipse>
-                            <Path Data="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" 
-                                  Fill="#2563EB" Stretch="Uniform" Width="36" Height="36" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
-                                <Path.RenderTransform>
-                                    <RotateTransform x:Name="GearRotation"/>
-                                </Path.RenderTransform>
-                                <Path.Style>
-                                    <Style TargetType="Path">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsInferring}" Value="True">
-                                                <DataTrigger.EnterActions>
-                                                    <BeginStoryboard>
-                                                        <Storyboard RepeatBehavior="Forever">
-                                                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Angle" From="0" To="-360" Duration="0:0:3"/>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </DataTrigger.EnterActions>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Path.Style>
-                            </Path>
-                        </Grid>
-                        <TextBlock Text="正在推理中..." FontSize="18" Foreground="#2563EB" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
-                        <TextBlock Text="正在基于您的需求生成机床设计方案..." FontSize="14" Foreground="#6B7280" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- 待机状态 / 推理结果显示 - 当不在推理时显示 -->
                 <Border Grid.Row="1" Margin="20" CornerRadius="8">
-                    <Border.Style>
-                        <Style TargetType="Border">
-                            <Setter Property="Visibility" Value="Visible"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsInferring}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
                     <Grid>
-                        <!-- 待机状态 - 当没有推理结果时显示 -->
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" x:Name="ReadyStatePanel"
-                                    Visibility="{Binding InferenceResult, Converter={StaticResource NullToVisibilityInvertedConverter}}">
-                            <!-- 待机图标 - 齿轮 -->
-                            <Grid Width="80" Height="80" Margin="0,0,0,20">
-                                <Ellipse Fill="#F3F4F6" Stroke="#D1D5DB" StrokeThickness="2"/>
-                                <Path Data="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" 
-                                      Fill="#9CA3AF" Stretch="Uniform" Width="40" Height="40" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Grid>
-                            <TextBlock Text="准备就绪" FontSize="17" FontWeight="SemiBold" Foreground="#374151" HorizontalAlignment="Center" Margin="0,0,0,15"/>
-                            <TextBlock Text="请在左侧配置机床需求参数，" FontSize="14" Foreground="#6B7280" HorizontalAlignment="Center"/>
-                            <TextBlock Text="点击【下一步】让AI为您生成最优方案。" FontSize="14" Foreground="#6B7280" HorizontalAlignment="Center" Margin="0,5,0,0"/>
-                        </StackPanel>
-
-                        <!-- 推理结果显示 - 当有结果时显示 -->
                         <ScrollViewer VerticalScrollBarVisibility="Auto"
                                       Visibility="{Binding InferenceResult, Converter={StaticResource NullToVisibilityConverter}}">
                             <TextBox Text="{Binding InferenceResult, UpdateSourceTrigger=PropertyChanged}" 

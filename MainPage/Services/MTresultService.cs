@@ -6,9 +6,9 @@ using System.Linq;
 using Newtonsoft.Json;
 using SqlHelper.Models;
 using SqlHelper.Services;
-using MainPage.ViewModels;
 using MainPage.ViewModels.NewProject;
 using MainPage.Models;
+using System.Windows;
 
 namespace MainPage.Services
 {
@@ -34,7 +34,8 @@ namespace MainPage.Services
             {
                 if (!File.Exists(PathConfig.MTResultJson))
                 {
-                    AddLog($"MTresult.json不存在");
+                    MessageBox.Show($"MTresult.json不存在");
+
                     return (null, null, new ObservableCollection<PartSelectionInfo>());
                 }
 
@@ -43,7 +44,8 @@ namespace MainPage.Services
 
                 if (data?.Parts == null)
                 {
-                    AddLog("MTresult.json解析失败或无数据");
+                    MessageBox.Show("MTresult.json解析失败或无数据");
+                   //AddLog("MTresult.json解析失败或无数据");
                     return (null, null, new ObservableCollection<PartSelectionInfo>());
                 }
 
@@ -53,8 +55,7 @@ namespace MainPage.Services
 
                 // 补充父项名称
                 FillParentNames(partSelections);
-
-                AddLog($"加载 {partSelections.Count} 个零件");
+                //AddLog($"加载 {partSelections.Count} 个零件");
                 return (machineToolName, parameter2Info, partSelections);
             }
             catch (Exception ex)
