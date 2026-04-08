@@ -357,15 +357,20 @@
     <Content Include="configs\tools.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <None Include="data\ModifySuggestions_modify.json" />
+    <Content Include="data\ModifySuggestions_modify.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="data\MTresult.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <None Include="DI_MIGRATION.md" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
-    <None Include="SaveSetting.ini">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    <Content Include="SaveSetting.ini">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <!-- data文件夹：仅保留在项目中，不复制到输出目录（运行时自动生成）-->
     <None Include="data\aiinf.ini">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>

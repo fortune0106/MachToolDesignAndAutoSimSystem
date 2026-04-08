@@ -30,6 +30,18 @@ namespace MainPage.ViewModels.NewProject
         public bool IsEnabled { get; set; } // 是否可选
     }
 
+    // 用户参数输入项模型
+    public class UserParameterItem : ViewModelBase
+    {
+        private string _value = string.Empty;
+        public string Name { get; set; }
+        public string Value
+        {
+            get => _value;
+            set => SetProperty(ref _value, value);
+        }
+    }
+
     public class NewMTFDPageViewModel : ViewModelBase
     {
         // 流程步骤
@@ -55,45 +67,22 @@ namespace MainPage.ViewModels.NewProject
         private IDatabase _database; // 数据库接口
         private readonly List<ChatMessage> _chatHistory = new List<ChatMessage>();
         private const int MaxChatHistoryMessages = 80;
-
-
-        // 推理参数
-        private ComboBoxItem _selectedPartType; // 选中的零件类型
-        private ComboBoxItem _selectedPartMaterial; // 选中的零件材质
-        private string _selectedProcessMethod = string.Empty;// 选中的加工方式
-        private ComboBoxItem _selectedDimensionToleranceGrades; // 选中的尺寸公差等级
-        private ComboBoxItem _selectedShapePositionToleranceGrades;// 选中的形位公差等级
-
-        // 模数1-50
-        private double _modulus_max = 3.5;
-        private double _modulus_min = 1.25;
-
-        // 齿数
-        private int _teethCount_max = 35;
-        private int _teethCount_min = 18;
-
-        // 压力角
-        private double _pressureAngle_max = 20;
-        private double _pressureAngle_min = 15;
-
-        // 切削深度
-        private double _cuttingDepth_max = 2.5;
-        private double _cuttingDepth_min = 2;
-
-        // 进给量
-        private double _feedRate_max = 0.18;
-        private double _feedRate_min = 0.12;
+        // 用户参数级联选择
+        private JObject _userParamConfig; // 用户参数JSON
+        private ComboBoxItem _selectedGearType; // 选中的齿轮类型
+        private ComboBoxItem _selectedModificationMethod; // 选中的修型方式
+        private ComboBoxItem _selectedProcessingMethodItem; // 选中的加工方式
+        private ComboBoxItem _selectedAccuracyGrades;// 选中的精度等级
 
         public NewMTFDPageViewModel()
         {
             _projectData = new MTFDProjectData();
-
-            // 初始化集合
-            PartTypes = new ObservableCollection<ComboBoxItem>(); // 零件类型
-            PartMaterials = new ObservableCollection<ComboBoxItem>(); // 零件材质
-            ProcessMethods = new ObservableCollection<string>(); // 加工方式
-            DimensionToleranceGrades = new ObservableCollection<ComboBoxItem>(); // 尺寸公差等级
-            ShapePositionToleranceGrades = new ObservableCollection<ComboBoxItem>(); // 形位公差等级
+            // 用户参数级联选择集合
+            GearTypes = new ObservableCollection<ComboBoxItem>();
+            ModificationMethods = new ObservableCollection<ComboBoxItem>();
+            ProcessingMethodItems = new ObservableCollection<ComboBoxItem>();
+            BasicParameters = new ObservableCollection<UserParameterItem>();
+            AccuracyGrades = new ObservableCollection<ComboBoxItem>();
 
             // 初始化命令
             PreviousCommand = new RelayCommand(_ => GoPrevious(), _ => CanGoPrevious);// 上一步
@@ -118,101 +107,54 @@ namespace MainPage.ViewModels.NewProject
             UpdateStatusMessage();
         }
         #region
-        public ObservableCollection<ComboBoxItem> PartTypes { get; }
-        public ObservableCollection<ComboBoxItem> PartMaterials { get; }
-        public ObservableCollection<string> ProcessMethods { get; }
-        // 精度等级集合
-        public ObservableCollection<ComboBoxItem> DimensionToleranceGrades { get; }// 尺寸公差等级
-        public ObservableCollection<ComboBoxItem> ShapePositionToleranceGrades { get; }// 形位公差等级
 
-        /// 选中的零件类型
-        public ComboBoxItem SelectedPartType
-        {
-            get => _selectedPartType;
-            set => SetProperty(ref _selectedPartType, value);
-        }
-        /// 选中的零件材质
-        public ComboBoxItem SelectedPartMaterial
-        {
-            get => _selectedPartMaterial;
-            set => SetProperty(ref _selectedPartMaterial, value);
-        }
+        // 用户参数级联选择集合
+        public ObservableCollection<ComboBoxItem> GearTypes { get; } // 齿轮类型
+        public ObservableCollection<ComboBoxItem> ModificationMethods { get; } // 修型方式
+        public ObservableCollection<ComboBoxItem> ProcessingMethodItems { get; } // 加工方式
+        public ObservableCollection<UserParameterItem> BasicParameters { get; } // 基本参数
+        public ObservableCollection<ComboBoxItem> AccuracyGrades { get; } // 基本参数
+
         public string UserParam
         {
             get => _userParam;
             set => SetProperty(ref _userParam, value);
         }
-        public string SelectedProcessMethod
+        public ComboBoxItem SelectedGearType
         {
-            get => _selectedProcessMethod;
-            set => SetProperty(ref _selectedProcessMethod, value);
+            get => _selectedGearType;
+            set
+            {
+                if (SetProperty(ref _selectedGearType, value))
+                    OnGearTypeChanged();
+            }
         }
 
-        public double ModulusMax
+        /// 选中的修型方式（级联：更新加工方式列表）
+        public ComboBoxItem SelectedModificationMethod
         {
-            get => _modulus_max;
-            set => SetProperty(ref _modulus_max, Clamp(value, 1, 50));
-        }
-        public double ModulusMin
-        {
-            get => _modulus_min;
-            set => SetProperty(ref _modulus_min, Clamp(value, 1, 50));
-        }
-        public int TeethCountMax
-        {
-            get => _teethCount_max;
-            set => SetProperty(ref _teethCount_max, Clamp(value, 10, 100));
+            get => _selectedModificationMethod;
+            set
+            {
+                if (SetProperty(ref _selectedModificationMethod, value))
+                    OnModificationMethodChanged();
+            }
         }
 
-        public int TeethCountMin
+        /// 选中的加工方式（级联：更新基本参数列表）
+        public ComboBoxItem SelectedProcessingMethodItem
         {
-            get => _teethCount_min;
-            set => SetProperty(ref _teethCount_min, Clamp(value, 10, 100));
+            get => _selectedProcessingMethodItem;
+            set
+            {
+                if (SetProperty(ref _selectedProcessingMethodItem, value))
+                    OnProcessingMethodChanged();
+            }
         }
-
-        public double PressureAngleMax
+        public ComboBoxItem SelectedAccuracyGrade
         {
-            get => _pressureAngle_max;
-            set => SetProperty(ref _pressureAngle_max, Clamp(value, 0, 90));
-        }
-
-        public double PressureAngleMin
-        {
-            get => _pressureAngle_min;
-            set => SetProperty(ref _pressureAngle_min, Clamp(value, 0, 90));
-        }
-        public double CuttingDepthMax
-        {
-            get => _cuttingDepth_max;
-            set => SetProperty(ref _cuttingDepth_max, Clamp(value, 0.01, 10.0));
-        }
-
-        public double CuttingDepthMin
-        {
-            get => _cuttingDepth_min;
-            set => SetProperty(ref _cuttingDepth_min, Clamp(value, 0.01, 10.0));
-        }
-        public double FeedRateMax
-        {
-            get => _feedRate_max;
-            set => SetProperty(ref _feedRate_max, Clamp(value, 0.01, 1.0));
-        }
-
-        public double FeedRateMin
-        {
-            get => _feedRate_min;
-            set => SetProperty(ref _feedRate_min, Clamp(value, 0.01, 1.0));
-        }
-        /// 选中的精度等级
-        public ComboBoxItem SelectedDimensionToleranceGrade
-        {
-            get => _selectedDimensionToleranceGrades;
-            set => SetProperty(ref _selectedDimensionToleranceGrades, value);
-        }
-        public ComboBoxItem SelectedShapePositionToleranceGrade
-        {
-            get => _selectedShapePositionToleranceGrades;
-            set => SetProperty(ref _selectedShapePositionToleranceGrades, value);
+            get => _selectedAccuracyGrades;
+            set => SetProperty(ref _selectedAccuracyGrades, value);
         }
         public RequirementParameter SelectedParameter
         {
@@ -278,27 +220,121 @@ namespace MainPage.ViewModels.NewProject
         {
             try
             {
-                // 初始化集合
-                _configService.GetSectionValues("PARTTYPE", PartTypes);
-                SelectedPartType = PartTypes.FirstOrDefault();
-
-                _configService.GetSectionValues("PARTMATERIAL", PartMaterials);
-                SelectedPartMaterial = PartMaterials.FirstOrDefault();
-
-                _configService.GetSectionValues("PROCESSING_METHOD", ProcessMethods);
-                SelectedProcessMethod = ProcessMethods.FirstOrDefault() ?? string.Empty;
-
-                _configService.GetSectionValues("DIMENSION_TOLERANCE_GRADES", DimensionToleranceGrades);
-                SelectedDimensionToleranceGrade = DimensionToleranceGrades.FirstOrDefault();
-
-                _configService.GetSectionValues("SHAPE_POSITION_TOLERANCE_GRADES", ShapePositionToleranceGrades);
-                SelectedShapePositionToleranceGrade = ShapePositionToleranceGrades.FirstOrDefault();
+                _configService.GetSectionValues("ACCURACY_GRADES", AccuracyGrades);
+                SelectedAccuracyGrade = AccuracyGrades.FirstOrDefault();
+                LoadUserParameters();
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"InitializeCollections Error: {ex.Message}");
             }
         }
+        /// <summary>
+        /// 从app_config.json加载"用户参数"节点，填充齿轮类型列表
+        /// </summary>
+        private void LoadUserParameters()
+        {
+            try
+            {
+                var json = File.ReadAllText(_configService.ConfigFilePath);
+                var root = JObject.Parse(json);
+                _userParamConfig = root["用户参数"] as JObject;
+
+                if (_userParamConfig == null) return;
+
+                GearTypes.Clear();
+                foreach (var prop in _userParamConfig.Properties())
+                {
+                    var gearObj = prop.Value as JObject;
+                    if (gearObj == null) continue;
+
+                    bool isEnabled = gearObj["是否可用"]?.Value<bool>() ?? false;
+                    GearTypes.Add(new ComboBoxItem { Name = prop.Name, IsEnabled = isEnabled });
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"LoadUserParameters Error: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 齿轮类型变更时，更新修型方式列表
+        /// </summary>
+        private void OnGearTypeChanged()
+        {
+            ModificationMethods.Clear();
+            ProcessingMethodItems.Clear();
+            BasicParameters.Clear();
+            SelectedModificationMethod = null;
+            SelectedProcessingMethodItem = null;
+
+            if (_selectedGearType == null || _userParamConfig == null) return;
+
+            var gearObj = _userParamConfig[_selectedGearType.Name] as JObject;
+            if (gearObj == null) return;
+
+            var modMethods = gearObj["修型方式"] as JObject;
+            if (modMethods == null) return;
+
+            foreach (var prop in modMethods.Properties())
+            {
+                ModificationMethods.Add(new ComboBoxItem { Name = prop.Name, IsEnabled = true });
+            }
+        }
+
+        /// <summary>
+        /// 修型方式变更时，更新加工方式列表
+        /// </summary>
+        private void OnModificationMethodChanged()
+        {
+            ProcessingMethodItems.Clear();
+            BasicParameters.Clear();
+            SelectedProcessingMethodItem = null;
+
+            if (_selectedModificationMethod == null || _selectedGearType == null || _userParamConfig == null) return;
+
+            var gearObj = _userParamConfig[_selectedGearType.Name] as JObject;
+            var modMethods = gearObj?["修型方式"] as JObject;
+            var modObj = modMethods?[_selectedModificationMethod.Name] as JObject;
+            if (modObj == null) return;
+
+            var processingMethods = modObj["加工方式"] as JObject;
+            if (processingMethods != null)
+            {
+                foreach (var prop in processingMethods.Properties())
+                {
+                    bool isEnabled = prop.Value.Value<bool>();
+                    ProcessingMethodItems.Add(new ComboBoxItem { Name = prop.Name, IsEnabled = isEnabled });
+                }
+            }
+        }
+
+        /// <summary>
+        /// 加工方式变更时，显示基本参数输入字段
+        /// </summary>
+        private void OnProcessingMethodChanged()
+        {
+            BasicParameters.Clear();
+
+            if (_selectedProcessingMethodItem == null || _selectedModificationMethod == null
+                || _selectedGearType == null || _userParamConfig == null) return;
+
+            var gearObj = _userParamConfig[_selectedGearType.Name] as JObject;
+            var modMethods = gearObj?["修型方式"] as JObject;
+            var modObj = modMethods?[_selectedModificationMethod.Name] as JObject;
+            if (modObj == null) return;
+
+            var parameters = modObj["基本参数"] as JArray;
+            if (parameters != null)
+            {
+                foreach (var param in parameters)
+                {
+                    BasicParameters.Add(new UserParameterItem { Name = param.Value<string>() });
+                }
+            }
+        }
+
         // 导航命令
         public ICommand PreviousCommand { get; }
         public ICommand NextCommand { get; }
@@ -326,7 +362,7 @@ namespace MainPage.ViewModels.NewProject
                 if (result == MessageBoxResult.Yes)
                 {
                     // 用户确认，清空参数并关闭页面或返回上级
-                    ClearParameters();
+                    //ClearParameters();
                     // 可以触发关闭页面的事件
                     OnRequestClose?.Invoke();
                 }
@@ -356,27 +392,6 @@ namespace MainPage.ViewModels.NewProject
                 CurrentStep--;
             }
         }
-        
-        // 清空参数
-        private void ClearParameters()
-        {
-            SelectedPartType = PartTypes?.FirstOrDefault();
-            SelectedPartMaterial = PartMaterials?.FirstOrDefault();
-            SelectedProcessMethod = ProcessMethods?.FirstOrDefault();
-            // 重置为默认值
-            ModulusMin = 1.25;
-            ModulusMax = 3.5;
-            TeethCountMin = 18;
-            TeethCountMax = 35;
-            PressureAngleMin = 20;
-            PressureAngleMax = 20;
-            CuttingDepthMin = 2.0;
-            CuttingDepthMax = 2.5;
-            FeedRateMin = 0.12;
-            FeedRateMax = 0.18;
-            InferenceResult = string.Empty;
-        }
-        
         // 请求关闭页面的事件
         public event Action OnRequestClose;
 
@@ -389,12 +404,13 @@ namespace MainPage.ViewModels.NewProject
                 if (string.IsNullOrWhiteSpace(InferenceResult))
                 {
                     // 更新用户参数显示
+                    var paramStr = string.Join(", ", BasicParameters
+                        .Where(p => !string.IsNullOrWhiteSpace(p.Value))
+                        .Select(p => $"{p.Name}={p.Value}"));
                     UserParam = $"用户参数：" +
-                       $"\r 零件类型:{_selectedPartType?.Name} \r 零件材质：{_selectedPartMaterial?.Name}" +
-                       $"\r 模数：{_modulus_min}~{_modulus_max} \r 齿数：{_teethCount_min}~{_teethCount_max} " +
-                       $" \r 压力角{_pressureAngle_min}~{_pressureAngle_max} \r 切削深度：{_cuttingDepth_min}~{_cuttingDepth_max}" +
-                       $"\r 进给量 {_feedRate_max}~{_feedRate_min}\r 尺寸公差等级：{_selectedDimensionToleranceGrades?.Name} " +
-                       $"\r形位公差等级:{_selectedShapePositionToleranceGrades?.Name}";
+                       $"\r 零件类型:{_selectedGearType?.Name} \r 修形方式：{_selectedModificationMethod?.Name}" +
+                       $"\r 加工方式：{_selectedProcessingMethodItem?.Name}" +
+                       $"\r 基本参数：{paramStr}";
                     Logger.Log($"用户参数: {UserParam}");
                     // 执行AI推理
                     await StartInferenceAsync();
@@ -406,7 +422,6 @@ namespace MainPage.ViewModels.NewProject
                     await SaveInferenceResultAsync();
                 }
             }
-
             // 切换到下一步
             if (CurrentStep < TOTAL_STEPS)
             {
@@ -493,6 +508,7 @@ namespace MainPage.ViewModels.NewProject
         /// <returns></returns>
         private async Task StartInferenceAsync()
         {
+
             //测试代码强制选择固定的机床型号
             var chooseResultPath = Path.Combine(GetTempFolderPath(), "chooseresult.json");
             var mechToolOut = "{\"AssemblyType\": \"YKV20100\", \"Specification\": \"01\"}";
@@ -559,7 +575,7 @@ namespace MainPage.ViewModels.NewProject
                 if (!File.Exists(toolsPath))
                 {
                     return "[]";
-                }
+        }
 
                 var json = File.ReadAllText(toolsPath, Encoding.UTF8);
                 var root = JObject.Parse(json);

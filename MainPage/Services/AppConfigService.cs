@@ -18,6 +18,8 @@ namespace MainPage.Services
 
         /// API Key
         public string ApiKey { get; private set; } = string.Empty;
+        /// 配置文件路径
+        public string ConfigFilePath => _configPath;
 
         // 构造函数
         public AppConfigService()

@@ -38,260 +38,7 @@
       ]
     }
   },
-  "PARTTYPE": [
-    {
-      "Name": "圆弧齿轮",
-      "IsEnabled": true
-    },
-    {
-      "Name": "圆弧齿廓齿轮",
-      "IsEnabled": true
-    },
-    {
-      "Name": "直齿圆柱齿轮",
-      "IsEnabled": true
-    },
-    {
-      "Name": "斜齿圆柱齿轮",
-      "IsEnabled": true
-    },
-    {
-      "Name": "人字齿圆柱齿轮",
-      "IsEnabled": true
-    },
-    {
-      "Name": "直齿锥齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "斜齿锥齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "零度锥齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "准双曲面齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "端面齿轮（冠轮，相交轴传动）",
-      "IsEnabled": false
-    },
-    {
-      "Name": "锥蜗杆齿轮（锥蜗杆+锥蜗轮，交错轴）",
-      "IsEnabled": false
-    },
-    {
-      "Name": "鼓形齿轮（齿向修形，补偿安装误差）",
-      "IsEnabled": false
-    },
-    {
-      "Name": "蜗杆蜗轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "锥面包络圆柱蜗杆齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "圆弧圆柱蜗杆齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "螺旋槽蜗杆齿轮（阿基米德蜗杆齿轮）",
-      "IsEnabled": false
-    },
-    {
-      "Name": "行星齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "少齿差行星齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "摆线针轮齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "谐波齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "齿条",
-      "IsEnabled": false
-    },
-    {
-      "Name": "内齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "双联齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "三联齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "多联齿轮（四联及以上）",
-      "IsEnabled": false
-    },
-    {
-      "Name": "渐开线齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "摆线齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "延伸外摆线齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "抛物线齿廓齿轮（高速精密传动）",
-      "IsEnabled": false
-    },
-    {
-      "Name": "变位齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "正变位齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "负变位齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "变位斜齿圆柱齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "变位锥齿轮",
-      "IsEnabled": false
-    },
-    {
-      "Name": "镶齿齿轮（齿圈镶装，重载专用）",
-      "IsEnabled": false
-    },
-    {
-      "Name": "剖分齿轮（大型齿轮，拆分制造安装）",
-      "IsEnabled": false
-    },
-    {
-      "Name": "弹性齿轮（带弹性元件，减震降噪）",
-      "IsEnabled": false
-    },
-    {
-      "Name": "过盈配合齿轮",
-      "IsEnabled": false
-    }
-  ],
-
-  "PARTMATERIAL": [
-    {
-      "Name": "Q235碳素结构钢",
-      "IsEnabled": true
-    },
-    {
-      "Name": "Q355低合金高强度结构钢",
-      "IsEnabled": true
-    },
-    {
-      "Name": "45号优质碳素结构钢",
-      "IsEnabled": true
-    },
-    {
-      "Name": "40Cr合金结构钢",
-      "IsEnabled": true
-    },
-    {
-      "Name": "20CrMnTi渗碳合金结构钢",
-      "IsEnabled": true
-    },
-    {
-      "Name": "65Mn弹簧钢",
-      "IsEnabled": true
-    },
-    {
-      "Name": "GCr15轴承钢",
-      "IsEnabled": true
-    },
-    {
-      "Name": "W18Cr4V高速工具钢",
-      "IsEnabled": false
-    },
-    {
-      "Name": "Cr12MoV冷作模具钢",
-      "IsEnabled": false
-    },
-    {
-      "Name": "ZG230-450铸钢",
-      "IsEnabled": false
-    },
-    {
-      "Name": "ZG310-570合金铸钢",
-      "IsEnabled": false
-    },
-    {
-      "Name": "HT200灰铸铁",
-      "IsEnabled": false
-    },
-    {
-      "Name": "HT300高强度灰铸铁",
-      "IsEnabled": false
-    },
-    {
-      "Name": "QT500-7球墨铸铁",
-      "IsEnabled": false
-    }
-  ],
-
-  "DIMENSION_TOLERANCE_GRADES": [
-    {
-      "Name": "IT5（高精度级）",
-      "IsEnabled": true
-    },
-    {
-      "Name": "IT01（超高精密）",
-      "IsEnabled": false
-    },
-    {
-      "Name": "IT0（超高精密）",
-      "IsEnabled": false
-    },
-    {
-      "Name": "IT1（精密级）",
-      "IsEnabled": false
-    },
-    {
-      "Name": "IT2（精密级）",
-      "IsEnabled": true
-    },
-    {
-      "Name": "IT3（高精度级）",
-      "IsEnabled": true
-    },
-    {
-      "Name": "IT4（高精度级）",
-      "IsEnabled": true
-    },
-    {
-      "Name": "IT6（中等精密级）",
-      "IsEnabled": true
-    },
-    {
-      "Name": "IT7（中等精密级）",
-      "IsEnabled": true
-    }
-  ],
-
-  "SHAPE_POSITION_TOLERANCE_GRADES": [
+  "ACCURACY_GRADES": [
     {
       "Name": "5级（中等精度）",
       "IsEnabled": true
@@ -335,5 +82,188 @@
     "data_base": "07_Rule_Base",
     "id": "root",
     "password": "yili12345"
+  },
+  "用户参数": {
+    "圆柱齿轮": {
+      "修型方式": {
+        "齿顶修缘": {
+          "加工方式": {
+            "滚齿": true,
+            "插齿": true,
+            "车齿": true,
+            "铣削": true,
+            "剃齿": true,
+            "珩齿": true,
+            "成形磨": true,
+            "蜗杆砂轮磨": true
+          },
+          "基本参数": [ "模数", "齿数", "压力角", "材料", "批量", "螺旋角", "顶隙系数", "齿顶修形量" ]
+        },
+        "齿根修根": {
+          "加工方式": {
+            "滚齿": true,
+            "插齿": true,
+            "车齿": true,
+            "铣削": true,
+            "剃齿": true,
+            "珩齿": true,
+            "成形磨": true,
+            "蜗杆砂轮磨": true
+          },
+          "基本参数": [ "模数", "齿数", "压力角", "材料", "批量", "齿根圆角半径", "修形系数" ]
+        },
+        "齿向修形": {
+          "加工方式": {
+            "滚齿": true,
+            "插齿": true,
+            "车齿": true,
+            "铣削": true,
+            "剃齿": true,
+            "珩齿": true,
+            "成形磨": true,
+            "蜗杆砂轮磨": true
+          },
+          "基本参数": [ "模数", "齿数", "压力角", "材料", "批量", "螺旋角", "齿向鼓形量" ]
+        },
+        "螺旋角修形": {
+          "加工方式": {
+            "滚齿": true,
+            "插齿": true,
+            "车齿": true,
+            "铣削": true,
+            "剃齿": true,
+            "珩齿": true,
+            "成形磨": true,
+            "蜗杆砂轮磨": true
+          },
+          "基本参数": [ "模数", "齿数", "压力角", "材料", "批量", "螺旋角修形量" ]
+        }
+      },
+      "是否可用": true
+    },
+    "弧齿端面齿轮": {
+      "修型方式": {
+        "齿顶修形": {
+          "加工方式": {
+            "滚齿": true,
+            "插齿": true,
+            "车齿": true,
+            "铣削": true,
+            "剃齿": true,
+            "珩齿": true,
+            "成形磨": true,
+            "蜗杆砂轮磨": true
+          },
+          "基本参数": [ "模数", "齿数", "压力角", "材料", "批量", "齿顶修形量" ]
+        },
+        "齿侧修形": {
+          "加工方式": {
+            "滚齿": true,
+            "插齿": true,
+            "车齿": true,
+            "铣削": true,
+            "剃齿": true,
+            "珩齿": true,
+            "成形磨": true,
+            "蜗杆砂轮磨": true
+          },
+          "基本参数": [ "模数", "齿数", "压力角", "材料", "批量", "齿侧修形量" ]
+        },
+        "齿向起鼓": {
+          "加工方式": {
+            "滚齿": true,
+            "插齿": true,
+            "车齿": true,
+            "铣削": true,
+            "剃齿": true,
+            "珩齿": true,
+            "成形磨": true,
+            "蜗杆砂轮磨": true
+          },
+          "基本参数": [ "模数", "齿数", "压力角", "材料", "批量", "鼓形量" ]
+        }
+      },
+      "是否可用": true
+    },
+    "直齿锥齿轮": {
+      "修型方式": {
+        "齿顶修形": {
+          "加工方式": {
+            "滚齿": true,
+            "插齿": true,
+            "车齿": true,
+            "铣削": true,
+            "剃齿": true,
+            "珩齿": true,
+            "成形磨": true,
+            "蜗杆砂轮磨": true
+          },
+          "基本参数": [ "模数", "齿数", "压力角", "材料", "批量", "齿顶修形量" ]
+        },
+        "齿根修形": {
+          "加工方式": {
+            "滚齿": true,
+            "插齿": true,
+            "车齿": true,
+            "铣削": true,
+            "剃齿": true,
+            "珩齿": true,
+            "成形磨": true,
+            "蜗杆砂轮磨": true
+          },
+          "基本参数": [ "模数", "齿数", "压力角", "材料", "批量", "齿根圆角", "修形系数" ]
+        }
+      },
+      "是否可用": true
+    },
+    "蜗杆蜗轮": {
+      "修型方式": {
+        "齿形修形": {
+          "加工方式": {
+            "滚齿": true,
+            "插齿": true,
+            "车齿": true,
+            "铣削": true,
+            "剃齿": true,
+            "珩齿": true,
+            "成形磨": true,
+            "蜗杆砂轮磨": true
+          },
+          "基本参数": [ "模数", "齿数", "压力角", "材料", "批量", "导程角", "齿形修形量" ]
+        }
+      },
+      "是否可用": true
+    },
+    "斜齿锥齿轮": {
+      "修型方式": {
+        "齿顶修形": {
+          "加工方式": {
+            "滚齿": true,
+            "插齿": true,
+            "车齿": true,
+            "铣削": true,
+            "剃齿": true,
+            "珩齿": true,
+            "成形磨": true,
+            "蜗杆砂轮磨": true
+          },
+          "基本参数": [ "模数", "齿数", "压力角", "材料", "批量", "螺旋角", "齿顶修形量" ]
+        },
+        "齿根修形": {
+          "加工方式": {
+            "滚齿": true,
+            "插齿": true,
+            "车齿": true,
+            "铣削": true,
+            "剃齿": true,
+            "珩齿": true,
+            "成形磨": true,
+            "蜗杆砂轮磨": true
+          },
+          "基本参数": [ "模数", "齿数", "压力角", "材料", "批量", "螺旋角", "齿根圆角", "修形系数" ]
+        }
+      },
+      "是否可用": true
+    }
   }
 }

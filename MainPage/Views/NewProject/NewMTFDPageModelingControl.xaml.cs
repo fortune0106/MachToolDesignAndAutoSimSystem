@@ -218,7 +218,6 @@ namespace MainPage.Views
                 return null;
             }
         }
-
         /// <summary>
         /// 获取初始模型路径
         /// 读取SaveSetting.ini的StandardAssemblyPath，拼接chooseresult.json的AssemblyType_Specification
@@ -255,18 +254,41 @@ namespace MainPage.Views
                 return null;
             }
 
-            // 4. 查找第一个不以new.asm结尾的.asm文件
+            // 4. 查找所有不以new.asm结尾的.asm文件
             var asmFiles = Directory.GetFiles(targetDir, "*.asm", SearchOption.TopDirectoryOnly)
                 .Where(f => !f.EndsWith("new.asm", StringComparison.OrdinalIgnoreCase))
                 .ToList();
-
+            
             if (asmFiles.Count == 0)
             {
                 viewModel.AddLog($"目录下未找到符合条件的.asm文件: {targetDir}");
                 return null;
             }
 
-            return asmFiles[0];
+            if (asmFiles.Count == 1)
+            {
+                return asmFiles[0];
+            }
+
+            // 目标文件夹内存在多个符合条件的ASM文件，让用户选择
+            var dialog = new OpenFileDialog
+            {
+                Title = "请选择要加载的ASM模型",
+                Filter = "ASM 文件 (*.asm)|*.asm",
+                InitialDirectory = targetDir,
+                FileName = Path.GetFileName(asmFiles[0]),
+                Multiselect = false
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                var selected = dialog.FileName;
+                viewModel.AddLog($"用户选择打开ASM文件: {Path.GetFileName(selected)}");
+                return selected;
+            }
+
+            viewModel.AddLog("用户取消选择ASM文件，未加载初始模型");
+            return null;
         }
 
         /// <summary>

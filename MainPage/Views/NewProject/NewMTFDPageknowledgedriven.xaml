@@ -187,9 +187,9 @@
                     <TextBlock Text="参数配置" FontSize="20" FontWeight="Bold" Foreground="#1F2937" Margin="0,0,0,10"/>
                     <Rectangle Height="2" Fill="#E5E7EB" Margin="0,0,0,20"/>
 
-                    <!-- 基本定义 -->
+                    <!-- 第1步：齿轮类型 -->
                     <StackPanel Margin="0,10,0,10">
-                        <TextBlock Text="基本定义" FontSize="17" FontWeight="SemiBold" Foreground="#1F2937"/>
+                        <TextBlock Text="齿轮类型" FontSize="17" FontWeight="SemiBold" Foreground="#1F2937"/>
                         <Rectangle Height="2" Margin="0,5,0,0" HorizontalAlignment="Left" Width="280">
                             <Rectangle.Fill>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
@@ -199,276 +199,168 @@
                             </Rectangle.Fill>
                         </Rectangle>
                     </StackPanel>
+                    <Grid Margin="0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="齿轮类型" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Column="1" 
+                                  Style="{StaticResource ModernComboBox}" 
+                                  ItemsSource="{Binding GearTypes}" 
+                                  SelectedItem="{Binding SelectedGearType, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                            <ComboBox.ItemContainerStyle>
+                                <Style TargetType="ComboBoxItem">
+                                    <Setter Property="IsEnabled" Value="{Binding IsEnabled}"/>
+                                </Style>
+                            </ComboBox.ItemContainerStyle>
+                        </ComboBox>
+                    </Grid>
+                    
+                    <StackPanel Margin="0,10,0,10">
+                        <TextBlock Text="精度等级" FontSize="17" FontWeight="SemiBold" Foreground="#1F2937"/>
+                        <Rectangle Height="2" Margin="0,5,0,0" HorizontalAlignment="Left" Width="280">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#2563EB" Offset="0"/>
+                                    <GradientStop Color="Transparent" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                    </StackPanel>
+                    <Grid Margin="0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="精度等级" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Column="1" 
+                              Style="{StaticResource ModernComboBox}" 
+                              ItemsSource="{Binding AccuracyGrades}" 
+                              SelectedItem="{Binding SelectedAccuracyGrade, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                            <ComboBox.ItemContainerStyle>
+                                <Style TargetType="ComboBoxItem">
+                                    <Setter Property="IsEnabled" Value="{Binding IsEnabled}"/>
+                                </Style>
+                            </ComboBox.ItemContainerStyle>
+                        </ComboBox>
+                    </Grid>
 
-                    <!-- 基本定义参数容器 -->
-                    <StackPanel x:Name="BasicDefinitionContainer">
-                        <Grid Margin="0,8" Tag="零件类型">
+                    <!-- 第2步：修型方式（选择齿轮类型后显示） -->
+                    <StackPanel Visibility="{Binding SelectedGearType, Converter={StaticResource NullToVisibilityConverter}}">
+                        <StackPanel Margin="0,20,0,10">
+                            <TextBlock Text="修型方式" FontSize="17" FontWeight="SemiBold" Foreground="#1F2937"/>
+                            <Rectangle Height="2" Margin="0,5,0,0" HorizontalAlignment="Left" Width="280">
+                                <Rectangle.Fill>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#2563EB" Offset="0"/>
+                                        <GradientStop Color="Transparent" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Rectangle.Fill>
+                            </Rectangle>
+                        </StackPanel>
+                        <Grid Margin="0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="100"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="零件类型" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="0" Text="修型方式" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
                             <ComboBox Grid.Column="1" 
-                                  Style="{StaticResource ModernComboBox}" 
-                                  ItemsSource="{Binding PartTypes}" 
-                                  SelectedItem="{Binding SelectedPartType, Mode=TwoWay}">
+                                      Style="{StaticResource ModernComboBox}" 
+                                      ItemsSource="{Binding ModificationMethods}" 
+                                      SelectedItem="{Binding SelectedModificationMethod, Mode=TwoWay}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding Name}" />
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
-                                <!-- 显示名称属性 -->
                                 <ComboBox.ItemContainerStyle>
                                     <Style TargetType="ComboBoxItem">
                                         <Setter Property="IsEnabled" Value="{Binding IsEnabled}"/>
                                     </Style>
                                 </ComboBox.ItemContainerStyle>
                             </ComboBox>
-                            <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
+                    </StackPanel>
 
-                        <!--<Grid Margin="0,8" Tag="加工方式">
+                    <!-- 第3步：加工方式（选择修型方式后显示） -->
+                    <StackPanel Visibility="{Binding SelectedModificationMethod, Converter={StaticResource NullToVisibilityConverter}}">
+                        <StackPanel Margin="0,20,0,10">
+                            <TextBlock Text="加工方式" FontSize="17" FontWeight="SemiBold" Foreground="#1F2937"/>
+                            <Rectangle Height="2" Margin="0,5,0,0" HorizontalAlignment="Left" Width="280">
+                                <Rectangle.Fill>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#2563EB" Offset="0"/>
+                                        <GradientStop Color="Transparent" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Rectangle.Fill>
+                            </Rectangle>
+                        </StackPanel>
+                        <Grid Margin="0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="100"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="加工方式" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
-                            <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" ItemsSource="{Binding ProcessMethods}" SelectedItem="{Binding SelectedProcessMethod, Mode=TwoWay}"/>
-                            <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
-                        </Grid>-->
-
-                        <Grid Margin="0,8" Tag="零件材质">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="100"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="零件材质" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
-                            <!--<ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" 
-                                      ItemsSource="{Binding PartMaterials}" 
-                                      SelectedItem="{Binding SelectedPartMaterial, Mode=TwoWay}"/>-->
                             <ComboBox Grid.Column="1" 
-                                  Style="{StaticResource ModernComboBox}" 
-                                  ItemsSource="{Binding PartMaterials}" 
-                                  SelectedItem="{Binding SelectedPartMaterial, Mode=TwoWay}">
+                                      Style="{StaticResource ModernComboBox}" 
+                                      ItemsSource="{Binding ProcessingMethodItems}" 
+                                      SelectedItem="{Binding SelectedProcessingMethodItem, Mode=TwoWay}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding Name}" />
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
-                                <!-- 显示名称属性 -->
                                 <ComboBox.ItemContainerStyle>
                                     <Style TargetType="ComboBoxItem">
                                         <Setter Property="IsEnabled" Value="{Binding IsEnabled}"/>
                                     </Style>
                                 </ComboBox.ItemContainerStyle>
                             </ComboBox>
-                            <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
                         </Grid>
                     </StackPanel>
 
-                    <!-- 几何约束 -->
-                    <StackPanel Margin="0,20,0,10">
-                        <TextBlock Text="几何约束" FontSize="17" FontWeight="SemiBold" Foreground="#1F2937"/>
-                        <Rectangle Height="2" Margin="0,5,0,0" HorizontalAlignment="Left" Width="280">
-                            <Rectangle.Fill>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#2563EB" Offset="0"/>
-                                    <GradientStop Color="Transparent" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Rectangle.Fill>
-                        </Rectangle>
-                    </StackPanel>
-
-                    <!-- 几何约束参数容器 -->
-                    <StackPanel x:Name="GeometryConstraintContainer">
-                        <Grid Margin="0,8" Tag="模数范围">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="100"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="模数范围" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
-                            <Grid Grid.Column="1">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox Grid.Column="0" Style="{StaticResource ModernTextBox}" Text="{Binding ModulusMin, UpdateSourceTrigger=PropertyChanged}"/>
-                                <TextBlock Grid.Column="1" Text="~" FontSize="14" VerticalAlignment="Center" Margin="10,0" Foreground="#6B7280"/>
-                                <TextBox Grid.Column="2" Style="{StaticResource ModernTextBox}" Text="{Binding ModulusMax, UpdateSourceTrigger=PropertyChanged}"/>
-                            </Grid>
-                            <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
-                        </Grid>
-
-                        <Grid Margin="0,8" Tag="齿数范围">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="100"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="齿数范围" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
-                            <Grid Grid.Column="1">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox Grid.Column="0" Style="{StaticResource ModernTextBox}" Text="{Binding TeethCountMin, UpdateSourceTrigger=PropertyChanged}"/>
-                                <TextBlock Grid.Column="1" Text="~" FontSize="14" VerticalAlignment="Center" Margin="10,0" Foreground="#6B7280"/>
-                                <TextBox Grid.Column="2" Style="{StaticResource ModernTextBox}" Text="{Binding TeethCountMax, UpdateSourceTrigger=PropertyChanged}"/>
-                            </Grid>
-                            <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
-                        </Grid>
-
-                        <Grid Margin="0,8" Tag="压力角范围">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="100"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="压力角范围" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
-                            <Grid Grid.Column="1">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox Grid.Column="0" Style="{StaticResource ModernTextBox}" Text="{Binding PressureAngleMin, UpdateSourceTrigger=PropertyChanged}"/>
-                                <TextBlock Grid.Column="1" Text="~" FontSize="14" VerticalAlignment="Center" Margin="10,0" Foreground="#6B7280"/>
-                                <TextBox Grid.Column="2" Style="{StaticResource ModernTextBox}" Text="{Binding PressureAngleMax, UpdateSourceTrigger=PropertyChanged}"/>
-                            </Grid>
-                            <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
-                        </Grid>
-
-                        <Grid Margin="0,8" Tag="切削深度">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="100"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="切削深度(mm)" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
-                            <Grid Grid.Column="1">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox Grid.Column="0" Style="{StaticResource ModernTextBox}" Text="{Binding CuttingDepthMin, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}"/>
-                                <TextBlock Grid.Column="1" Text="~" FontSize="14" VerticalAlignment="Center" Margin="10,0" Foreground="#6B7280"/>
-                                <TextBox Grid.Column="2" Style="{StaticResource ModernTextBox}" Text="{Binding CuttingDepthMax, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}"/>
-                            </Grid>
-                            <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
-                        </Grid>
-
-                        <Grid Margin="0,8" Tag="进给量">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="100"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="进给量(mm/r)" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
-                            <Grid Grid.Column="1">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox Grid.Column="0" Style="{StaticResource ModernTextBox}" Text="{Binding FeedRateMin, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}"/>
-                                <TextBlock Grid.Column="1" Text="~" FontSize="14" VerticalAlignment="Center" Margin="10,0" Foreground="#6B7280"/>
-                                <TextBox Grid.Column="2" Style="{StaticResource ModernTextBox}" Text="{Binding FeedRateMax, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}"/>
-                            </Grid>
-                            <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
-                        </Grid>
-                    </StackPanel>
-
-                    <!-- 精度 -->
-                    <StackPanel Margin="0,20,0,10">
-                        <TextBlock Text="精度" FontSize="17" FontWeight="SemiBold" Foreground="#1F2937"/>
-                        <Rectangle Height="2" Margin="0,5,0,0" HorizontalAlignment="Left" Width="280">
-                            <Rectangle.Fill>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#2563EB" Offset="0"/>
-                                    <GradientStop Color="Transparent" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Rectangle.Fill>
-                        </Rectangle>
-                    </StackPanel>
-
-                    <!-- 精度参数容器 -->
-                    <StackPanel x:Name="PrecisionContainer">
-                        <Grid Margin="0,8" Tag="尺寸公差">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="100"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="尺寸公差" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                            <ComboBox Grid.Column="1" 
-                                  Style="{StaticResource ModernComboBox}" 
-                                  ItemsSource="{Binding DimensionToleranceGrades}" 
-                                  SelectedItem="{Binding SelectedDimensionToleranceGrade, Mode=TwoWay}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Name}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                                <!-- 显示名称属性 -->
-                                <ComboBox.ItemContainerStyle>
-                                    <Style TargetType="ComboBoxItem">
-                                        <Setter Property="IsEnabled" Value="{Binding IsEnabled}"/>
-                                    </Style>
-                                </ComboBox.ItemContainerStyle>
-                            </ComboBox>
-                            <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
-                        </Grid>
-
-                        <Grid Margin="0,8" Tag="形位公差">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="100"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="形位公差" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                            <ComboBox Grid.Column="1" 
-                                  Style="{StaticResource ModernComboBox}" 
-                                  ItemsSource="{Binding ShapePositionToleranceGrades}" 
-                                  SelectedItem="{Binding SelectedShapePositionToleranceGrade, Mode=TwoWay}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Name}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                                <!-- 显示名称属性 -->
-                                <ComboBox.ItemContainerStyle>
-                                    <Style TargetType="ComboBoxItem">
-                                        <Setter Property="IsEnabled" Value="{Binding IsEnabled}"/>
-                                    </Style>
-                                </ComboBox.ItemContainerStyle>
-                            </ComboBox>
-                            <Button Grid.Column="2" Content="×" Foreground="#EF4444" Background="Transparent" BorderThickness="0" FontSize="18" FontWeight="Bold" Width="30" Cursor="Hand" Visibility="Collapsed" Click="DeleteRow_Click"/>
-                        </Grid>
-                    </StackPanel>
-
-                    <!-- 其他参数 Section -->
-                    <StackPanel Margin="0,20,0,10" x:Name="OtherParameterSection" Visibility="Collapsed">
-                        <TextBlock Text="其他参数" FontSize="17" FontWeight="SemiBold" Foreground="#1F2937"/>
-                        <Rectangle Height="2" Margin="0,5,0,0" HorizontalAlignment="Left" Width="280">
-                            <Rectangle.Fill>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#2563EB" Offset="0"/>
-                                    <GradientStop Color="Transparent" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Rectangle.Fill>
-                        </Rectangle>
+                    <!-- 第4步：基本参数（选择加工方式后显示） -->
+                    <StackPanel Visibility="{Binding SelectedProcessingMethodItem, Converter={StaticResource NullToVisibilityConverter}}">
+                        <StackPanel Margin="0,20,0,10">
+                            <TextBlock Text="基本参数" FontSize="17" FontWeight="SemiBold" Foreground="#1F2937"/>
+                            <Rectangle Height="2" Margin="0,5,0,0" HorizontalAlignment="Left" Width="280">
+                                <Rectangle.Fill>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#2563EB" Offset="0"/>
+                                        <GradientStop Color="Transparent" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Rectangle.Fill>
+                            </Rectangle>
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding BasicParameters}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="14" Foreground="#6B7280" VerticalAlignment="Center"/>
+                                        <TextBox Grid.Column="1" Style="{StaticResource ModernTextBox}" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
 
                     <!-- 动态参数容器 - 用于存放多个参数行 -->
                     <StackPanel x:Name="DynamicParameterContainer" Visibility="Collapsed"/>
-
                     <!-- 按钮区 -->
                     <StackPanel Orientation="Horizontal" Margin="0,20,0,0" HorizontalAlignment="Center">
                         <Button Style="{StaticResource GrayButton}" Margin="0,0,10,0" MinWidth="100" Click="AddParameter_Click">

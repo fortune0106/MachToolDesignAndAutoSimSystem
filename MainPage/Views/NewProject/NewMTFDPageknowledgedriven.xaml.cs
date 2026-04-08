@@ -14,7 +14,7 @@ namespace MainPage.Views
         {
             InitializeComponent();
         }
-        
+
         private void AddParameter_Click(object sender, RoutedEventArgs e)
         {
             // 如果在删除模式，先退出删除模式
@@ -23,10 +23,9 @@ namespace MainPage.Views
                 ToggleDeleteMode(false);
             }
             
-            // 第一次添加时显示Section标题和容器
+            // 第一次添加时显示容器
             if (_parameterCount == 0)
             {
-                OtherParameterSection.Visibility = Visibility.Visible;
                 DynamicParameterContainer.Visibility = Visibility.Visible;
             }
             
@@ -86,12 +85,9 @@ namespace MainPage.Views
         {
             _isDeleteMode = showDeleteButtons;
             
-            // 遍历所有参数容器，切换删除按钮的可见性
+            // 遍历动态参数容器，切换删除按钮的可见性
             var containers = new List<StackPanel> 
             { 
-                BasicDefinitionContainer, 
-                GeometryConstraintContainer, 
-                PrecisionContainer,
                 DynamicParameterContainer
             };
             
@@ -141,10 +137,9 @@ namespace MainPage.Views
                         }
                     }
                     
-                    // 如果没有动态参数了，隐藏Section
+                    // 如果没有动态参数了，隐藏容器
                     if (_parameterCount == 0)
                     {
-                        OtherParameterSection.Visibility = Visibility.Collapsed;
                         DynamicParameterContainer.Visibility = Visibility.Collapsed;
                     }
                 }
