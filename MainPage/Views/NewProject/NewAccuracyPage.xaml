@@ -237,7 +237,16 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <Border Grid.Row="0" 
+        <ToolBar Grid.Row="0" Background="#EEEEEE">
+            <Button Content="正向预测" ToolTip="正向预测" 
+                    Style="{StaticResource ToolBarButtonStyle}" 
+                    Command="{Binding ForwardCommand}"/>
+            <Separator/>
+            <Button Content="逆向分配" ToolTip="逆向分配" 
+                    Style="{StaticResource ToolBarButtonStyle}" 
+                    Command="{Binding ReverseCommand}"/>
+        </ToolBar>
+        <!--<Border Grid.Row="0" 
                 CornerRadius="10" 
                 Margin="0,0,0,20"
                 HorizontalAlignment="Left"
@@ -254,7 +263,8 @@
                 Style="{StaticResource SecondaryButtonStyle}"
                 Command="{Binding ReverseCommand}"/>
             </StackPanel>
-        </Border>
+            
+        </Border>-->
         <!-- 主要内容区域 -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
