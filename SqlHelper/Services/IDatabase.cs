@@ -1,7 +1,6 @@
 ﻿using SqlHelper.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-
 namespace SqlHelper.Services
 {
     /// <summary>
@@ -16,7 +15,6 @@ namespace SqlHelper.Services
         /// <param name="result">校验结果</param>
         /// <returns></returns>
         bool SqlConnectCheck(string connString, out string result);
-
         /// <summary>
         /// 测试连接数据库（使用默认连接字符串）
         /// </summary>
