@@ -494,60 +494,61 @@ namespace MainPage.ViewModels.NewProject
         private async Task StartInferenceAsync()
         {
             //测试代码强制选择固定的机床型号
-            //var chooseResultPath = Path.Combine(GetTempFolderPath(), "chooseresult.json");
-            //var mechToolOut = "{\"AssemblyType\": \"YS7232\", \"Specification\": \"TEST\"}";
-            //File.WriteAllText(chooseResultPath, mechToolOut, Encoding.UTF8);
-            //InferenceResult = "【测试模式】已选择固定机床型号：YS7232 / TEST";
-            //Logger.Log($"[测试模式] 强制选择: {mechToolOut}");
+            var chooseResultPath = Path.Combine(GetTempFolderPath(), "chooseresult.json");
+            var mechToolOut = "{\"AssemblyType\": \"YKV20100\", \"Specification\": \"01\"}";
+            File.WriteAllText(chooseResultPath, mechToolOut, Encoding.UTF8);
+            InferenceResult = "【测试模式】已选择固定机床型号：YKV20100 / 01";
+            Logger.Log($"[测试模式] 强制选择: {mechToolOut}");
 
-            IsInferring = true;
-            StatusMessage = "正在进行AI推理，请稍候...";
-            var filePath = Path.Combine(GetTempFolderPath(), AI_INFERENCE_FILE);
-            var toolList = LoadToolList();
-            Logger.Log($"[工具列表] {toolList}");
-            try
-            {
-                var systemPrompt =
-                    "你是一个机床设计专家，你现在要解决一个机床设计的问题。为此，你需要将问题分解为多个步骤，" +
-                    "步骤一：根据加工零件的加工要求选择合适机床，必须选择一个现有的，选择后使用工具将结果写入到本地，因为后续你需要在此机床的基础上进行更改。" +
-                    "步骤二：分析当前机床的零部件，这一步你可以使用工具查询你上一步选择的机床的零部件和零部件的参数。" +
-                    "步骤三：分析当前机床：如果需要进行零件替换，使用零件库查询工具，查询当前零件库有无可替换零件，如果需要进行零件的大小则输出零件大小修改参数。" +
-                    "步骤四：返回报告，要包括推理过程，选择的机床（必须选择一个），替换的零件（至少替换一个），零件参数修改(至少修改一个参数)。" +
-                    "请严格使用以下 XML 标签格式输出：\r\n" +
-                    "- <question> 用户问题\r\n" +
-                    "- <thought> 思考\r\n" +
-                    "- <action> 采取的工具操作\r\n" +
-                    "- <arguments>调用工具的参数" +
-                    "- <observation> 工具或环境返回的结果\r\n" +
-                    "- <final_answer> 最终答案\r\n\r\n" +
-                    "规则：\r\n" +
-                    "1) 每次回复必须包含 <thought>，且后面只能跟 <action> 或 <final_answer>。\r\n" +
-                    "2) 输出 <action> 后必须停止，等待真实 <observation>。\r\n" +
-                    "3) 若参数包含多行，请使用 \\n 表示。\r\n\r\n" +
-                    "4) 使用<arguments>时参数格式一定要正确：例子：{\"参数名 \":\"内容\"},注意：引号一定要用双引号" +
-                    $"可用工具：\r\n{toolList}";
+            //IsInferring = true;
+            //StatusMessage = "正在进行AI推理，请稍候...";
+            //var filePath = Path.Combine(GetTempFolderPath(), AI_INFERENCE_FILE);
+            //var toolList = LoadToolList();
+            //Logger.Log($"[工具列表] {toolList}");
+            //try
+            ////步骤四：返回报告，要包括推理过程，选择的机床（必须选择一个），替换的零件（至少替换一个），零件参数修改(至少修改一个参数)。
+            //{
+            //    var systemPrompt =
+            //        "你是一个机床设计专家，你现在要解决一个机床设计的问题。为此，你需要将问题分解为多个步骤，" +
+            //        "步骤一：根据加工零件的加工要求选择合适机床，必须选择一个现有的，选择后使用工具将结果写入到本地，因为后续你需要在此机床的基础上进行更改。" +
+            //        "步骤二：分析当前机床的零部件，这一步你可以使用工具查询你上一步选择的机床的零部件和零部件的参数。" +
+            //        "步骤三：分析当前机床：如果需要进行零件替换，使用零件库查询工具，查询当前零件库有无可替换零件，如果需要进行零件的大小则输出零件大小修改参数。" +
+            //        "步骤四：返回报告，要包括推理过程，选择的机床（必须选择一个），零件参数修改(至少修改一个参数)。" +
+            //        "请严格使用以下 XML 标签格式输出：\r\n" +
+            //        "- <question> 用户问题\r\n" +
+            //        "- <thought> 思考\r\n" +
+            //        "- <action> 采取的工具操作\r\n" +
+            //        "- <arguments>调用工具的参数" +
+            //        "- <observation> 工具或环境返回的结果\r\n" +
+            //        "- <final_answer> 最终答案\r\n\r\n" +
+            //        "规则：\r\n" +
+            //        "1) 每次回复必须包含 <thought>，且后面只能跟 <action> 或 <final_answer>。\r\n" +
+            //        "2) 输出 <action> 后必须停止，等待真实 <observation>。\r\n" +
+            //        "3) 若参数包含多行，请使用 \\n 表示。\r\n\r\n" +
+            //        "4) 使用<arguments>时参数格式一定要正确：例子：{\"参数名 \":\"内容\"},注意：引号一定要用双引号" +
+            //        $"可用工具：\r\n{toolList}";
 
-                var userMessage =
-                    $"以下是用户提供的零件参数：{UserParam}，生成对应的机床参数报告";
-                InferenceResult += userMessage;
-                var aiResponse = await RunInferenceWithToolsAsync(systemPrompt, userMessage, 0.5);
-                Logger.Log($"[AI最终回复] {aiResponse}");
-                if (!string.IsNullOrEmpty(aiResponse))
-                {
-                    InferenceResult += $"\n\n=== 注意：以下内容包含AI生成===\n{aiResponse}";
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError($"[StartInferenceAsync] {ex}");
-                InferenceResult += $"\n\nAI调用失败: {ex.Message}";
-            }
-            finally
-            {
-                IsInferring = false;
-            }
-            File.WriteAllText(filePath, InferenceResult ?? string.Empty, Encoding.UTF8);
-            Logger.Log($"[推理结束] 结果已写入 {filePath}");
+            //    var userMessage =
+            //        $"以下是用户提供的零件参数：{UserParam}，生成对应的机床参数报告";
+            //    InferenceResult += userMessage;
+            //    var aiResponse = await RunInferenceWithToolsAsync(systemPrompt, userMessage, 0.5);
+            //    Logger.Log($"[AI最终回复] {aiResponse}");
+            //    if (!string.IsNullOrEmpty(aiResponse))
+            //    {
+            //        InferenceResult += $"\n\n=== 注意：以下内容包含AI生成===\n{aiResponse}";
+            //    }
+            //}
+            //catch (Exception ex)
+            //{
+            //    Logger.LogError($"[StartInferenceAsync] {ex}");
+            //    InferenceResult += $"\n\nAI调用失败: {ex.Message}";
+            //}
+            //finally
+            //{
+            //    IsInferring = false;
+            //}
+            //File.WriteAllText(filePath, InferenceResult ?? string.Empty, Encoding.UTF8);
+            //Logger.Log($"[推理结束] 结果已写入 {filePath}");
         }
 
         private string LoadToolList()

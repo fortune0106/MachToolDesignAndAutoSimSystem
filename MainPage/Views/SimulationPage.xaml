@@ -22,7 +22,12 @@
             <Separator/>
             <RadioButton Content="自动化仿真" ToolTip="启动自动化仿真流程" 
                          Style="{StaticResource ToolBarToggleButtonStyle}" 
-                         GroupName="SimulationTools"/>
+                         GroupName="SimulationTools"
+                         Command="{Binding OpenAutoSimulationStorageCommand}"/>
+            <Separator/>
+            <Button Content="查看仿真结果" ToolTip="仿真结果查看" 
+                    Style="{StaticResource ToolBarButtonStyle}" 
+                    Command="{Binding SimulationResultCommand}"/>
         </ToolBar>
         
         <!-- 主内容区（占位） -->

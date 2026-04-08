@@ -368,7 +368,7 @@
             button2.Name = "button2";
             button2.Size = new Size(142, 25);
             button2.TabIndex = 1;
-            button2.Text = "查看结果";
+            button2.Text = "查看模型";
             button2.UseVisualStyleBackColor = false;
             button2.Click += button2_Click;
             // 

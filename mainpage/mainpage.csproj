@@ -91,7 +91,6 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
-    <Compile Include="configs\PathConfig.cs" />
     <Compile Include="Controls\SpiderChartControl.cs" />
     <Compile Include="Converters\BooleanToColorConverter.cs" />
     <Compile Include="Converters\BooleanToTextConverter.cs" />
@@ -358,6 +357,7 @@
     <Content Include="configs\tools.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <None Include="data\ModifySuggestions_modify.json" />
     <None Include="DI_MIGRATION.md" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>

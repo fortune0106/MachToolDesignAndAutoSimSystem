@@ -328,8 +328,8 @@ namespace MainPage.Views
         private void ShowConfigurationSuggestionDialog()
         {
             // 读取建议JSON
-            var suggestions = LoadSuggestionsFromJson(out var sizeModifications);
-            if (suggestions == null || suggestions.Count == 0)
+            LoadSuggestionsFromJson(out var sizeModifications,out List<SuggestionItem> suggestions);
+            if ((suggestions == null || suggestions.Count == 0)&&(sizeModifications==null||sizeModifications.Count==0))
             {
                 viewModel.AddLog("未找到优化建议");
                 MessageBox.Show("暂无优化建议", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -448,10 +448,11 @@ namespace MainPage.Views
         /// <summary>
         /// 从JSON文件加载优化建议
         /// </summary>
-        private List<SuggestionItem> LoadSuggestionsFromJson(out Dictionary<string, string> sizeModifications)
+        private void LoadSuggestionsFromJson(out Dictionary<string, string> sizeModifications, out List<SuggestionItem> suggestions)
         {
             //sizeModifications = null;
             sizeModifications = new Dictionary<string, string>();
+            suggestions= new List<SuggestionItem>();
             string jsonPath = PathConfig.ModifySuggestionsJson;
 
             try
@@ -459,7 +460,7 @@ namespace MainPage.Views
                 if (!File.Exists(jsonPath))
                 {
                     viewModel.AddLog($"建议文件不存在: {jsonPath}");
-                    return new List<SuggestionItem>();
+                    return;
                 }
 
                 string jsonContent = File.ReadAllText(jsonPath);
@@ -467,7 +468,7 @@ namespace MainPage.Views
                 var rawList = Newtonsoft.Json.JsonConvert.DeserializeObject<List<Dictionary<string, Dictionary<string, string>>>>(jsonContent);
                 if (rawList == null || rawList.Count == 0)
                 {
-                    return new List<SuggestionItem>();
+                    return;
                 }
                 // 用于存储合并后的结果
                 var allReplacements = new Dictionary<string, string>();
@@ -494,7 +495,7 @@ namespace MainPage.Views
                     }
                 }
                 // 3. 转换为 SuggestionItem 列表
-                var suggestions = allReplacements.Select(kvp => new SuggestionItem
+                suggestions = allReplacements.Select(kvp => new SuggestionItem
                 {
                     FromPart = kvp.Key,
                     ToPart = kvp.Value
@@ -508,13 +509,12 @@ namespace MainPage.Views
                     viewModel.AddLog($"成功加载 {allSizeMods.Count} 条唯一尺寸修改项");
 
                 sizeModifications = allSizeMods;
-                return suggestions;
+                return;
             }
             catch (Exception ex)
             {
                 viewModel.AddLog($"解析建议失败: {ex.Message}");
-                sizeModifications = new Dictionary<string, string>();
-                return new List<Models.SuggestionItem>();
+                return;
             }
         }
         //Dictionary<string, string> dict = null;

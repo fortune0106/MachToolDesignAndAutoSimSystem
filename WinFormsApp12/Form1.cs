@@ -1,14 +1,15 @@
-using System.Diagnostics;
-using System.IO;
-using System;
-using System.Text.Json;
-using System.Xml.Linq;
-using System.Configuration;
-using System.Text;
-using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-using WinFormsApp;
 using Newtonsoft.Json.Linq;
+using System;
+using System.Configuration;
+using System.Diagnostics;
+using System.Formats.Tar;
+using System.IO;
+using System.Text;
+using System.Text.Json;
+using System.Windows.Forms;
+using System.Xml.Linq;
+using WinFormsApp;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 
 namespace WinFormsApp1
@@ -19,7 +20,6 @@ namespace WinFormsApp1
         private static string workPath = absPath;
         private static string simdroidPath = "";
         private static string geometryPath = "";
-        private static string modifyIbePath = "";
         private static string materialCsvPath = "";
         private static string jsonPath = "";
         private static string pythonPath = "";
@@ -51,13 +51,14 @@ namespace WinFormsApp1
                 string[] items1 = { "通用静力分析", "隐式动力学分析", "热力学分析" };
                 comboBox1.Items.AddRange(items1);
                 comboBox1.SelectedIndex = 0;
-                if (Directory.Exists(ConfigurationManager.AppSettings["WorkDirectory"]))
+
+                if (Directory.Exists(WinFormsApp.Properties.Settings.Default.libraryPath))
                 {
-                    textBox2.Text = ConfigurationManager.AppSettings["WorkDirectory"];
+                    textBox2.Text = WinFormsApp.Properties.Settings.Default.libraryPath;
                 }
-                if (Directory.Exists(ConfigurationManager.AppSettings["SimdroidDirectory"]))
+                if (Directory.Exists(WinFormsApp.Properties.Settings.Default.simdroidPath))
                 {
-                    textBox3.Text = ConfigurationManager.AppSettings["SimdroidDirectory"];
+                    textBox3.Text = WinFormsApp.Properties.Settings.Default.simdroidPath;
                 }
                 richTextBox1.Clear();
             }
@@ -86,22 +87,36 @@ namespace WinFormsApp1
         {
             try
             {
-                using (OpenFileDialog openFileDialog = new OpenFileDialog())
+                OpenFileDialog openFileDialog = new OpenFileDialog();
+                openFileDialog.Filter = "STEP 文件 (*.step;*.stp)|*.step;*.stp|" + "IGES 文件 (*.iges;*.igs)|*.iges;*.igs";
+                openFileDialog.Title = "请选择几何文件";
+
+                //核心：自动用上一次文件所在的路径
+                string lastPath = WinFormsApp.Properties.Settings.Default.geoPath;
+
+                if (!string.IsNullOrEmpty(lastPath) && Directory.Exists(Path.GetDirectoryName(lastPath)))
                 {
-                    string path = string.Format("{0}", ConfigurationManager.AppSettings["WorkDirectory"]);
-                    if (Directory.Exists(path))
-                    {
-                        openFileDialog.InitialDirectory = path;
-                    }
-                    else
-                    {
-                        openFileDialog.InitialDirectory = absPath;
-                    }
-                    openFileDialog.Filter = "STEP 文件 (*.step;*.stp)|*.step;*.stp|" + "IGES 文件 (*.iges;*.igs)|*.iges;*.igs";
-                    if (openFileDialog.ShowDialog() == DialogResult.OK)
-                    {
-                        textBox1.Text = openFileDialog.FileName;
-                    }
+                    // 打开上一次文件所在的文件夹
+                    openFileDialog.InitialDirectory = Path.GetDirectoryName(lastPath);
+                }
+                else
+                {
+                    // 没有记录 → 默认打开桌面
+                    openFileDialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                }
+
+                // 选择文件
+                if (openFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    // 获取选择的文件完整路径
+                    string selectedFile = openFileDialog.FileName;
+
+                    // 显示到你的文本框（你自己改控件名）
+                    textBox1.Text = selectedFile;
+
+                    //保存这次选择的文件路径（下次自动用）
+                    WinFormsApp.Properties.Settings.Default.geoPath = selectedFile;
+                    WinFormsApp.Properties.Settings.Default.Save();
                 }
             }
             catch (Exception ex)
@@ -115,17 +130,17 @@ namespace WinFormsApp1
         {
             try
             {
-                if (textBox3.Text == "")
+                if (textBox3.Text == "" || !Directory.Exists(textBox3.Text)|| !File.Exists(textBox3.Text + "\\python.exe"))
                 {
-                    MessageBox.Show("Simdroid路径不存在，请选择！");
+                    MessageBox.Show("Simdroid路径不存在或路径下没有python程序，请检查！");
                 }
-                else if (textBox2.Text == "")
+                else if (textBox2.Text == ""|| !Directory.Exists(textBox2.Text))
                 {
                     MessageBox.Show("仿真库路径不存在，请选择！");
                 }
-                else if (textBox3.Text == "")
+                else if (textBox1.Text == ""|| !File.Exists(textBox1.Text))
                 {
-                    MessageBox.Show("几何文件路径不存在，请选择！");
+                    MessageBox.Show("几何文件不存在，请检查！");
                 }
                 else
                 {
@@ -170,42 +185,19 @@ namespace WinFormsApp1
             try
             {
                 bool perform = true;
-                if (textBox3.Text == "" || !Directory.Exists(textBox3.Text))
+                if (textBox3.Text == "" || !Directory.Exists(textBox3.Text) || !File.Exists(textBox3.Text + "\\python.exe"))
                 {
-                    MessageBox.Show("Simdroid路径不存在，请选择！");
-                    perform = false;
+                    MessageBox.Show("Simdroid路径不存在或路径下没有python程序，请检查！");
                 }
-                else if (!File.Exists(textBox3.Text + "\\python.exe"))
+                else if (textBox2.Text == "" || !Directory.Exists(textBox2.Text))
                 {
-                    MessageBox.Show("Simdroid路径下不存在python程序，请检查！");
-                    perform = false;
+                    MessageBox.Show("仿真库路径不存在，请选择！");
                 }
-                else if (textBox2.Text == "")
-                {
-                    MessageBox.Show("仿真库路径为空，请选择！");
-                    perform = false;
-                }
-                else if (!Directory.Exists(textBox2.Text))
-                {
-                    MessageBox.Show("仿真库路径不存在，请检查！");
-                    perform = false;
-                }
-                else if (textBox1.Text == "")
-                {
-                    MessageBox.Show("几何文件为空，请选择！");
-                    perform = false;
-                }
-                else if (!File.Exists(textBox1.Text))
+                else if (textBox1.Text == "" || !File.Exists(textBox1.Text))
                 {
                     MessageBox.Show("几何文件不存在，请检查！");
-                    perform = false;
                 }
-                else if (textBox7.Text == "")
-                {
-                    MessageBox.Show("配置json文件为空，请选择！");
-                    perform = false;
-                }
-                else if (!File.Exists(textBox7.Text))
+                else if (textBox7.Text == ""|| !File.Exists(textBox7.Text))
                 {
                     MessageBox.Show("配置json文件不存在，请检查！");
                     perform = false;
@@ -271,24 +263,29 @@ namespace WinFormsApp1
         {
             try
             {
-                using (FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog())
+                // 读取上次保存的路径
+                string lastPath = WinFormsApp.Properties.Settings.Default.libraryPath;
+                using (var folderDialog = new System.Windows.Forms.FolderBrowserDialog())
                 {
-                    string path = string.Format("{0}", ConfigurationManager.AppSettings["WorkDirectory"]);
-                    if (Directory.Exists(path))
+                    // 可选：对话框描述文字
+                    folderDialog.Description = "请选择目标文件夹";
+
+                    // 可选：初始目录
+                    // 自动用上一次路径
+                    folderDialog.SelectedPath = string.IsNullOrEmpty(lastPath)
+                        ? Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
+                        : lastPath;
+
+                    // 可选：是否显示新建文件夹按钮（默认true）
+                    folderDialog.ShowNewFolderButton = true;
+
+                    // 弹出对话框，判断用户是否确认
+                    if (folderDialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                     {
-                        folderBrowserDialog.SelectedPath = string.Format("{0}", ConfigurationManager.AppSettings["WorkDirectory"]);
-                    }
-                    else
-                    {
-                        folderBrowserDialog.SelectedPath = absPath;
-                    }
-                    if (folderBrowserDialog.ShowDialog() == DialogResult.OK)
-                    {
-                        textBox2.Text = folderBrowserDialog.SelectedPath;
-                        Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
-                        config.AppSettings.Settings["WorkDirectory"].Value = folderBrowserDialog.SelectedPath;
-                        config.Save();
-                        ConfigurationManager.RefreshSection("appSettings");
+                        // 获取选中的文件夹路径
+                        textBox2.Text = folderDialog.SelectedPath;
+                        WinFormsApp.Properties.Settings.Default.libraryPath = folderDialog.SelectedPath;
+                        WinFormsApp.Properties.Settings.Default.Save(); // 立即保存
                     }
                 }
             }
@@ -303,16 +300,29 @@ namespace WinFormsApp1
         {
             try
             {
-                using (FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog())
+                // 读取上次保存的路径
+                string lastPath = WinFormsApp.Properties.Settings.Default.simdroidPath;
+                using (var folderDialog = new System.Windows.Forms.FolderBrowserDialog())
                 {
-                    folderBrowserDialog.SelectedPath = string.Format("{0}", ConfigurationManager.AppSettings["SimdroidDirectory"]);
-                    if (folderBrowserDialog.ShowDialog() == DialogResult.OK)
+                    // 可选：对话框描述文字
+                    folderDialog.Description = "请选择目标文件夹";
+
+                    // 可选：初始目录
+                    // 自动用上一次路径
+                    folderDialog.SelectedPath = string.IsNullOrEmpty(lastPath)
+                        ? Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
+                        : lastPath;
+
+                    // 可选：是否显示新建文件夹按钮（默认true）
+                    folderDialog.ShowNewFolderButton = true;
+
+                    // 弹出对话框，判断用户是否确认
+                    if (folderDialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                     {
-                        textBox3.Text = folderBrowserDialog.SelectedPath;
-                        Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
-                        config.AppSettings.Settings["SimdroidDirectory"].Value = folderBrowserDialog.SelectedPath;
-                        config.Save();
-                        ConfigurationManager.RefreshSection("appSettings");
+                        // 获取选中的文件夹路径
+                        textBox3.Text = folderDialog.SelectedPath;
+                        WinFormsApp.Properties.Settings.Default.simdroidPath = folderDialog.SelectedPath;
+                        WinFormsApp.Properties.Settings.Default.Save(); // 立即保存
                     }
                 }
             }
@@ -326,33 +336,28 @@ namespace WinFormsApp1
         {
             try
             {
-                if (textBox4.Text == "")
+                if ((textBox4.Text == "")|| (!File.Exists(textBox4.Text)))
                 {
-                    MessageBox.Show("请先计算或选择待查看IBE文件！");
+                    MessageBox.Show("请检查待查看模型路径！");
                 }
                 else if (textBox3.Text == "")
                 {
                     MessageBox.Show("Simdroid路径不存在，请选择！");
                 }
+                else if (!File.Exists(textBox3.Text + "\\python.exe"))
+                {
+                    MessageBox.Show("Simdroid路径下不存在python.exe，请检查！");
+                }
                 else
                 {
                     pythonPath = absPath + "\\openIBE.py";
-                    string resultPath = Path.GetDirectoryName(textBox4.Text) + "\\" + Path.GetFileNameWithoutExtension(textBox4.Text) + "\\Solving\\SolvingDomain\\result\\result.h5";
-                    string resultPath1 = Path.GetDirectoryName(textBox4.Text) + "\\" + Path.GetFileNameWithoutExtension(textBox4.Text) + "\\Solving\\StructureWorkbench\\result\\result.h5";
-                    if (File.Exists(textBox4.Text) && (File.Exists(resultPath)|| (File.Exists(resultPath1))))
+                    Process.Start(new ProcessStartInfo
                     {
-                        Process.Start(new ProcessStartInfo
-                        {
-                            FileName = "cmd.exe",
-                            Arguments = $"/c \"\"{textBox3.Text + "\\python.exe"}\" \"{pythonPath}\" \"{textBox4.Text}\" \"{textBox3.Text}\" \"{comboBox1.SelectedIndex}\"\"",
-                            UseShellExecute = false,
-                            CreateNoWindow = true,
-                        });
-                    }
-                    else
-                    {
-                        MessageBox.Show($"结果文件不存，请检查！");
-                    }
+                        FileName = "cmd.exe",
+                        Arguments = $"/c \"\"{textBox3.Text + "\\python.exe"}\" \"{pythonPath}\" \"{textBox4.Text}\" \"{textBox3.Text}\" \"{comboBox1.SelectedIndex}\"\"",
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                    });
                 }
             }
             catch (Exception ex)
@@ -449,22 +454,35 @@ namespace WinFormsApp1
         {
             try
             {
-                using (OpenFileDialog openFileDialog = new OpenFileDialog())
+                OpenFileDialog openFileDialog = new OpenFileDialog();
+                openFileDialog.Filter = "json 文件 (*.json)|*.json";
+                openFileDialog.Title = "请选择json文件";
+
+                //核心：自动用上一次文件所在的路径
+                string lastPath = WinFormsApp.Properties.Settings.Default.jsonPath;
+
+                if (!string.IsNullOrEmpty(lastPath) && Directory.Exists(Path.GetDirectoryName(lastPath)))
                 {
-                    string path = string.Format("{0}", ConfigurationManager.AppSettings["WorkDirectory"]);
-                    if (Directory.Exists(path))
-                    {
-                        openFileDialog.InitialDirectory = path;
-                    }
-                    else
-                    {
-                        openFileDialog.InitialDirectory = absPath;
-                    }
-                    openFileDialog.Filter = "json 文件 (*.json)|*.json";
-                    if (openFileDialog.ShowDialog() == DialogResult.OK)
-                    {
-                        textBox7.Text = openFileDialog.FileName;
-                    }
+                    // 打开上一次文件所在的文件夹
+                    openFileDialog.InitialDirectory = Path.GetDirectoryName(lastPath);
+                }
+                else
+                {
+                    // 没有记录 → 默认打开桌面
+                    openFileDialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                }
+
+                // 选择文件
+                if (openFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    // 获取选择的文件完整路径
+                    string selectedFile = openFileDialog.FileName;
+
+                    textBox7.Text = selectedFile;
+
+                    //保存这次选择的文件路径（下次自动用）
+                    WinFormsApp.Properties.Settings.Default.jsonPath = selectedFile;
+                    WinFormsApp.Properties.Settings.Default.Save();
                 }
             }
             catch (Exception ex)
@@ -479,7 +497,7 @@ namespace WinFormsApp1
             {
                 using (OpenFileDialog openFileDialog = new OpenFileDialog())
                 {
-                    string path = string.Format("{0}", ConfigurationManager.AppSettings["WorkDirectory"]);
+                    string path = WinFormsApp.Properties.Settings.Default.libraryPath;
                     if (Directory.Exists(path))
                     {
                         openFileDialog.InitialDirectory = path;
@@ -554,21 +572,16 @@ namespace WinFormsApp1
                         DialogResult result = MessageBox.Show("仿真模型已存在，本地是否覆盖？", "确认", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                         if (result == DialogResult.Yes)
                         {
-                            File.Move(textBox2.Text + "\\" + ibeName + ".ibe", destDir + "\\" + ibeName + ".ibe", overwrite: true);
-                            File.Move(textBox7.Text, destDir + "\\" + ibeName + ".json", overwrite: true);
+                            File.Copy(textBox2.Text + "\\" + ibeName + ".ibe", destDir + "\\" + ibeName + ".ibe", overwrite: true);
+                            File.Copy(textBox7.Text, destDir + "\\" + ibeName + ".json", overwrite: true);
                         }
                     }
                     else
                     {
-                        File.Move(textBox2.Text + "\\" + ibeName + ".ibe", destDir + "\\" + ibeName + ".ibe");
-                        File.Move(textBox7.Text, destDir + "\\" + ibeName + ".json", overwrite: true);
-                    }
-                    if (Directory.Exists(textBox2.Text + "\\"+ ibeName))
-                    {
-                        Directory.Delete(textBox2.Text + "\\" + ibeName, recursive: true);
+                        File.Copy(textBox2.Text + "\\" + ibeName + ".ibe", destDir + "\\" + ibeName + ".ibe");
+                        File.Copy(textBox7.Text, destDir + "\\" + ibeName + ".json", overwrite: true);
                     }
                 }
-                
             }
             catch (Exception ex)
             {

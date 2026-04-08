@@ -1,12 +1,11 @@
-{
-  "替换零件": {
-    "lizhu.asm": "YS7232-lizhu.asm",
-    "column.par": "YS7232-CL-ColumnBody-Z2.par",
-    "Bed01.par": "YS7232-BD-Bed-001.par"
-  },
-  "尺寸修改": {
-    "column_height": "2500",
-    "YS7232_SD_SlideX_X1_Z1_lizhuheight": "3000",
-    "YS7232_SD_SaddleX_B1_lenth": "1000"
-  }
-}
+[
+    {
+        "尺寸修改": {
+            "YKV20100_BD_BedCasting_i_Rib": 1,
+            "YKV20100_CL_ColumnBody_i_Bedsaddle_Rib": 1,
+            "YKV20100_CL_ColumnBody_i_Ripstik_Wall": 1,
+            "YKV20100_CL_ColumnBody_i_Ripstik_Rib": 1,
+            "YKV20100_CL_ColumnBody_j_Rib": 1
+        }
+    }
+]
