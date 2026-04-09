@@ -109,7 +109,17 @@ namespace MainPage.ViewModels
         {
             try
             {
-                string exePath = "D:\\CQUProjects\\NewFiles\\MachineAutoSim0401\\MachineAutoSim\\MachineAutoSim\\bin\\Debug\\MachineAutoSim.exe";
+                string exePath = "";
+                var lines = File.ReadAllLines(PathConfig.SaveSettingFile);
+                foreach (var line in lines)
+                {
+                    if (line.StartsWith("SavePath=", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string savePath = line.Substring("SavePath=".Length).Trim();
+                        exePath = Path.GetDirectoryName(savePath)+ "\\MachineAutoSim0401\\MachineAutoSim\\MachineAutoSim\\bin\\Debug\\MachineAutoSim.exe";
+                        break;
+                    }
+                }
                 if (File.Exists(exePath)) 
                 {
                     var startInfo = new ProcessStartInfo
