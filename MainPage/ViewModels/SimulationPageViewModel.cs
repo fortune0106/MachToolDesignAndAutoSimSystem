@@ -185,7 +185,7 @@ namespace MainPage.ViewModels
                         result,
                         "仿真结果",
                         MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                        MessageBoxImage.None);
         }
     }
 }
