@@ -10,7 +10,8 @@ namespace MainPage.Models
         Modeling,       // 结构建模
         CAE,            // 静动热仿真
         MBD,            // 多体动力学仿真
-        Accuracy        // 精度分配
+        Accuracy,        // 精度分配
+        VirtualTuning,   // 虚拟装调
     }
 
     // 基础项目数据类

@@ -1,11 +1,14 @@
-﻿using System;
+﻿using MainPage.Models;
+using MainPage.ViewModels;
+using MainPage.Views.NewProject;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
-using MainPage.ViewModels;
-using MainPage.Models;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
@@ -86,6 +89,8 @@ namespace MainPage.Views
                 viewModel.OnStructuralModelingRequested += ViewModel_OnStructuralModelingRequested;
                 viewModel.OnMultibodySimulationRequested += ViewModel_OnMultibodySimulationRequested;
                 viewModel.OnAccuracyAllocationRequested += ViewModel_OnAccuracyAllocationRequested;
+                viewModel.OnVirtualTuningRequested += ViewModel_OnVirtualTuningRequested;
+
                 viewModel.OnViewRequested += ViewModel_OnViewRequested;
             }
         }
@@ -197,6 +202,10 @@ namespace MainPage.Views
                 case Models.ProjectType.Accuracy:
                     pageType = typeof(NewAccuracyPage);
                     baseTitle = "精度分配";
+                    break;
+                case Models.ProjectType.VirtualTuning:
+                    pageType = typeof(VirtualTuningPage);
+                    baseTitle = "虚拟装调";
                     break;
             }
 
@@ -578,6 +587,11 @@ namespace MainPage.Views
             OpenToolPage("精度分配", typeof(NewAccuracyPage));
         }
 
+        private void ViewModel_OnVirtualTuningRequested(object sender, EventArgs e)
+        {
+            OpenToolPage("虚拟装调", typeof(VirtualTuningPage));
+        }
+
         /// <summary>
         /// 双击打开最近项目
         /// </summary>
@@ -780,5 +794,6 @@ namespace MainPage.Views
             }
             return null;
         }
+        
     }
 }

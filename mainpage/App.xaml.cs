@@ -70,6 +70,7 @@ namespace MainPage
             services.AddTransient<NewAccuracyPageViewModel>();
             services.AddTransient<NewModelingPageViewModel>();
             services.AddTransient<NewMTFDPageModelingViewModel>();
+            services.AddTransient<VirtualTuningPageViewModel>();
 
 
             // 注册 Views
@@ -94,6 +95,7 @@ namespace MainPage
             services.AddTransient<NewCAEPage>();
             services.AddTransient<NewAccuracyPage>();
             services.AddTransient<NewModelingPage>();
+            services.AddTransient<VirtualTuningPage>();
         }
 
         public static T GetService<T>() where T : class

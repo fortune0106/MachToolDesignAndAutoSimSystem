@@ -676,21 +676,22 @@ namespace MainPage.ViewModels
                     upperArr[i] = angleWeight;
                 }
                 // 显示进度条
-                ReverseProgressVisibility = Visibility.Visible;
-                ReverseProgressValue = 0;
-                ReverseProgressText = "开始逆向分配优化...";
-                IsOptimizationRunning = true;
-
+                //ReverseProgressVisibility = Visibility.Visible;
+                //ReverseProgressValue = 0;
+                //ReverseProgressText = "开始逆向分配优化...";
+                //IsOptimizationRunning = true;
+                var loadingWindow = new Views.LoadingWindow("开始逆向分配优化......");
+                loadingWindow.Show();
                 OptimizationResultData resultData = null;
 
                 await Task.Run(() =>
                 {
                     // 1. 设置参数
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        ReverseProgressValue = 5;
-                        ReverseProgressText = "初始化参数...";
-                    });
+                    //Application.Current.Dispatcher.Invoke(() =>
+                    //{
+                    //    ReverseProgressValue = 5;
+                    //    ReverseProgressText = "初始化参数...";
+                    //});
 
                 //    double[] nominalTolerances = new double[]
                 //    {
@@ -723,11 +724,11 @@ namespace MainPage.ViewModels
                 { 0, 2 * Math.PI }
                     };
 
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        ReverseProgressValue = 10;
-                        ReverseProgressText = "创建误差计算器...";
-                    });
+                    //Application.Current.Dispatcher.Invoke(() =>
+                    //{
+                    //    ReverseProgressValue = 10;
+                    //    ReverseProgressText = "创建误差计算器...";
+                    //});
 
                     // 创建几何误差生成函数
                     GearfaceErrorCalculator.GeoErrorsFunc geoFunc =
@@ -747,12 +748,11 @@ namespace MainPage.ViewModels
                     var errorCalculator = new GearfaceErrorCalculator(
                         geoFunc, rWormFunc, nWormFunc, T_gwi);
 
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        ReverseProgressValue = 15;
-                        ReverseProgressText = "创建优化器...";
-                    });
-
+                    //Application.Current.Dispatcher.Invoke(() =>
+                    //{
+                    //    ReverseProgressValue = 15;
+                    //    ReverseProgressText = "创建优化器...";
+                    //});
                     var optimizer = new MultiObjectiveGreyWolfOptimizer(
                         nWolves: 100,
                         nIterations: 800,
@@ -767,44 +767,43 @@ namespace MainPage.ViewModels
                         positionBounds,
                         errorCalculator);
 
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        ReverseProgressValue = 20;
-                        ReverseProgressText = "开始优化迭代...";
-                    });
-
-                    int totalIterations = 1000;
-                    var progressTask = Task.Run(() =>
-                    {
-                        for (int i = 0; i < totalIterations; i += 10)
-                        {
-                            Thread.Sleep(100);
-                            int currentIter = i + 10;
-                            Application.Current.Dispatcher.Invoke(() =>
-                            {
-                                double progress = 20 + (currentIter * 60.0 / totalIterations);
-                                ReverseProgressValue = progress;
-                                ReverseProgressText = $"优化迭代 {currentIter}/{totalIterations}";
-                            });
-                        }
-                    });
+                    //Application.Current.Dispatcher.Invoke(() =>
+                    //{
+                    //    ReverseProgressValue = 20;
+                    //    ReverseProgressText = "开始优化迭代...";
+                    //});
+                    //int totalIterations = 1000;
+                    //var progressTask = Task.Run(() =>
+                    //{
+                    //    for (int i = 0; i < totalIterations; i += 10)
+                    //    {
+                    //        Thread.Sleep(100);
+                    //        int currentIter = i + 10;
+                    //        Application.Current.Dispatcher.Invoke(() =>
+                    //        {
+                    //            double progress = 20 + (currentIter * 60.0 / totalIterations);
+                    //            ReverseProgressValue = progress;
+                    //            ReverseProgressText = $"优化迭代 {currentIter}/{totalIterations}";
+                    //        });
+                    //    }
+                    //});
 
                     optimizer.Optimize();
-                    progressTask.Wait();
+                    //progressTask.Wait();
 
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        ReverseProgressValue = 80;
-                        ReverseProgressText = "计算初始误差...";
-                    });
+                    //Application.Current.Dispatcher.Invoke(() =>
+                    //{
+                    //    ReverseProgressValue = 80;
+                    //    ReverseProgressText = "计算初始误差...";
+                    //});
 
                     //var (posErrors, angErrors) = optimizer.CalculateErrorsWithInitialTolerances();
 
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        ReverseProgressValue = 85;
-                        ReverseProgressText = "执行综合评价...";
-                    });
+                    //Application.Current.Dispatcher.Invoke(() =>
+                    //{
+                    //    ReverseProgressValue = 85;
+                    //    ReverseProgressText = "执行综合评价...";
+                    //});
 
                     var evaluator = new ComprehensiveEvaluator(
                         optimizer.ParetoFront,
@@ -816,11 +815,11 @@ namespace MainPage.ViewModels
                     evaluator.Evaluate(selectedWeights);
                     evaluator.PrintResults();
 
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        ReverseProgressValue = 90;
-                        ReverseProgressText = "生成结果...";
-                    });
+                    //Application.Current.Dispatcher.Invoke(() =>
+                    //{
+                    //    ReverseProgressValue = 90;
+                    //    ReverseProgressText = "生成结果...";
+                    //});
                     var (solutionIdx, eval, precisionCost, allocation) =
                         evaluator.GetBestSolutionForWeight(selectedWeightIndex);
 
@@ -841,12 +840,14 @@ namespace MainPage.ViewModels
                             }).ToArray()
                     };
 
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        ReverseProgressValue = 100;
-                        ReverseProgressText = "优化完成！";
-                    });
+                    //Application.Current.Dispatcher.Invoke(() =>
+                    //{
+                    //    ReverseProgressValue = 100;
+                    //    ReverseProgressText = "优化完成！";
+                    //});
+                    
                 });
+                loadingWindow.Close();
                 //将结果存入数据库
                 List<string> sqlList = new List<string>();
                 string dateNow = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
@@ -913,6 +914,7 @@ namespace MainPage.ViewModels
                     };
                     resultWindow.ShowDialog();
                 });
+                
             }
             catch (Exception ex)
             {

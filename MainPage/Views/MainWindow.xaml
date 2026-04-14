@@ -284,7 +284,8 @@
                                         <TextBlock Text="精度分配" FontSize="11" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="虚拟装调">
+                                <Button Style="{StaticResource RibbonButtonStyle}" ToolTip="虚拟装调"
+                                        Command="{Binding VirtualTuningCommand}">
                                     <StackPanel>
                                         <Image Source="/Res/icons/virtual.png" Width="32" Height="32"/>
                                         <TextBlock Text="虚拟装调" FontSize="11" HorizontalAlignment="Center"/>

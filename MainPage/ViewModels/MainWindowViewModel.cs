@@ -93,6 +93,7 @@ namespace MainPage.ViewModels
         public ICommand StructuralModelingCommand { get; }
         public ICommand MultibodySimulationCommand { get; }
         public ICommand AccuracyAllocationCommand { get; }
+        public ICommand VirtualTuningCommand { get; }
 
         // === 侧边栏命令 ===
         public ICommand BrowseCommand { get; }
@@ -141,6 +142,7 @@ namespace MainPage.ViewModels
             StructuralModelingCommand = new RelayCommand(_ => OnStructuralModeling());
             MultibodySimulationCommand = new RelayCommand(_ => OnMultibodySimulation());
             AccuracyAllocationCommand = new RelayCommand(_ => OnAccuracyAllocation());
+            VirtualTuningCommand = new RelayCommand(_ => OnVirtualTuning());
 
             BrowseCommand = new RelayCommand(_ => OnBrowse());
             NewPartCommand = new RelayCommand(_ => OnNewPart());
@@ -303,6 +305,11 @@ namespace MainPage.ViewModels
             StatusBarMessage = "打开多体仿真...";
             OnMultibodySimulationRequested?.Invoke(this, EventArgs.Empty);
         }
+        private void OnVirtualTuning()
+        {
+            StatusBarMessage = "新建虚拟装调项目...";
+            OnVirtualTuningRequested?.Invoke(this, EventArgs.Empty);
+        }
 
         private void OnAccuracyAllocation()
         {
@@ -365,6 +372,7 @@ namespace MainPage.ViewModels
             StatusBarMessage = $"打开项目: {project.FileName}";
             OnOpenRecentProjectRequested?.Invoke(this, project);
         }
+        
 
         public event EventHandler OnMultibodySimulationRequested;
         public event EventHandler OnAccuracyAllocationRequested;
@@ -380,6 +388,7 @@ namespace MainPage.ViewModels
         public event EventHandler OnConnectKnowledgebaseRequested;
         public event EventHandler OnConnectModelbaseRequested;
         public event EventHandler OnStructuralModelingRequested;
+        public event EventHandler OnVirtualTuningRequested;
 
         // 侧边栏相关事件
         public event EventHandler OnNewPartRequested;

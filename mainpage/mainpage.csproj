@@ -170,8 +170,12 @@
     <Compile Include="ViewModels\NewProject\NewMTFDPageknowledgedrivenViewModel.cs" />
     <Compile Include="ViewModels\NewProject\NewMTFDPageModelingViewModel.cs" />
     <Compile Include="ViewModels\NewProject\NewMTFDPageViewModel.cs" />
+    <Compile Include="ViewModels\VirtualTuningPageViewModel.cs" />
     <Compile Include="ViewModels\RelayCommand.cs" />
     <Compile Include="ViewModels\SimulationPageViewModel.cs" />
+    <Compile Include="Views\VirtualTuningPage.xaml.cs">
+      <DependentUpon>VirtualTuningPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\NewProject\OptimizationResultPage.xaml.cs">
       <DependentUpon>OptimizationResultPage.xaml</DependentUpon>
     </Compile>
@@ -307,6 +311,10 @@
     <Page Include="Views\NewProject\NewMTFDPageModelingControl.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\VirtualTuningPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\NewProject\OptimizationResultPage.xaml">
       <SubType>Designer</SubType>

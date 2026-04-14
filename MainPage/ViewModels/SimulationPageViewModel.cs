@@ -116,7 +116,7 @@ namespace MainPage.ViewModels
                     if (line.StartsWith("SavePath=", StringComparison.OrdinalIgnoreCase))
                     {
                         string savePath = line.Substring("SavePath=".Length).Trim();
-                        exePath = Path.GetDirectoryName(savePath)+ "\\MachineAutoSim0401\\MachineAutoSim\\MachineAutoSim\\bin\\Debug\\MachineAutoSim.exe";
+                        exePath = Path.GetDirectoryName(savePath)+ "\\MachineAutoSim\\MachineAutoSim\\bin\\Debug\\MachineAutoSim.exe";
                         break;
                     }
                 }
@@ -172,7 +172,7 @@ namespace MainPage.ViewModels
                     break;
                 }
             }
-            dataPath = dataPath+"/Simple/"+model+"/save/"+model+ "-modify/result.json";
+            dataPath = dataPath+"/"+model+"/save/"+model+ "-modify/result.json";
             jsonContent=File.ReadAllText(dataPath);
             var rawDic = JObject.Parse(jsonContent);
             if (rawDic == null || rawDic.Count == 0)
