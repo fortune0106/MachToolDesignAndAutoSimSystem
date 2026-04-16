@@ -131,7 +131,8 @@ namespace MainPage.Views
                 var modelPath = GetInitialModelPath();
                 if (!string.IsNullOrEmpty(modelPath) && File.Exists(modelPath))
                 {
-                    //view3DPanelLeft.LoadModel(modelPath);
+                    view3DPanelLeft.LoadModel(modelPath);
+                    view3DPanelLeft.Visibility = Visibility.Collapsed;
                     viewModel.AddLog($"自动加载初始模型: {Path.GetFileName(modelPath)}");
                 }
             }
