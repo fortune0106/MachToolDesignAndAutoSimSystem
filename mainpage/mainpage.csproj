@@ -119,6 +119,7 @@
     <Compile Include="Models\Z_AxisErrorModel.cs" />
     <Compile Include="Services\ComprehensiveEvaluator.cs" />
     <Compile Include="Services\CostCalculator.cs" />
+    <Compile Include="Services\EigenDataProcessor.cs" />
     <Compile Include="Services\GearfaceErrorCalculator.cs" />
     <Compile Include="Services\GeoErrorsGenerator.cs" />
     <Compile Include="Services\InnerOptimizer.cs" />
