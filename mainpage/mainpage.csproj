@@ -459,6 +459,10 @@
     </BootstrapperPackage>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\MachineAutoSim\MachineAutoSim.csproj">
+      <Project>{a7b64631-bdd8-44a5-84cf-ad00a0e350be}</Project>
+      <Name>MachineAutoSim</Name>
+    </ProjectReference>
     <ProjectReference Include="..\ParametricGeneratorDll\ParametricGeneratorDll.csproj">
       <Project>{b8d03e47-d032-4549-91b4-35721839cf76}</Project>
       <Name>ParametricGeneratorDll</Name>

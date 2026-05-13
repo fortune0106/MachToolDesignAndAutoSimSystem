@@ -1,0 +1,190 @@
+{
+    "IbeName": "test_01",
+    "ChangePart": [
+        ""
+    ],
+    "Definition": {
+        "PiecewiseLinearFunction": {
+            "label": "分段线性函数",
+            "variable": [
+                0.0,
+                1.0
+            ],
+            "value": [
+                0.0,
+                1.0
+            ]
+        }
+    },
+    "Material": {
+        "Bed01": "HT300",
+        "Bed02": "HT300",
+        "column": "HT300",
+        "toolcarriage": "mat1"
+    },
+    "Mesh": {
+        "Bed01": {
+            "globalSize": 50.0,
+            "location": [
+                "Face5"
+            ],
+            "localSize": 10.0
+        },
+        "Bed02": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        },
+        "column": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        },
+        "toolcarriage": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        }
+    },
+    "Constraint": {
+        "CommonConstraint": {
+            "label": "常规约束",
+            "location": [
+                [
+                    "Bed01",
+                    [
+                        "Face6"
+                    ]
+                ]
+            ],
+            "freedom": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6"
+            ]
+        }
+    },
+    "Contact": {
+        "Tie": {
+            "label": "绑定",
+            "main": [
+                "column",
+                [
+                    "Face4"
+                ]
+            ],
+            "slaver": [
+                "toolcarriage",
+                [
+                    "Face2"
+                ]
+            ],
+            "normalInfluence": 1.0
+        },
+        "Tie1": {
+            "label": "绑定1",
+            "main": [
+                "Bed02",
+                [
+                    "Face5"
+                ]
+            ],
+            "slaver": [
+                "column",
+                [
+                    "Face6"
+                ]
+            ],
+            "normalInfluence": 1.0
+        },
+        "Tie2": {
+            "label": "绑定2",
+            "main": [
+                "Bed01",
+                [
+                    "Face5"
+                ]
+            ],
+            "slaver": [
+                "Bed02",
+                [
+                    "Face6"
+                ]
+            ],
+            "normalInfluence": 1.0
+        }
+    },
+    "Analysis": {
+        "General": {
+            "label": "step-1 : 通用静力分析",
+            "StepPeriod": 1,
+            "InitialIncrement": 1.0,
+            "MinimumIncrement": 0.00001,
+            "MaximumIncrement": 1.0,
+            "NumberOfIncrement": 25,
+            "OutputInterval": 1,
+            "Nonlinear": 0
+        }
+    },
+    "Load": {
+        "Pressure": {
+            "label": "压力(Created)",
+            "location": [
+                [
+                    "column",
+                    [
+                        "Face5"
+                    ]
+                ]
+            ],
+            "stepName": "step-1 : 通用静力分析"
+        }
+    },
+    "SolveSetting": {
+        "Label": "求解设置",
+        "Field": [
+            "Mises",
+            "PrincipalS",
+            "RMS_Mises",
+            "RMS_S",
+            "S",
+            "CE",
+            "CEEQ",
+            "E",
+            "PE",
+            "PEEQ",
+            "PrincipalE",
+            "Acceleration",
+            "Displacement",
+            "RMS_Acceleration",
+            "RMS_Displacement",
+            "RMS_Velocity",
+            "Rotation",
+            "Velocity",
+            "ReactForce",
+            "ReactMoment",
+            "SecF_Beam",
+            "SecF_Shell",
+            "SecM_Beam",
+            "SecM_Shell",
+            "TrussF",
+            "CPressure",
+            "BeamFiber",
+            "Damage",
+            "ModelChange",
+            "NodeForce",
+            "ShellLayer",
+            "T"
+        ],
+        "Processors": 4
+    }
+}

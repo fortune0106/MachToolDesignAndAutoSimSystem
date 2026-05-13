@@ -25,6 +25,27 @@ namespace MainPage.Views
         {
             InitializeComponent();
             this.DataContext = viewModel;
+
+            // 绑定命令执行事件
+            if (viewModel != null)
+            {
+                viewModel.OpenAutoSimulationStorageRequested += ViewModel_OpenAutoSimulationStorageRequested;
+            }
+        }
+
+        // 事件处理：窗口显示在按钮正下方
+        private void ViewModel_OpenAutoSimulationStorageRequested(object sender, EventArgs e)
+        {
+            // 获取按钮屏幕坐标
+            var btn = this.AutoSimButton;
+            var point = btn.PointToScreen(new Point(0, btn.ActualHeight));
+
+            // 创建并显示窗口（假设MachineAutoSim.MainWindow为Window类型）
+            var win = new MachineAutoSim.MainWindow();
+            win.WindowStartupLocation = WindowStartupLocation.Manual;
+            win.Left = point.X;
+            win.Top = point.Y;
+            win.Show();
         }
     }
 }

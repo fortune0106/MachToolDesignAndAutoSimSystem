@@ -25,6 +25,9 @@ namespace MainPage.ViewModels
         public ICommand OpenAutoSimulationStorageCommand { get; }
         public ICommand SimulationResultCommand { get; }
 
+        // 事件：请求在UI层弹出自动化仿真窗口
+        public event EventHandler OpenAutoSimulationStorageRequested;
+
         public SimulationPageViewModel()
         {
             OpenSimulationConditionStorageCommand = new RelayCommand(_ => OpenMachineSim());
@@ -111,37 +114,8 @@ namespace MainPage.ViewModels
         {
             try
             {
-                string exePath = "";
-                var lines = File.ReadAllLines(PathConfig.SaveSettingFile);
-                foreach (var line in lines)
-                {
-                    if (line.StartsWith("SavePath=", StringComparison.OrdinalIgnoreCase))
-                    {
-                        string savePath = line.Substring("SavePath=".Length).Trim();
-                        exePath = Path.GetDirectoryName(savePath)+ "\\MachineAutoSim\\MachineAutoSim\\bin\\Debug\\MachineAutoSim.exe";
-                        break;
-                    }
-                }
-                if (File.Exists(exePath)) 
-                {
-                    var startInfo = new ProcessStartInfo
-                    {
-                        FileName = exePath,
-                        WorkingDirectory = Path.GetDirectoryName(exePath),
-                        UseShellExecute = true
-                    };
-
-                    Process.Start(startInfo);
-                }
-                else
-                {
-                    MessageBox.Show(
-                        "启动自动仿真失败。",
-                        "启动失败",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
-                    return;
-                }
+                // 触发事件，由UI层处理窗口弹出和定位
+                OpenAutoSimulationStorageRequested?.Invoke(this, EventArgs.Empty);
             }
             catch (Exception ex)
             {
@@ -150,7 +124,6 @@ namespace MainPage.ViewModels
                     "错误",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
-                return;
             }
         }
 

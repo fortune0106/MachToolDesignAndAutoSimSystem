@@ -1,0 +1,262 @@
+﻿{
+  "Amplitude": {
+    "amp1": {
+      "type": "PiecewiseLinearFunction",
+      "value": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          3.0
+        ]
+      ]
+    },
+    "amp2": {
+      "type": "PiecewiseLinearFunction",
+      "value": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          3.0,
+          3.0
+        ]
+      ]
+    },
+    "amp3": {
+      "type": "PiecewiseLinearFunction",
+      "value": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          3.0,
+          32.0
+        ]
+      ]
+    },
+    "amp4": {
+      "type": "PiecewiseLinearFunction",
+      "value": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          3.0,
+          3.0
+        ],
+        [
+          4.0,
+          5.0
+        ]
+      ]
+    }
+  },
+  "Material": {
+    "columnbody": "42CrMo",
+    "YKV20100-BD-BedCasting-001": "HT300",
+    "YKV20100-WT-UpperSealingRing-001": "45钢",
+    "YKV20100-WT-SealingLid-001": "45钢",
+    "YKV20100-WT-Base-001": "HT300",
+    "YKV20100-WT-StaticBearingStator-001": "42CrMo",
+    "YKV20100-WT-LowerSealingRing-001": "45钢",
+    "YKV20100-WT-Workbench-001": "Q235A",
+    "YKV20100-CL-Screw-001": "4150钢",
+    "YKV20100-CL-FixingPlate-001": "45钢",
+    "YKV20100-CL-Bearing-001": "不锈钢AISI440",
+    "YKV20100-CL-Bearing-002": "不锈钢AISI440",
+    "YKV20100-CL-FixingPlate-002": "45钢",
+    "YKV20100-CL-Fixingplate-005": "45钢",
+    "YKV20100-CL-Motor-002": "45钢",
+    "YKV20100-CL-axis-001": "45钢",
+    "YKV20100-CL-Motor-001": "45钢",
+    "YKV20100-CL-FixingSeat-001": "45钢",
+    "YKV20100-CL-slideway-002": "45钢",
+    "YKV20100-CL-slideway-": "45钢",
+    "YKV20100-CL-slideway-1": "45钢",
+    "YKV20100-CL-gasket-001": "45钢",
+    "YKV20100-CL-gasket-": "45钢",
+    "YKV20100-CL-gasket-2": "45钢",
+    "YKV20100-CL-gasket-3": "45钢",
+    "YKV20100-CL-slider-001": "45钢",
+    "YKV20100-CL-slider-": "45钢",
+    "YKV20100-CL-slider-2": "45钢",
+    "YKV20100-CL-slider-3": "45钢",
+    "YKV20100-CL-slider-4": "45钢",
+    "YKV20100-CL-slider-5": "45钢",
+    "YKV20100-CL-slider-6": "45钢",
+    "YKV20100-CL-slider-7": "45钢",
+    "YKV20100-CL-slider-8": "45钢",
+    "YKV20100-CL-slider-9": "45钢",
+    "YKV20100-CL-slideway-3": "45钢",
+    "YKV20100-CL-slideway-4": "45钢",
+    "YKV20100-CL-BedSaddle-001": "HT300",
+    "YKV20100-CL-Ripstik-001": "HT300",
+    "YKV20100-CL-Linearmotor-001": "45钢",
+    "YKV20100-CL-Linearmotor-002": "45钢",
+    "YKV20100-CL-Nut-001": "4150钢",
+    "YKV20100-CL-ColumnBody-001": "HT300",
+    "YKV20100-SP-VerticalGrindingSpindle_001": "45钢",
+    "YKV20100-SP-GrindingFrameFixedBox-001": "HT300",
+    "YKV20100-SP-Adapter -001": "20CrMnMo",
+    "YKV20100-WT-AbrasiveSurface-001": "金刚石"
+  },
+  "Mesh": {
+    "columnbody": 50,
+    "YKV20100-BD-BedCasting-001": 50,
+    "YKV20100-WT-UpperSealingRing-001": 30,
+    "YKV20100-WT-SealingLid-001": 50,
+    "YKV20100-WT-Base-001": 50,
+    "YKV20100-WT-StaticBearingStator-001": 50,
+    "YKV20100-WT-LowerSealingRing-001": 10,
+    "YKV20100-WT-Workbench-001": 50,
+    "YKV20100-CL-Screw-001":50,
+    "YKV20100-CL-FixingPlate-001": 50,
+    "YKV20100-CL-Bearing-001": 50,
+    "YKV20100-CL-Bearing-002":50,
+    "YKV20100-CL-FixingPlate-002": 50,
+    "YKV20100-CL-Fixingplate-005": 50,
+    "YKV20100-CL-Motor-002": 50,
+    "YKV20100-CL-axis-001": 50,
+    "YKV20100-CL-Motor-001": 10,
+    "YKV20100-CL-FixingSeat-001": 50,
+    "YKV20100-CL-slideway-002": 50,
+    "YKV20100-CL-slideway-": 50,
+    "YKV20100-CL-slideway-1": 50,
+    "YKV20100-CL-gasket-001": 50,
+    "YKV20100-CL-gasket-": 50,
+    "YKV20100-CL-gasket-2": 50,
+    "YKV20100-CL-gasket-3": 50,
+    "YKV20100-CL-slider-001":50,
+    "YKV20100-CL-slider-": 50,
+    "YKV20100-CL-slider-2": 50,
+    "YKV20100-CL-slider-3": 50,
+    "YKV20100-CL-slider-4": 50,
+    "YKV20100-CL-slider-5": 50,
+    "YKV20100-CL-slider-6": 50,
+    "YKV20100-CL-slider-7": 50,
+    "YKV20100-CL-slider-8": 50,
+    "YKV20100-CL-slider-9": 50,
+    "YKV20100-CL-slideway-3": 50,
+    "YKV20100-CL-slideway-4": 50,
+    "YKV20100-CL-BedSaddle-001": 50,
+    "YKV20100-CL-Ripstik-001": 50,
+    "YKV20100-CL-Linearmotor-001": 50,
+    "YKV20100-CL-Linearmotor-002": 50,
+    "YKV20100-CL-Nut-001": 50,
+    "YKV20100-CL-ColumnBody-001": 50,
+    "YKV20100-SP-VerticalGrindingSpindle_001": 50,
+    "YKV20100-SP-GrindingFrameFixedBox-001": 50,
+    "YKV20100-SP-Adapter -001": 50,
+    "YKV20100-WT-AbrasiveSurface-001": 50
+  },
+  "Load_Static": {
+    "YKV20100-WT-AbrasiveSurface-001": {
+      "type": "SurfaceTraction",
+      "loadType": "合力[N]",
+      "x": 200.0,
+      "y": 200.0,
+      "z": 400.0,
+      "amplitude": "amp1"
+    },
+    "C1": {
+      "type": "SurfaceTraction",
+      "loadType": "合力[N]",
+      "x": 111.0,
+      "y": 22.0,
+      "z": 333.0,
+      "amplitude": "amp1"
+    },
+    "C1#1": {
+      "type": "Pressure",
+      "value": 2002.0,
+      "amplitude": "amp2"
+    },
+    "SaddleX": {
+      "type": "Pressure",
+      "value": 2002.0,
+      "amplitude": "amp2"
+    },
+    "load1": {
+      "type": "SurfaceTraction",
+      "loadType": "合力[N]",
+      "x": 555.0,
+      "y": 666.0,
+      "z": 333.0,
+      "amplitude": "amp2"
+    },
+    "column": {
+      "type": "SurfaceTraction",
+      "loadType": "分布力[Pa]",
+      "x": 5555.0,
+      "y": 6665.0,
+      "z": 3335.0,
+      "amplitude": "amp4"
+    } 
+  },
+  "Load_Implicit": {
+    "SaddleX": {
+      "type": "SurfaceTraction",
+      "loadType": "分布力[Pa]",
+      "x": 2002.0,
+      "y": 2002.0,
+      "z": 1002.0,
+      "amplitude": "amp2"
+    },
+    "C1": {
+      "type": "Pressure",
+      "value": 335.0,
+      "amplitude": "amp3"
+    },
+    "column": {
+      "type": "Pressure",
+      "value": 33341.0,
+      "amplitude": "amp1"
+    }
+  },
+  "Load_Thermal": {
+    "C1": {
+      "type": "Convection",
+      "convectionValue": 10.1,
+      "amplitude1": "amp2",
+      "sinkTemperature": 295.0,
+      "amplitude2": ""
+    },
+    "对流1": {
+      "type": "Convection",
+      "convectionValue": 19999.5,
+      "amplitude1": "amp3",
+      "sinkTemperature": 293.0,
+      "amplitude2": "amp1"
+    },
+    "SaddleX": {
+      "type": "HeatFlux",
+      "loadType": "热通量[W]",
+      "value": 9984144.0,
+      "amplitude": "amp2"
+    },
+    "C1#2": {
+      "type": "HeatFlux",
+      "loadType": "热流密度[W/m^2]",
+      "value": 12345.0,
+      "amplitude": ""
+    }
+  }
+}

@@ -1,0 +1,398 @@
+{
+    "IbeName": "未命名",
+    "ChangePart": [
+        ""
+    ],
+    "Definition": {
+        "PiecewiseLinearFunction": {
+            "label": "分段线性函数",
+            "variable": [
+                0.0,
+                1.0
+            ],
+            "value": [
+                0.0,
+                1.0
+            ]
+        }
+    },
+    "Material": {
+        "YS7232-BD-Bed-001": "HT300",
+        "YS7232-SD-SlideX-X1-Z1": "HT300",
+        "YS7232-A1-001": "HT300",
+        "YS7232-C1": "HT300",
+        "YS7232-C1-1-001": "HT300",
+        "column": "mat1",
+        "toolcarriage": "mat2",
+        "YS7232-SD-SlideY-Y1": "HT300",
+        "YS7232-SD-SaddleX-B1": "HT300"
+    },
+    "Mesh": {
+        "YS7232-BD-Bed-001": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        },
+        "YS7232-SD-SlideX-X1-Z1": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        },
+        "YS7232-A1-001": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        },
+        "YS7232-C1": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        },
+        "YS7232-C1-1-001": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        },
+        "column": {
+            "globalSize": 50.0,
+            "location": [
+                "Face3"
+            ],
+            "localSize": 10.0
+        },
+        "toolcarriage": {
+            "globalSize": 50.0,
+            "location": [
+                "Face5"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-SD-SlideY-Y1": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        },
+        "YS7232-SD-SaddleX-B1": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        }
+    },
+    "Constraint": {
+        "CommonConstraint": {
+            "label": "常规约束",
+            "location": [
+                [
+                    "YS7232-BD-Bed-001",
+                    [
+                        "Face18"
+                    ]
+                ]
+            ],
+            "freedom": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6"
+            ]
+        }
+    },
+    "Contact": {
+        "AutomaticContact3": {
+            "label": "接触(自动)3",
+            "main": [
+                "YS7232-BD-Bed-001",
+                [
+                    "Face12",
+                    "Face13",
+                    "Face30",
+                    "Face31",
+                    "Face32",
+                    "Face33",
+                    "Face34",
+                    "Face35",
+                    "Face36",
+                    "Face37",
+                    "Face45"
+                ]
+            ],
+            "slaver": [
+                "YS7232-SD-SlideX-X1-Z1",
+                [
+                    "Face94",
+                    "Face97",
+                    "Face101",
+                    "Face86",
+                    "Face89",
+                    "Face93",
+                    "Face87",
+                    "Face90",
+                    "Face6",
+                    "Face7",
+                    "Face88",
+                    "Face91",
+                    "Face92",
+                    "Face72",
+                    "Face75",
+                    "Face96",
+                    "Face99",
+                    "Face2",
+                    "Face3",
+                    "Face95",
+                    "Face98",
+                    "Face100",
+                    "Face80",
+                    "Face85",
+                    "Face59"
+                ]
+            ],
+            "friction": 0.0
+        },
+        "AutomaticContact6": {
+            "label": "接触(自动)6",
+            "main": [
+                "YS7232-SD-SlideX-X1-Z1",
+                [
+                    "Face4",
+                    "Face5",
+                    "Face60",
+                    "Face64",
+                    "Face66",
+                    "Face67",
+                    "Face69"
+                ]
+            ],
+            "slaver": [
+                "YS7232-A1-001",
+                [
+                    "Face35",
+                    "Face39",
+                    "Face41",
+                    "Face44",
+                    "Face58",
+                    "Face36",
+                    "Face40",
+                    "Face37",
+                    "Face38",
+                    "Face43",
+                    "Face46",
+                    "Face42"
+                ]
+            ],
+            "friction": 0.0
+        },
+        "Tie": {
+            "label": "绑定",
+            "main": [
+                "YS7232-A1-001",
+                [
+                    "Face50",
+                    "Face51"
+                ]
+            ],
+            "slaver": [
+                "YS7232-SD-SlideY-Y1",
+                [
+                    "Face18",
+                    "Face19"
+                ]
+            ],
+            "normalInfluence": 1.0
+        },
+        "Tie1": {
+            "label": "绑定1",
+            "main": [
+                "YS7232-C1",
+                [
+                    "Face13",
+                    "Face17"
+                ]
+            ],
+            "slaver": [
+                "YS7232-C1-1-001",
+                [
+                    "Face3",
+                    "Face2"
+                ]
+            ],
+            "normalInfluence": 1.0
+        },
+        "Tie2": {
+            "label": "绑定2",
+            "main": [
+                "YS7232-SD-SlideY-Y1",
+                [
+                    "Face5",
+                    "Face7",
+                    "Face8",
+                    "Face9",
+                    "Face12",
+                    "Face13"
+                ]
+            ],
+            "slaver": [
+                "YS7232-SD-SaddleX-B1",
+                [
+                    "Face44",
+                    "Face40",
+                    "Face41",
+                    "Face38",
+                    "Face42",
+                    "Face45"
+                ]
+            ],
+            "normalInfluence": 1.0
+        },
+        "Tie4": {
+            "label": "绑定4",
+            "main": [
+                "YS7232-BD-Bed-001",
+                [
+                    "Face55"
+                ]
+            ],
+            "slaver": [
+                "YS7232-C1",
+                [
+                    "Face9"
+                ]
+            ],
+            "normalInfluence": 1.0
+        },
+        "Tie5": {
+            "label": "绑定5",
+            "main": [
+                "column",
+                [
+                    "Face4"
+                ]
+            ],
+            "slaver": [
+                "toolcarriage",
+                [
+                    "Face2"
+                ]
+            ],
+            "normalInfluence": 1.0
+        },
+        "Tie7": {
+            "label": "绑定7",
+            "main": [
+                "YS7232-BD-Bed-001",
+                [
+                    "Face55"
+                ]
+            ],
+            "slaver": [
+                "column",
+                [
+                    "Face6"
+                ]
+            ],
+            "normalInfluence": 1.0
+        },
+        "Tie8": {
+            "label": "绑定8",
+            "main": [
+                "YS7232-C1",
+                [
+                    "Face7"
+                ]
+            ],
+            "slaver": [
+                "column",
+                [
+                    "Face4"
+                ]
+            ],
+            "normalInfluence": 1.0
+        }
+    },
+    "Analysis": {
+        "General": {
+            "label": "step-1 : 通用静力分析",
+            "StepPeriod": 1,
+            "InitialIncrement": 1.0,
+            "MinimumIncrement": 0.00001,
+            "MaximumIncrement": 1.0,
+            "NumberOfIncrement": 25,
+            "OutputInterval": 1,
+            "Nonlinear": 0
+        }
+    },
+    "Load": {
+        "SurfaceTraction": {
+            "label": "面力(Created)",
+            "location": [
+                [
+                    "YS7232-C1-1-001",
+                    [
+                        "Face6"
+                    ]
+                ]
+            ],
+            "value": [
+                799000.0,
+                0.0,
+                700000.0
+            ],
+            "loadType": 0,
+            "stepName": "step-1 : 通用静力分析",
+            "amplitude": "默认"
+        }
+    },
+    "SolveSetting": {
+        "Label": "求解设置",
+        "Field": [
+            "Mises",
+            "PrincipalS",
+            "RMS_Mises",
+            "RMS_S",
+            "S",
+            "CE",
+            "CEEQ",
+            "E",
+            "PE",
+            "PEEQ",
+            "PrincipalE",
+            "Acceleration",
+            "Displacement",
+            "RMS_Acceleration",
+            "RMS_Displacement",
+            "RMS_Velocity",
+            "Rotation",
+            "Velocity",
+            "ReactForce",
+            "ReactMoment",
+            "SecF_Beam",
+            "SecF_Shell",
+            "SecM_Beam",
+            "SecM_Shell",
+            "TrussF",
+            "CPressure",
+            "BeamFiber",
+            "Damage",
+            "ModelChange",
+            "NodeForce",
+            "ShellLayer",
+            "T"
+        ],
+        "Processors": 9
+    }
+}

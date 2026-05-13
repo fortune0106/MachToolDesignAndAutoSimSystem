@@ -20,7 +20,7 @@
                     Style="{StaticResource ToolBarButtonStyle}" 
                     Command="{Binding OpenSimulationConditionStorageCommand}"/>
             <Separator/>
-            <RadioButton Content="自动化仿真" ToolTip="启动自动化仿真流程" 
+            <RadioButton x:Name="AutoSimButton" Content="自动化仿真" ToolTip="启动自动化仿真流程" 
                          Style="{StaticResource ToolBarToggleButtonStyle}" 
                          GroupName="SimulationTools"
                          Command="{Binding OpenAutoSimulationStorageCommand}"/>

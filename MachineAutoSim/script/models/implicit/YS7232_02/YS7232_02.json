@@ -1,0 +1,524 @@
+{
+    "IbeName": "YS7232",
+    "ChangePart": [
+        "YS7232-SD-SlideX-X1-Z1",
+        "YS7232-SD-SlideY-Y1",
+        "YS7232-SD-SaddleX-B1"
+    ],
+    "Definition": {
+        "UserDefinedFunction": {
+            "label": "userFunction1",
+            "max": 1000.0,
+            "min": 0.0,
+            "period": 120.0
+        }
+    },
+    "Material": {
+        "YS7232-BD-Bed-001": "HT300",
+        "YS7232-C1": "Q235A",
+        "YS7232-C1-1-001": "45钢",
+        "YS7232-CL-ColumnBody-Z2": "HT300",
+        "YS7232-C2-001": "HT300",
+        "YS7232-B2-001": "HT300",
+        "YS7232-SD-SlideX-X1-Z1": "mat1",
+        "YS7232-A1-001": "HT300",
+        "YS7232-SD-SlideY-Y1": "HT300",
+        "YS7232-SD-SaddleX-B1": "40CrNiMoA"
+    },
+    "Mesh": {
+        "YS7232-BD-Bed-001": {
+            "globalSize": 50.0,
+            "location": [
+                "Face37",
+                "Face36",
+                "Face12",
+                "Face31",
+                "Face30",
+                "Face13",
+                "Face33",
+                "Face32",
+                "Face35",
+                "Face34",
+                "Face45",
+                "Face46"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-C1": {
+            "globalSize": 50.0,
+            "location": [
+                "Face17",
+                "Face13"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-C1-1-001": {
+            "globalSize": 50.0,
+            "location": [
+                "Face3",
+                "Face2"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-CL-ColumnBody-Z2": {
+            "globalSize": 50.0,
+            "location": [
+                "Face31",
+                "Face30",
+                "Face29",
+                "Face20",
+                "Face21",
+                "Face22",
+                "Face24",
+                "Face23",
+                "Face27",
+                "Face28",
+                "Face43"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-C2-001": {
+            "globalSize": 50.0,
+            "location": [
+                "Face35",
+                "Face3",
+                "Face2",
+                "Face6",
+                "Face10",
+                "Face11",
+                "Face28",
+                "Face1",
+                "Face34",
+                "Face12",
+                "Face7"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-B2-001": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        },
+        "YS7232-SD-SlideX-X1-Z1": {
+            "globalSize": 50.0,
+            "location": [
+                "Face80",
+                "Face98",
+                "Face97",
+                "Face2",
+                "Face85",
+                "Face95",
+                "Face94",
+                "Face3",
+                "Face7",
+                "Face87",
+                "Face86",
+                "Face75",
+                "Face6",
+                "Face90",
+                "Face89",
+                "Face72",
+                "Face59",
+                "Face96",
+                "Face88",
+                "Face91",
+                "Face99",
+                "Face64",
+                "Face66",
+                "Face67",
+                "Face5",
+                "Face4",
+                "Face69",
+                "Face60",
+                "Face61"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-A1-001": {
+            "globalSize": 50.0,
+            "location": [
+                "Face10",
+                "Face36",
+                "Face37",
+                "Face9",
+                "Face12",
+                "Face40",
+                "Face38",
+                "Face11",
+                "Face6",
+                "Face43",
+                "Face41",
+                "Face5",
+                "Face4",
+                "Face46",
+                "Face44",
+                "Face3",
+                "Face45",
+                "Face42",
+                "Face39",
+                "Face35",
+                "Face58"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-SD-SlideY-Y1": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        },
+        "YS7232-SD-SaddleX-B1": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        }
+    },
+    "Constraint": {
+        "CommonConstraint": {
+            "label": "常规约束",
+            "location": [
+                [
+                    "YS7232-BD-Bed-001",
+                    [
+                        "Face18"
+                    ]
+                ]
+            ],
+            "freedom": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6"
+            ]
+        }
+    },
+    "Contact": {
+        "AutomaticContact": {
+            "label": "接触(自动)",
+            "main": [
+                "YS7232-SD-SlideX-X1-Z1",
+                [
+                    "Face4",
+                    "Face64",
+                    "Face66",
+                    "Face5",
+                    "Face69",
+                    "Face67",
+                    "Face60"
+                ]
+            ],
+            "slaver": [
+                "YS7232-A1-001",
+                [
+                    "Face35",
+                    "Face36",
+                    "Face37",
+                    "Face38",
+                    "Face39",
+                    "Face40",
+                    "Face41",
+                    "Face42",
+                    "Face43",
+                    "Face44",
+                    "Face46",
+                    "Face58"
+                ]
+            ],
+            "friction": 0.5
+        },
+        "AutomaticContact1": {
+            "label": "接触(自动)1",
+            "main": [
+                "YS7232-BD-Bed-001",
+                [
+                    "Face30",
+                    "Face31",
+                    "Face32",
+                    "Face33",
+                    "Face34",
+                    "Face35",
+                    "Face36",
+                    "Face37",
+                    "Face45",
+                    "Face13",
+                    "Face12"
+                ]
+            ],
+            "slaver": [
+                "YS7232-SD-SlideX-X1-Z1",
+                [
+                    "Face87",
+                    "Face90",
+                    "Face6",
+                    "Face7",
+                    "Face88",
+                    "Face91",
+                    "Face92",
+                    "Face72",
+                    "Face75",
+                    "Face96",
+                    "Face99",
+                    "Face2",
+                    "Face3",
+                    "Face95",
+                    "Face98",
+                    "Face100",
+                    "Face80",
+                    "Face85",
+                    "Face59",
+                    "Face86",
+                    "Face89",
+                    "Face93",
+                    "Face94",
+                    "Face97",
+                    "Face101"
+                ]
+            ],
+            "friction": 0.5
+        },
+        "AutomaticContact3": {
+            "label": "接触(自动)3",
+            "main": [
+                "YS7232-CL-ColumnBody-Z2",
+                [
+                    "Face21",
+                    "Face22",
+                    "Face23",
+                    "Face28",
+                    "Face29",
+                    "Face30",
+                    "Face43"
+                ]
+            ],
+            "slaver": [
+                "YS7232-C2-001",
+                [
+                    "Face1",
+                    "Face2",
+                    "Face3",
+                    "Face10",
+                    "Face11",
+                    "Face12",
+                    "Face28"
+                ]
+            ],
+            "friction": 0.5
+        },
+        "Tie": {
+            "label": "绑定",
+            "main": [
+                "YS7232-A1-001",
+                [
+                    "Face50",
+                    "Face51"
+                ]
+            ],
+            "slaver": [
+                "YS7232-SD-SlideY-Y1",
+                [
+                    "Face18",
+                    "Face19"
+                ]
+            ],
+            "normalInfluence": 1.0
+        },
+        "Tie1": {
+            "label": "绑定1",
+            "main": [
+                "YS7232-SD-SlideY-Y1",
+                [
+                    "Face5",
+                    "Face13",
+                    "Face7",
+                    "Face8",
+                    "Face9",
+                    "Face12"
+                ]
+            ],
+            "slaver": [
+                "YS7232-SD-SaddleX-B1",
+                [
+                    "Face44",
+                    "Face45",
+                    "Face40",
+                    "Face41",
+                    "Face38",
+                    "Face42"
+                ]
+            ],
+            "normalInfluence": 1.0
+        },
+        "Tie2": {
+            "label": "绑定2",
+            "main": [
+                "YS7232-C2-001",
+                [
+                    "Face15",
+                    "Face24"
+                ]
+            ],
+            "slaver": [
+                "YS7232-B2-001",
+                [
+                    "Face14",
+                    "Face9"
+                ]
+            ],
+            "normalInfluence": 1.0
+        },
+        "Tie3": {
+            "label": "绑定3",
+            "main": [
+                "YS7232-BD-Bed-001",
+                [
+                    "Face55"
+                ]
+            ],
+            "slaver": [
+                "YS7232-C1",
+                [
+                    "Face9"
+                ]
+            ],
+            "normalInfluence": 1.0
+        },
+        "Tie4": {
+            "label": "绑定4",
+            "main": [
+                "YS7232-C1",
+                [
+                    "Face13",
+                    "Face17"
+                ]
+            ],
+            "slaver": [
+                "YS7232-C1-1-001",
+                [
+                    "Face3",
+                    "Face2"
+                ]
+            ],
+            "normalInfluence": 1.0
+        },
+        "Tie5": {
+            "label": "绑定5",
+            "main": [
+                "YS7232-BD-Bed-001",
+                [
+                    "Face55"
+                ]
+            ],
+            "slaver": [
+                "YS7232-CL-ColumnBody-Z2",
+                [
+                    "Face9"
+                ]
+            ],
+            "normalInfluence": 1.0
+        }
+    },
+    "Analysis": {
+        "ImplicitDynamic": {
+            "label": "step-1 : 隐式动力分析",
+            "StepPeriod": 1,
+            "InitialIncrement": 1.0,
+            "MinimumIncrement": 0.00001,
+            "MaximumIncrement": 1.0,
+            "NumberOfIncrement": 25,
+            "OutputInterval": 1,
+            "Nonlinear": 1
+        },
+        "Frequency": {
+            "label": "step-2 : 频率分析",
+            "ModeNumber": 10,
+            "SetFrequencyInterval": 0,
+            "MinimumFrequency": 0.0,
+            "MaximumFrequency": 0.0
+        }
+    },
+    "Load": {
+        "SurfaceTraction": {
+            "label": "面力(Created)",
+            "location": [
+                [
+                    "YS7232-C1-1-001",
+                    [
+                        "Face6"
+                    ]
+                ]
+            ],
+            "value": [
+                -866000,
+                -500000,
+                0.0
+            ],
+            "loadType": 1,
+            "stepName": "step-1 : 隐式动力分析",
+            "amplitude": "userFunction1"
+        },
+        "SurfaceTraction1": {
+            "label": "面力1(Created)",
+            "location": [
+                [
+                    "YS7232-SD-SaddleX-B1",
+                    [
+                        "Face34"
+                    ]
+                ]
+            ],
+            "value": [
+                707000.0,
+                0.0,
+                707000.0
+            ],
+            "loadType": 1,
+            "stepName": "step-1 : 隐式动力分析",
+            "amplitude": "默认"
+        }
+    },
+    "SolveSetting": {
+        "Label": "求解设置",
+        "Field": [
+            "Mises",
+            "PrincipalS",
+            "RMS_Mises",
+            "RMS_S",
+            "S",
+            "CE",
+            "CEEQ",
+            "E",
+            "PE",
+            "PEEQ",
+            "PrincipalE",
+            "Acceleration",
+            "Displacement",
+            "RMS_Acceleration",
+            "RMS_Displacement",
+            "RMS_Velocity",
+            "Rotation",
+            "Velocity",
+            "ReactForce",
+            "ReactMoment",
+            "SecF_Beam",
+            "SecF_Shell",
+            "SecM_Beam",
+            "SecM_Shell",
+            "TrussF",
+            "CPressure",
+            "BeamFiber",
+            "Damage",
+            "ModelChange",
+            "NodeForce",
+            "ShellLayer",
+            "T"
+        ],
+        "Processors": 8
+    }
+}

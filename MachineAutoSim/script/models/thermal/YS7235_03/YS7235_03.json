@@ -1,0 +1,538 @@
+{
+    "IbeName": "YS7232",
+    "ChangePart": [
+        ""
+    ],
+    "Definition": {},
+    "Material": {
+        "YS7232-BD-Bed-001": "HT300",
+        "YS7232-C1": "Q235A",
+        "YS7232-C1-1-001": "45钢",
+        "YS7232-CL-ColumnBody-Z2": "HT300",
+        "YS7232-C2-001": "HT300",
+        "YS7232-B2-001": "HT300",
+        "YS7232-SD-SlideX-X1-Z1": "HT300",
+        "YS7232-A1-001": "HT300",
+        "YS7232-SD-SlideY-Y1": "HT300",
+        "YS7232-SD-SaddleX-B1": "40CrNiMoA"
+    },
+    "Mesh": {
+        "YS7232-BD-Bed-001": {
+            "globalSize": 50.0,
+            "location": [
+                "Face37",
+                "Face36",
+                "Face12",
+                "Face31",
+                "Face30",
+                "Face13",
+                "Face33",
+                "Face32",
+                "Face35",
+                "Face34",
+                "Face45",
+                "Face46"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-C1": {
+            "globalSize": 50.0,
+            "location": [
+                "Face17",
+                "Face13"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-C1-1-001": {
+            "globalSize": 50.0,
+            "location": [
+                "Face3",
+                "Face2"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-CL-ColumnBody-Z2": {
+            "globalSize": 50.0,
+            "location": [
+                "Face31",
+                "Face30",
+                "Face29",
+                "Face20",
+                "Face21",
+                "Face22",
+                "Face24",
+                "Face23",
+                "Face27",
+                "Face28",
+                "Face43"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-C2-001": {
+            "globalSize": 50.0,
+            "location": [
+                "Face35",
+                "Face3",
+                "Face2",
+                "Face6",
+                "Face10",
+                "Face11",
+                "Face28",
+                "Face1",
+                "Face34",
+                "Face12",
+                "Face7"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-B2-001": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        },
+        "YS7232-SD-SlideX-X1-Z1": {
+            "globalSize": 50.0,
+            "location": [
+                "Face80",
+                "Face98",
+                "Face97",
+                "Face2",
+                "Face85",
+                "Face95",
+                "Face94",
+                "Face3",
+                "Face7",
+                "Face87",
+                "Face86",
+                "Face75",
+                "Face6",
+                "Face90",
+                "Face89",
+                "Face72",
+                "Face59",
+                "Face96",
+                "Face88",
+                "Face91",
+                "Face99",
+                "Face64",
+                "Face66",
+                "Face67",
+                "Face5",
+                "Face4",
+                "Face69",
+                "Face60",
+                "Face61"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-A1-001": {
+            "globalSize": 50.0,
+            "location": [
+                "Face10",
+                "Face36",
+                "Face37",
+                "Face9",
+                "Face12",
+                "Face40",
+                "Face38",
+                "Face11",
+                "Face6",
+                "Face43",
+                "Face41",
+                "Face5",
+                "Face4",
+                "Face46",
+                "Face44",
+                "Face3",
+                "Face45",
+                "Face42",
+                "Face39",
+                "Face35",
+                "Face58"
+            ],
+            "localSize": 10.0
+        },
+        "YS7232-SD-SlideY-Y1": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        },
+        "YS7232-SD-SaddleX-B1": {
+            "globalSize": 50.0,
+            "location": [
+                ""
+            ],
+            "localSize": 0.0
+        }
+    },
+    "Constraint": {
+        "InitialTemperature": {
+            "label": "初始温度",
+            "type": "0",
+            "location": [],
+            "value": 295.0
+        }
+    },
+    "Contact": {
+        "AutomaticContact": {
+            "label": "自动接触",
+            "main": [
+                "YS7232-BD-Bed-001",
+                [
+                    "Face55"
+                ]
+            ],
+            "slaver": [
+                "YS7232-C1",
+                [
+                    "Face9"
+                ]
+            ],
+            "friction": 50000.0
+        },
+        "AutomaticContact1": {
+            "label": "自动接触1",
+            "main": [
+                "YS7232-BD-Bed-001",
+                [
+                    "Face55"
+                ]
+            ],
+            "slaver": [
+                "YS7232-CL-ColumnBody-Z2",
+                [
+                    "Face9"
+                ]
+            ],
+            "friction": 50000.0
+        },
+        "AutomaticContact2": {
+            "label": "自动接触2",
+            "main": [
+                "YS7232-BD-Bed-001",
+                [
+                    "Face12",
+                    "Face13",
+                    "Face35",
+                    "Face31",
+                    "Face45",
+                    "Face33",
+                    "Face37",
+                    "Face30",
+                    "Face32",
+                    "Face36",
+                    "Face34"
+                ]
+            ],
+            "slaver": [
+                "YS7232-SD-SlideX-X1-Z1",
+                [
+                    "Face94",
+                    "Face97",
+                    "Face101",
+                    "Face86",
+                    "Face89",
+                    "Face93",
+                    "Face2",
+                    "Face3",
+                    "Face6",
+                    "Face7",
+                    "Face59",
+                    "Face72",
+                    "Face75",
+                    "Face80",
+                    "Face85",
+                    "Face87",
+                    "Face88",
+                    "Face90",
+                    "Face91",
+                    "Face92",
+                    "Face95",
+                    "Face96",
+                    "Face98",
+                    "Face99",
+                    "Face100"
+                ]
+            ],
+            "friction": 50000.0
+        },
+        "AutomaticContact3": {
+            "label": "自动接触3",
+            "main": [
+                "YS7232-C1",
+                [
+                    "Face13",
+                    "Face17"
+                ]
+            ],
+            "slaver": [
+                "YS7232-C1-1-001",
+                [
+                    "Face3",
+                    "Face2"
+                ]
+            ],
+            "friction": 50000.0
+        },
+        "AutomaticContact4": {
+            "label": "自动接触4",
+            "main": [
+                "YS7232-C1",
+                [
+                    "Face7"
+                ]
+            ],
+            "slaver": [
+                "YS7232-CL-ColumnBody-Z2",
+                [
+                    "Face7"
+                ]
+            ],
+            "friction": 50000.0
+        },
+        "AutomaticContact5": {
+            "label": "自动接触5",
+            "main": [
+                "YS7232-CL-ColumnBody-Z2",
+                [
+                    "Face21",
+                    "Face22",
+                    "Face23",
+                    "Face28",
+                    "Face29",
+                    "Face30",
+                    "Face43"
+                ]
+            ],
+            "slaver": [
+                "YS7232-C2-001",
+                [
+                    "Face1",
+                    "Face2",
+                    "Face3",
+                    "Face10",
+                    "Face11",
+                    "Face12",
+                    "Face28"
+                ]
+            ],
+            "friction": 50000.0
+        },
+        "AutomaticContact6": {
+            "label": "自动接触6",
+            "main": [
+                "YS7232-C2-001",
+                [
+                    "Face15",
+                    "Face24"
+                ]
+            ],
+            "slaver": [
+                "YS7232-B2-001",
+                [
+                    "Face14",
+                    "Face9"
+                ]
+            ],
+            "friction": 50000.0
+        },
+        "AutomaticContact8": {
+            "label": "自动接触8",
+            "main": [
+                "YS7232-SD-SlideX-X1-Z1",
+                [
+                    "Face4",
+                    "Face5",
+                    "Face60",
+                    "Face64",
+                    "Face66",
+                    "Face67",
+                    "Face69"
+                ]
+            ],
+            "slaver": [
+                "YS7232-A1-001",
+                [
+                    "Face35",
+                    "Face39",
+                    "Face41",
+                    "Face44",
+                    "Face58",
+                    "Face36",
+                    "Face40",
+                    "Face37",
+                    "Face38",
+                    "Face43",
+                    "Face46",
+                    "Face42"
+                ]
+            ],
+            "friction": 50000.0
+        },
+        "AutomaticContact9": {
+            "label": "自动接触9",
+            "main": [
+                "YS7232-A1-001",
+                [
+                    "Face50",
+                    "Face51"
+                ]
+            ],
+            "slaver": [
+                "YS7232-SD-SlideY-Y1",
+                [
+                    "Face18",
+                    "Face19"
+                ]
+            ],
+            "friction": 50000.0
+        },
+        "AutomaticContact10": {
+            "label": "自动接触10",
+            "main": [
+                "YS7232-SD-SlideY-Y1",
+                [
+                    "Face9",
+                    "Face7",
+                    "Face8",
+                    "Face12",
+                    "Face5",
+                    "Face13"
+                ]
+            ],
+            "slaver": [
+                "YS7232-SD-SaddleX-B1",
+                [
+                    "Face38",
+                    "Face40",
+                    "Face41",
+                    "Face42",
+                    "Face44",
+                    "Face45"
+                ]
+            ],
+            "friction": 50000.0
+        }
+    },
+    "Analysis": {
+        "ThermalStep": {
+            "label": "step-1 : 瞬态分析",
+            "Type": 1,
+            "StepPeriod": 5,
+            "InitialIncrement": 1.0,
+            "MinimumIncrement": 0.00001,
+            "MaximumIncrement": 1.0,
+            "NumberOfIncrement": 25,
+            "OutputInterval": 1,
+            "Nonlinear": 1
+        }
+    },
+    "Load": {
+        "Convection": {
+            "label": "step-1 : 瞬态分析 对流项(Created)",
+            "location": [
+                [
+                    "YS7232-C1-1-001",
+                    [
+                        "Face6"
+                    ]
+                ]
+            ],
+            "convectionValue": 1000.0,
+            "amplitude1": "默认",
+            "sinkTemperature": 295.0,
+            "amplitude2": "",
+            "stepName": "step-1 : 瞬态分析"
+        },
+        "Convection1": {
+            "label": "step-1 : 瞬态分析 对流项1(Created)",
+            "location": [
+                [
+                    "YS7232-BD-Bed-001",
+                    ["Face2","Face19","Face20","Face42","Face16","Face24","Face26","Face25","Face17","Face18","Face5","Face8","Face1","Face47","Face48","Face49","Face50","Face51","Face52","Face53","Face54","Face23","Face7","Face28","Face29","Face6","Face10","Face11","Face3","Face21","Face22","Face38","Face39","Face40","Face41"]
+                ],
+                [
+                    "YS7232-C1",
+                    ["Face3","Face8","Face5","Face14","Face6","Face2","Face16","Face15","Face1","Face4","Face11","Face13"]
+                ],
+                [
+                    "YS7232-CL-ColumnBody-Z2",
+                    ["Face4","Face5","Face6","Face8","Face1","Face10","Face11","Face12","Face17","Face2","Face14","Face15","Face16"]
+                ],
+                [
+                    "YS7232-C2-001",
+                    ["Face32","Face33","Face36","Face37","Face38","Face41","Face5","Face6","Face8","Face9","Face39","Face40","Face13","Face21","Face26","Face29","Face30","Face19","Face14","Face18","Face20","Face22","Face25","Face16","Face17","Face23"]
+                ],
+                [
+                    "YS7232-B2-001",
+                    ["Face7","Face8","Face10","Face11","Face12","Face13","Face16","Face17","Face1","Face2","Face3","Face4","Face5","Face29","Face24","Face31","Face19","Face20","Face21","Face22","Face23","Face25","Face32","Face35","Face39","Face36","Face37","Face38","Face34","Face26","Face28","Face30","Face33","Face40","Face41"]
+                ],
+                [
+                    "YS7232-SD-SlideX-X1-Z1",
+                    ["Face15","Face21","Face22","Face30","Face14","Face17","Face20","Face28","Face29","Face16","Face41","Face42","Face43","Face38","Face39","Face40","Face34","Face35","Face36","Face37","Face31","Face32","Face33","Face23","Face24","Face25","Face26","Face27"]
+                ],
+                [
+                    "YS7232-A1-001",
+                    ["Face24","Face26","Face31","Face32","Face33","Face34","Face19","Face20","Face21","Face22","Face53","Face59","Face57","Face60","Face55","Face54","Face56","Face27","Face28","Face29","Face30","Face15","Face16","Face17","Face18","Face1","Face2","Face23","Face25","Face47","Face48"]
+                ],
+                [
+                    "YS7232-SD-SlideY-Y1",
+                    ["Face1","Face2","Face3","Face4","Face14","Face15","Face6","Face10","Face11"]
+                ],
+                [
+                    "YS7232-SD-SaddleX-B1",
+                    ["Face39","Face13","Face43","Face10","Face11","Face12","Face9","Face14","Face16","Face17","Face18","Face19","Face20","Face2","Face3","Face4","Face5","Face6","Face7","Face8","Face21","Face22","Face23","Face24","Face25","Face26","Face27","Face28","Face29","Face30","Face31","Face32","Face33","Face34","Face35","Face36","Face37"]
+                ]
+            ],
+            "convectionValue": 10.0,
+            "amplitude1": "默认",
+            "sinkTemperature": 295.0,
+            "amplitude2": "",
+            "stepName": "step-1 : 瞬态分析"
+        },
+        "HeatFlux": {
+            "label": "热流密度(Created)",
+            "location": [
+                [
+                    "YS7232-C1-1-001",
+                    [
+                        "Face7"
+                    ]
+                ]
+            ],
+            "loadType": 1,
+            "value": "9984",
+            "stepName": "step-1 : 瞬态分析",
+            "amplitude": "默认"
+        },
+        "HeatFlux1": {
+            "label": "热流密度1(Created)",
+            "location": [
+                [
+                    "YS7232-SD-SaddleX-B1",
+                    [
+                        "Face34",
+                        "Face36"
+                    ]
+                ]
+            ],
+            "loadType": 1,
+            "value": "300",
+            "stepName": "step-1 : 瞬态分析",
+            "amplitude": "默认"
+        }
+    },
+    "SolveSetting": {
+        "Label": "求解设置",
+        "Field": [
+            "HeatFlux",
+            "HeatGrad",
+            "T"
+        ],
+        "Processors": 8
+    }
+}

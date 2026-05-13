@@ -19,6 +19,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParametricGeneratorDll", "P
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "3D", "3D\3D\3D.csproj", "{1F92B4AB-40FF-4D1A-AFC7-A55B857BDF1A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MachineAutoSim", "MachineAutoSim\MachineAutoSim.csproj", "{A7B64631-BDD8-44A5-84CF-AD00A0E350BE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -91,6 +93,14 @@ Global
 		{1F92B4AB-40FF-4D1A-AFC7-A55B857BDF1A}.Release|Any CPU.Build.0 = Release|Any CPU
 		{1F92B4AB-40FF-4D1A-AFC7-A55B857BDF1A}.Release|x64.ActiveCfg = Release|x64
 		{1F92B4AB-40FF-4D1A-AFC7-A55B857BDF1A}.Release|x64.Build.0 = Release|x64
+		{A7B64631-BDD8-44A5-84CF-AD00A0E350BE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7B64631-BDD8-44A5-84CF-AD00A0E350BE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7B64631-BDD8-44A5-84CF-AD00A0E350BE}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A7B64631-BDD8-44A5-84CF-AD00A0E350BE}.Debug|x64.Build.0 = Debug|Any CPU
+		{A7B64631-BDD8-44A5-84CF-AD00A0E350BE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7B64631-BDD8-44A5-84CF-AD00A0E350BE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7B64631-BDD8-44A5-84CF-AD00A0E350BE}.Release|x64.ActiveCfg = Release|Any CPU
+		{A7B64631-BDD8-44A5-84CF-AD00A0E350BE}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

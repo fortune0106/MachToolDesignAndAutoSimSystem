@@ -1,0 +1,91 @@
+﻿<Window x:Class="MachineAutoSim.Window1"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MachineAutoSim"
+        mc:Ignorable="d"
+        Title="知识库配置" Height="450" Width="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="30"/>
+            <RowDefinition Height="1*"/>
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0" ShowGridLines="False">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="120"/>
+                <ColumnDefinition Width="120"/>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="1*"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="update" Grid.Column=" 0" Content="刷新" Click="update_Click"/>
+            <Button x:Name="saveData" Grid.Column=" 1" Content="保存" Click="saveData_Click"/>
+            <RadioButton x:Name="staticRadio" Grid.Column ="2" Content="静力学" HorizontalAlignment="Center" Margin="0,0,0,0" VerticalAlignment="Center" Checked="staticRadio_Checked" GroupName="Group1"/>
+            <RadioButton x:Name="implicitRadio" Grid.Column ="3" Content="动力学" HorizontalAlignment="Center" Margin="0,0,0,0" VerticalAlignment="Center" Checked="implicitRadio_Checked" GroupName="Group1"/>
+            <RadioButton x:Name="thermalRadio" Grid.Column ="4" Content="热力学" HorizontalAlignment="Center" Margin="0,0,0,0" VerticalAlignment="Center" Checked="thermalRadio_Checked" GroupName="Group1"/>
+        </Grid>
+        <Grid Grid.Row="1" ShowGridLines="False">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="1.3*"/>
+            </Grid.ColumnDefinitions>
+            <TabControl x:Name="commonControl">
+                <TabItem Header="幅值曲线">
+                    <ScrollViewer>
+                        <StackPanel x:Name="stackPanelAmp" Margin="5"/>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="材料">
+                    <ScrollViewer>
+                        <StackPanel x:Name="stackPanelMat" Margin="5"/>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="网格">
+                    <ScrollViewer>
+                        <StackPanel x:Name="stackPanelMesh" Margin="5"/>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+            <TabControl x:Name="staticControl" Grid.Column="1">
+                <TabItem Header="接触1">
+                    <Grid Background="#FFE5E5E5"/>
+                </TabItem>
+                <TabItem Header="约束">
+                    <Grid Background="#FFE5E5E5"/>
+                </TabItem>
+                <TabItem Header="载荷">
+                    <ScrollViewer>
+                        <StackPanel x:Name="stackPanelLoadStatic" Margin="5"/>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+            <TabControl x:Name="implicitControl" Grid.Column="1">
+                <TabItem Header="接触2">
+                    <Grid Background="#FFE5E5E5"/>
+                </TabItem>
+                <TabItem Header="约束">
+                    <Grid Background="#FFE5E5E5"/>
+                </TabItem>
+                <TabItem Header="载荷">
+                    <ScrollViewer>
+                        <StackPanel x:Name="stackPanelLoadImplicit" Margin="5"/>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+            <TabControl x:Name="thermalControl" Grid.Column="1">
+                <TabItem Header="接触3">
+                    <Grid Background="#FFE5E5E5"/>
+                </TabItem>
+                <TabItem Header="约束">
+                    <Grid Background="#FFE5E5E5"/>
+                </TabItem>
+                <TabItem Header="载荷">
+                    <ScrollViewer>
+                        <StackPanel x:Name="stackPanelLoadThermal" Margin="5"/>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </Grid>
+</Window>
