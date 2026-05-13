@@ -58,7 +58,7 @@
                     <ColumnDefinition Width="40"/>
                 </Grid.ColumnDefinitions>
                 <TextBox x:Name="workPath" Margin="7,7,0,7"/>
-                <Image x:Name="workPathSelect" Grid.Column="1" VerticalAlignment="Center" Source="/document.png" Margin="0,7,7,7" RenderTransformOrigin="0.53,0.5" MouseLeftButtonDown="workPathSelect_MouseLeftButtonDown"/>
+                <Image x:Name="workPathSelect" Grid.Column="1" VerticalAlignment="Center" Source="/Res/images/document.png" Margin="0,7,7,7" RenderTransformOrigin="0.53,0.5" MouseLeftButtonDown="workPathSelect_MouseLeftButtonDown"/>
             </Grid>
             <!--<TextBlock Style="{StaticResource s1}" Text="报告保存路径：" Grid.Row="2" VerticalAlignment="Center"/>-->
             <!--<Grid Grid.Row="2" Grid.Column="1" ShowGridLines="False">

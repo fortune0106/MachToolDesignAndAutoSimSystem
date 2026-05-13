@@ -377,6 +377,7 @@
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
+    <Resource Include="Res\images\document.png" />
     <Content Include="SaveSetting.ini">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
